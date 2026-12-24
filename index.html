@@ -2381,7 +2381,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
        <script type="application/json" data-bio="..."> 블록을 읽는다.
      - 개인 웹호스팅(src/index.html + data/*.json): 없으면 data/*.json을 fetch.
      ===================================================================== */
-  var DATA_NAMES = ["roadmap", "tab1_faculty", "tab_bme", "tab2_recommend", "tab3_domestic", "tab4_us", "tab5_postdoc", "tab6_return", "tab7_vet"];
+  var DATA_NAMES = ["stock", "tab_market", "tab_swing", "tab_scalping"];
 
   function readEmbedded() {
     var out = {};
@@ -2849,7 +2849,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
      부트: 그리기 → 이벤트 연결
      ===================================================================== */
   function boot(D) {
-    var r = D.roadmap;
+    var r = D.stock;
 
     // 상단(Header)
     $("#appTitle").textContent = "📈 Stock Board";
@@ -4033,7 +4033,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     boot(emb);
   } else if (typeof fetch === "function") {
     Promise.all(missing.map(function (n) {
-      return fetch("./data/" + n + ".json?v=20261225s1").then(function (res) { return res.json(); });
+      return fetch("./data/" + n + ".json?v=20261225s2").then(function (res) { return res.json(); });
     })).then(function (arr) {
       missing.forEach(function (n, i) { emb[n] = arr[i]; });
       boot(emb);
