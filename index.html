@@ -4086,18 +4086,47 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   }
 
   /* =====================================================================
-     시작
+     시작 (Supabase DB 우선 로드 → 실패 시 ./data/*.json 폴백)
      ===================================================================== */
+  var SUPABASE_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
+
+  function fetchFallbackJson(names, emb) {
+    return Promise.all(names.map(function (n) {
+      return fetch("./data/" + n + ".json?v=20261225s7").then(function (res) { return res.json(); });
+    })).then(function (arr) {
+      names.forEach(function (n, i) { emb[n] = arr[i]; });
+      return emb;
+    });
+  }
+
   var emb = readEmbedded();
   var missing = DATA_NAMES.filter(function (n) { return !emb[n]; });
   if (!missing.length) {
     boot(emb);
   } else if (typeof fetch === "function") {
-    Promise.all(missing.map(function (n) {
-      return fetch("./data/" + n + ".json?v=20261225s6").then(function (res) { return res.json(); });
-    })).then(function (arr) {
-      missing.forEach(function (n, i) { emb[n] = arr[i]; });
-      boot(emb);
+    fetch(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload", {
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      },
+      cache: "no-store"
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+      return res.json();
+    }).then(function (rows) {
+      if (Array.isArray(rows)) {
+        rows.forEach(function (row) {
+          if (row && row.id && row.payload) emb[row.id] = row.payload;
+        });
+      }
+      var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
+      if (!stillMissing.length) return emb;
+      return fetchFallbackJson(stillMissing, emb);
+    }).catch(function () {
+      return fetchFallbackJson(missing, emb);
+    }).then(function (finalData) {
+      boot(finalData);
     });
   }
 })();
