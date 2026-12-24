@@ -2326,6 +2326,13 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 .mkt-badge.open::before { background: #16a34a; }
 .mkt-badge.closed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 .mkt-badge.closed::before { background: #dc2626; }
+
+.pnl-up { color: #dc2626; font-weight: 700; }
+.pnl-dn { color: #2563eb; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .pnl-up { color: #f87171; }
+  .pnl-dn { color: #60a5fa; }
+}
 </style>
 </head>
 <body>
@@ -2401,6 +2408,51 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       }
     } catch (e) { out = {}; }
     return out;
+  }
+
+
+  function colorizePnl(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.parentElement) continue;
+      var tag = n.parentElement.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || n.parentElement.classList.contains("pnl-up") || n.parentElement.classList.contains("pnl-dn") || n.parentElement.classList.contains("mkt-badge")) continue;
+      if (/[+−-]\d/.test(n.nodeValue)) nodes.push(n);
+    }
+    var re = /([+−-])(\d[\d,]*(?:\.\d+)?(?:%p|%|원|억|주|점)?)/g;
+    nodes.forEach(function (tn) {
+      var txt = tn.nodeValue;
+      var parts = [];
+      var last = 0;
+      var m;
+      re.lastIndex = 0;
+      while ((m = re.exec(txt)) !== null) {
+        var idx = m.index;
+        var prev = idx > 0 ? txt[idx - 1] : "";
+        var next = txt[re.lastIndex] || "";
+        // 날짜(2026-12-24), 범위(12-24, 1~2), 시간(18:00-20:00) 등 오탐 제외
+        if (m[1] === "-" && (/[0-9]/.test(prev) || next === "-" || next === "/")) continue;
+        if (/[0-9A-Za-z]/.test(prev)) continue;
+        // 순수 +1, +2 같은 번호나 비율이 아닌 일반 하이픈 제외: 숫자 뒤에 단위(%/%p/원/억)가 있거나 소수점이 있거나 괄호/공백 뒤 +/−일 때
+        var body = m[2];
+        if (m[1] === "-" && !/[.%원억]/.test(body) && prev !== "(" && prev !== " " && idx !== 0) continue;
+        if (idx > last) parts.push(document.createTextNode(txt.slice(last, idx)));
+        var sp = document.createElement("span");
+        sp.className = (m[1] === "+") ? "pnl-up" : "pnl-dn";
+        sp.textContent = m[0];
+        parts.push(sp);
+        last = re.lastIndex;
+      }
+      if (parts.length > 0) {
+        if (last < txt.length) parts.push(document.createTextNode(txt.slice(last)));
+        var frag = document.createDocumentFragment();
+        parts.forEach(function (p) { frag.appendChild(p); });
+        tn.parentNode.replaceChild(frag, tn);
+      }
+    });
   }
 
   /* =====================================================================
@@ -4029,7 +4081,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     // URL 해시가 있으면 그 페이지로, 없으면 메인 인덱스(🗺️ 바이오진로 로드맵)로 시작
     routeFromLocation();
     window.addEventListener("popstate", function () { routeFromLocation(); });
-    window.addEventListener("hashchange", function () { routeFromLocation(); });
+    var _pnlObs = new MutationObserver(function(){ colorizePnl(document.querySelector("main")); }); if(document.querySelector("main")) _pnlObs.observe(document.querySelector("main"), {childList:true, subtree:true}); colorizePnl(document.querySelector("main"));
+  window.addEventListener("hashchange", function () { routeFromLocation(); });
   }
 
   /* =====================================================================
@@ -4041,7 +4094,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     boot(emb);
   } else if (typeof fetch === "function") {
     Promise.all(missing.map(function (n) {
-      return fetch("./data/" + n + ".json?v=20261225s5").then(function (res) { return res.json(); });
+      return fetch("./data/" + n + ".json?v=20261225s6").then(function (res) { return res.json(); });
     })).then(function (arr) {
       missing.forEach(function (n, i) { emb[n] = arr[i]; });
       boot(emb);
