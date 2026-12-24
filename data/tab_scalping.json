@@ -1,7 +1,7 @@
 {
  "id": "scalping",
  "panelId": "panelScalping",
- "ariaLabel": "3. 스캘핑",
+ "ariaLabel": "스캘핑",
  "subbar": {
   "aria": "스캘핑 보기",
   "items": [

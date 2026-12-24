@@ -1,7 +1,7 @@
 {
  "id": "market",
  "panelId": "panelMarket",
- "ariaLabel": "1. 경제지표",
+ "ariaLabel": "경제지표",
  "subbar": {
   "aria": "경제지표 보기",
   "items": [

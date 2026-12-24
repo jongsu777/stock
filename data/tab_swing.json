@@ -1,7 +1,7 @@
 {
  "id": "swing",
  "panelId": "panelSwing",
- "ariaLabel": "2. 눌림목",
+ "ariaLabel": "눌림목",
  "subbar": {
   "aria": "눌림목 보기",
   "items": [

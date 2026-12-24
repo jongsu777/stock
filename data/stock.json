@@ -7,9 +7,9 @@
   {
    "id": "market",
    "label": [
-    "1. 경제지표"
+    "경제지표"
    ],
-   "ariaLabel": "1. 경제지표",
+   "ariaLabel": "경제지표",
    "panelId": "panelMarket",
    "file": "tab_market",
    "subs": [
@@ -30,9 +30,9 @@
   {
    "id": "swing",
    "label": [
-    "2. 눌림목"
+    "눌림목"
    ],
-   "ariaLabel": "2. 눌림목",
+   "ariaLabel": "눌림목",
    "panelId": "panelSwing",
    "file": "tab_swing",
    "subs": [
@@ -57,9 +57,9 @@
   {
    "id": "scalping",
    "label": [
-    "3. 스캘핑"
+    "스캘핑"
    ],
-   "ariaLabel": "3. 스캘핑",
+   "ariaLabel": "스캘핑",
    "panelId": "panelScalping",
    "file": "tab_scalping",
    "subs": [
@@ -197,7 +197,7 @@
       "groups": [
        {
         "kind": "good",
-        "label": "1. 경제지표",
+        "label": "경제지표",
         "items": [
          "12/25(금) 한·미 동시 휴장 후 12/28(월) 개장",
          "1/1 미국 칩법안·SK하이닉스 13.4조·스페이스X 등 주덕 핵심 변수 점검",
@@ -206,7 +206,7 @@
        },
        {
         "kind": "gap",
-        "label": "2. 눌림목",
+        "label": "눌림목",
         "items": [
          "Track A 2차 1순위: 아주IB투자(Pattern 1 · 코스닥·캔들범위 23.2% 주의)",
          "Track B 이월 3종목(인텔리안테크·포스코인터·두산에너빌리티) +3%/−4% 추적",
@@ -215,7 +215,7 @@
        },
        {
         "kind": "plan",
-        "label": "3. 스캘핑",
+        "label": "스캘핑",
         "items": [
          "12/24 오전 2/11 성공, 오후 4/4 전패 → A+B+C+D 튜닝안 준비 완료",
          "3분봉 재지지 강화(+0.2%↑) · 눌림 깊이 2.0%·2봉 제한 · 등락 +12% 상한",
