@@ -2399,7 +2399,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 .fac-table tbody tr.trade-reason-row { cursor: pointer; }
 .fac-table tbody tr.trade-reason-row:hover,
 .fac-table tbody tr.trade-reason-row.is-active { background: rgb(37 99 235 / .09); }
-/* Track A/B 매매 표: 매수(청록) · 현재가(보라) · 매도(앰버) 열 색상 구분 */
+/* Track A/B 매매 표: 매수(청록) · 현재가(보라) · 매도(앰버) 열 색상 구분 + 전 열 한 줄 표시 */
+.swing-trades-table { font-size: 11.5px; }
+.swing-trades-table th,
+.swing-trades-table td { white-space: nowrap; padding: 7px 5px; letter-spacing: -0.02em; }
 .swing-trades-table th:nth-child(3),
 .swing-trades-table th:nth-child(6),
 .swing-trades-table th:nth-child(7),
