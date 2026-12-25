@@ -4417,10 +4417,14 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     var totalRealized = 0;
     var openBuyAmt = 0;
     var openEvalPnl = 0;
-    var latestSellDate = "";
+    var firstBuyDate = "";
 
     list.forEach(function (item) {
       var tr = item.tr;
+      if (tr.buy_date) {
+        var bd = String(tr.buy_date).slice(0, 10);
+        if (!firstBuyDate || bd < firstBuyDate) firstBuyDate = bd;
+      }
       if (tr.result_status === "OPEN") {
         openList.push(tr);
         openBuyAmt += Number(tr.buy_amount) || 0;
@@ -4428,9 +4432,6 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       } else {
         closed.push(tr);
         totalRealized += Number(tr.realized_pnl) || 0;
-        if (tr.sell_date && String(tr.sell_date) > latestSellDate) {
-          latestSellDate = String(tr.sell_date).slice(0, 10);
-        }
       }
     });
 
@@ -4440,13 +4441,21 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     var currentSeed = BASE_SEED + totalPnl;
     var totalReturnPct = (totalPnl / BASE_SEED) * 100;
 
-    // 기준일(최신 청산일 또는 오늘) 기준 주간(월~일) & 월간(YYYY-MM) 실현손익 집계
-    var refStr = latestSellDate || "2026-12-25";
-    var refDate = new Date(refStr + "T00:00:00");
-    var dow = (refDate.getDay() + 6) % 7; // 월=0 .. 일=6
-    var weekStart = new Date(refDate.getTime() - dow * 86400000);
-    var weekEnd = new Date(weekStart.getTime() + 6 * 86400000);
-    var ym = refStr.slice(0, 7);
+    // 조회날짜(KST 오늘) 기준 시작일·주간(월~조회일)·월간(1일~조회일) 집계
+    var nowKst = new Date(Date.now() + 9 * 3600000);
+    var todayStr = nowKst.toISOString().slice(0, 10);
+    var todayDate = new Date(todayStr + "T00:00:00");
+    var dow = (todayDate.getDay() + 6) % 7; // 월=0 .. 일=6
+    var weekStart = new Date(todayDate.getTime() - dow * 86400000);
+    var weekStartStr = weekStart.getFullYear() + "-" + String(weekStart.getMonth() + 1).padStart(2, "0") + "-" + String(weekStart.getDate()).padStart(2, "0");
+    var ym = todayStr.slice(0, 7);
+    var monthStartStr = ym + "-01";
+    var seedStartStr = firstBuyDate || todayStr;
+
+    var todayShort = fmtDateShort(todayStr);
+    var seedRangeLabel = fmtDateShort(seedStartStr) + "~" + todayShort;
+    var weekRangeLabel = fmtDateShort(weekStartStr) + "~" + todayShort;
+    var monthRangeLabel = fmtDateShort(monthStartStr) + "~" + todayShort;
 
     function calcPeriod(items) {
       var pnl = 0, w = 0, l = 0;
@@ -4462,11 +4471,13 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
     var weeklyItems = closed.filter(function (tr) {
       if (!tr.sell_date) return false;
-      var d = new Date(String(tr.sell_date).slice(0, 10) + "T00:00:00");
-      return d >= weekStart && d <= weekEnd;
+      var sd = String(tr.sell_date).slice(0, 10);
+      return sd >= weekStartStr && sd <= todayStr;
     });
     var monthlyItems = closed.filter(function (tr) {
-      return tr.sell_date && String(tr.sell_date).slice(0, 7) === ym;
+      if (!tr.sell_date) return false;
+      var sd = String(tr.sell_date).slice(0, 10);
+      return sd >= monthStartStr && sd <= todayStr;
     });
 
     if (viewObj.blocks[0].head && viewObj.blocks[0].head.tag) {
@@ -4475,19 +4486,19 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     if (statsBlk) {
       statsBlk.items = [
         [
-          "현재시드",
+          "현재시드 (" + seedRangeLabel + ")",
           fmtNum(currentSeed) + "원 (" + fmtSignedWon(totalPnl) + " · " + fmtSignedPct(totalReturnPct) + ")"
         ],
         [
-          "보유종목",
+          "보유종목 (" + todayShort + ")",
           openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedPct(openEvalPct) + ")"
         ],
         [
-          "주간 실현손익",
+          "주간 실현손익 (" + weekRangeLabel + ")",
           calcPeriod(weeklyItems)
         ],
         [
-          "월간 실현손익",
+          "월간 실현손익 (" + monthRangeLabel + ")",
           calcPeriod(monthlyItems)
         ]
       ];
