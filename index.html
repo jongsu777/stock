@@ -3492,7 +3492,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       }
       var backDisabled = !historyCanBack() && !backFallback();
       var lt = listTargetForPage();
-      var h = '<button class="ph-btn" type="button" data-ph-back="1"' + (backDisabled ? ' disabled' : '') +
+      var h = "";
+      if (curTab === "market" && curSub === "summary") {
+        h += '<button class="ph-btn primary" type="button" id="marketRefreshBtn" data-market-refresh="1" title="PC 키움 API 우선 · 꺼짐 시 네이버 증권 자동 폴백">🔄 실시간 새로고침</button>';
+      }
+      h += '<button class="ph-btn" type="button" data-ph-back="1"' + (backDisabled ? ' disabled' : '') +
         ' aria-label="이전 화면으로 돌아가기" title="이전 화면">← 이전 화면</button>';
       if (lt) {
         h += '<button class="ph-btn primary" type="button" data-ph-list="1" aria-label="목록으로: ' + attr(lt.name) +
@@ -4091,6 +4095,64 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var phCr = t.closest("[data-ph-tab]");
       if (phCr) {
         navigateTo(phCr.dataset.phTab, phCr.dataset.phSub || null, phCr.dataset.phS3 || null);
+        return;
+      }
+      var mktRef = t.closest("[data-market-refresh]");
+      if (mktRef && !mktRef.disabled) {
+        mktRef.disabled = true;
+        var origTxt = mktRef.textContent;
+        mktRef.textContent = "⏳ 조회 중...";
+        var fnUrl = (window.__STOCK_SB_URL || "https://yrgszrdhasikgwoksafl.supabase.co") + "/functions/v1/market-refresh";
+        var fnKey = window.__STOCK_SB_KEY || "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
+        fetch(fnUrl, {
+          method: "POST",
+          headers: {
+            "apikey": fnKey,
+            "Authorization": "Bearer " + fnKey,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
+        }).then(function (resp) {
+          return resp.json().then(function (j) { return { status: resp.status, body: j }; });
+        }).then(function (res) {
+          if (!res.body || !res.body.ok || !res.body.data) {
+            throw new Error((res.body && res.body.error) || ("HTTP " + res.status));
+          }
+          D.tab_market = res.body.data;
+          var tDef = (r.tabs || []).filter(function (x) { return x.id === "market"; })[0];
+          if (tDef && panels.market && panels.market.parentNode) {
+            var tmp = document.createElement("div");
+            tmp.innerHTML = panelHtml(tDef, res.body.data);
+            var newEl = tmp.firstElementChild;
+            if (newEl) {
+              panels.market.parentNode.replaceChild(newEl, panels.market);
+              panels.market = newEl;
+              colorizePnl(panels.market);
+            }
+          }
+          if (pageInfo.market && res.body.data.views) {
+            Object.keys(res.body.data.views).forEach(function (vk) {
+              pageInfo.market.views[vk] = {
+                title: res.body.data.views[vk].title || "",
+                sub: res.body.data.views[vk].sub || ""
+              };
+            });
+          }
+          applyState(curTab, curSub, null, false);
+          renderPageActions();
+          var btnAfter = document.getElementById("marketRefreshBtn");
+          if (btnAfter) {
+            btnAfter.textContent = "✅ 갱신 완료";
+            setTimeout(function () {
+              var b2 = document.getElementById("marketRefreshBtn");
+              if (b2) b2.textContent = "🔄 실시간 새로고침";
+            }, 2000);
+          }
+        }).catch(function (err) {
+          mktRef.disabled = false;
+          mktRef.textContent = origTxt;
+          alert("실시간 새로고침 오류: " + (err && err.message ? err.message : String(err)) + "\n\n(Supabase Edge Function 'market-refresh' 배포 여부를 확인해 주세요.)");
+        });
         return;
       }
       var phBack = t.closest("[data-ph-back]");
