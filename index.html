@@ -3788,6 +3788,12 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
     // 상태를 화면에 그대로 반영한다 (히스토리 기록은 호출부에서).
     function applyState(tab, sub, s3Key, save) {
+      var admSec = document.getElementById("adminPageSection");
+      var phSt = document.getElementById("phSticky");
+      var mpEl = document.getElementById("mainPanels");
+      if (admSec) admSec.hidden = true;
+      if (phSt) phSt.hidden = false;
+      if (mpEl) mpEl.hidden = false;
       if (!panels[tab]) tab = "lab";
       curTab = tab;
       tabBtns.forEach(function (b) {
@@ -3849,6 +3855,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
     // URL 해시 → 화면 상태 (초기 로드 길과 브라우저 뒤로/앞으로 popstate·hashchange에서)
     function routeFromLocation() {
+      if (location.hash === "#tab=admin") return;
       var st = parseHash(location.hash);
       if (!st || !panels[st.tab]) st = { tab: "home", sub: "main", s3: null };
       if (st.tab === "home") st.sub = "main";
