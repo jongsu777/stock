@@ -1015,6 +1015,122 @@ main { min-width: 0; }
   background: rgba(255, 255, 255, .04);
   border-color: rgba(255, 255, 255, .12);
 }
+.surge-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.surge-item-card {
+  background: rgba(255, 255, 255, .86);
+  border: 1.5px solid rgba(15, 23, 42, .14);
+  border-radius: 16px;
+  padding: 11px 14px;
+}
+.surge-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.surge-item-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.surge-item-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.surge-item-price {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.surge-item-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.surge-total-badge {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  background: rgba(234, 88, 12, .10);
+  border: 1px solid rgba(234, 88, 12, .24);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.surge-judge-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, .12);
+  color: #15803d;
+}
+.surge-judge-badge.is-out {
+  background: rgba(100, 116, 139, .14);
+  color: #475569;
+}
+.surge-score-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+.surge-score-cell {
+  background: rgba(248, 250, 252, .9);
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.surge-score-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--quiet);
+  margin-bottom: 2px;
+}
+.surge-score-val {
+  font-weight: 800;
+  color: var(--text);
+}
+.surge-score-reason {
+  font-size: 11.5px;
+  color: var(--text);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.surge-plain-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+[data-theme="dark"] .surge-item-card {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .12);
+}
+[data-theme="dark"] .surge-score-cell {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .08);
+}
+[data-theme="dark"] .surge-judge-badge {
+  color: #4ade80;
+}
+[data-theme="dark"] .surge-judge-badge.is-out {
+  color: #94a3b8;
+}
+@media (max-width: 767px) {
+  .surge-score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 767px) {
   .cand-score-table { display: table !important; min-width: 680px; }
   .cand-score-table thead { display: table-header-group !important; }
@@ -3035,6 +3151,34 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         (b.blocks || []).map(function (cb) { return blockHtml(cb, tab); }).join("") +
         '</div>';
     }
+    if (t === "surge_cards") {
+      return '<div class="surge-cards-list">' + (b.items || []).map(function (it) {
+        var isOut = it.judge === "제외" || it.judge === "관망";
+        var headHtml = '<div class="surge-item-head">' +
+          '<div class="surge-item-left">' +
+            '<span class="surge-item-name">' + esc(it.name) + '</span>' +
+            '<span class="surge-item-price">' + it.priceHtml + '</span>' +
+          '</div>' +
+          '<div class="surge-item-right">' +
+            (it.totalText ? '<span class="surge-total-badge">' + esc(it.totalText) + '</span>' : '') +
+            '<span class="surge-judge-badge' + (isOut ? ' is-out' : '') + '">' + esc(it.judge || "—") + '</span>' +
+          '</div>' +
+        '</div>';
+        var bodyHtml = "";
+        if (it.scores && it.scores.length) {
+          bodyHtml = '<div class="surge-score-grid">' + it.scores.map(function (sc) {
+            return '<div class="surge-score-cell">' +
+              '<div class="surge-score-top"><span>' + esc(sc.k) + '</span><span class="surge-score-val">' + esc(sc.s + "/" + sc.m) + '</span></div>' +
+              '<div class="surge-score-reason">' + esc(sc.r || "—") + '</div>' +
+            '</div>';
+          }).join("") + '</div>';
+        }
+        if (it.note) {
+          bodyHtml += '<div class="surge-plain-note">' + esc(it.note) + '</div>';
+        }
+        return '<div class="surge-item-card">' + headHtml + bodyHtml + '</div>';
+      }).join("") + '</div>';
+    }
     if (t === "p") {
       var tg = b.tag || "p";
       return '<' + tg + ' class="' + attr(b.cls) + '"' + (b.style ? ' style="' + attr(b.style) + '"' : '') + '>' + b.html + '</' + tg + '>';
@@ -4952,39 +5096,43 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           subrow: reasonTxt || "—"
         };
       });
-      var surgeRows = g.surge.map(function (r) {
-        var c = Number(r.pre_score_candle || 0);
-        var f = Number(r.pre_score_flow || 0);
-        var th = Number(r.pre_score_theme || 0);
-        var preSum = c + f + th;
+      var surgeCards = g.surge.map(function (r) {
+        var parsed = null;
+        if (r.reason && r.reason.charAt(0) === "{") {
+          try { parsed = JSON.parse(r.reason); } catch (_e) { parsed = null; }
+        }
+        var totalText = "";
+        var scores = [];
+        var note = r.reason || "";
+        if (parsed && Array.isArray(parsed.items)) {
+          scores = parsed.items;
+          var rawSum = scores.reduce(function (acc, it) { return acc + Number(it.s || 0); }, 0);
+          var w = (parsed.w !== undefined && parsed.w !== null) ? Number(parsed.w) : 1.0;
+          var wSum = Math.round(rawSum * w);
+          totalText = (w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점 (×1.0)");
+          note = parsed.note || "";
+        }
         return {
-          cells: [
-            fmtStock(r),
-            fmtPriceInfo(r),
-            scoreCell(c, 20),
-            scoreCell(f, 20),
-            scoreCell(th, 15),
-            "—",
-            "—",
-            "—",
-            preSum > 0 ? (preSum + "/55") : "—",
-            r.action_tag || "—"
-          ],
-          subrow: r.reason || "—"
+          name: fmtStock(r),
+          priceHtml: fmtPriceInfo(r),
+          totalText: totalText,
+          judge: r.action_tag || "—",
+          scores: scores,
+          note: note
         };
       });
-      var surgeTag = surgeRows.length ? (surgeRows.length + "종목") : "20:15 집계 예정";
-      var surgeBlocks = surgeRows.length
+      var surgeTag = surgeCards.length ? (surgeCards.length + "종목") : "20:15 집계 예정";
+      var surgeBlocks = surgeCards.length
         ? [
             { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다." },
-            { t: "table", cls: "fac-table cand-score-table", head: unifiedHead, rows: surgeRows }
+            { t: "surge_cards", items: surgeCards }
           ]
         : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
       var buyCnt = g.pullback.filter(function (r) { return r.action_tag === "매수"; }).length;
       var watchCnt = g.pullback.filter(function (r) { return r.action_tag === "익일감시"; }).length;
       var monCnt = g.pullback.filter(function (r) { return r.action_tag === "모니터링"; }).length;
       var pullTag = buyCnt > 0 ? ("Track A " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("Track A 0건 · 익일감시 " + watchCnt + "건"));
-      var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("눌림 0+감시" + watchCnt))) + " · " + (surgeRows.length ? ("양봉 " + surgeRows.length + "종목") : "양봉 20:15 예정");
+      var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("눌림 0+감시" + watchCnt))) + " · " + (surgeCards.length ? ("양봉 " + surgeCards.length + "종목") : "양봉 20:15 예정");
       return {
         head: { title: fmtDateTitle(dt), tag: { kind: "count", html: cardTag } },
         blocks: [
