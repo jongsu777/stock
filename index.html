@@ -1267,6 +1267,9 @@ main { min-width: 0; }
 /* 항목이 5개면 윗줄 2개(3+3)·아랫줄 3개(2+2+2)로 배치 */
 .stat-grid.boxed .stat:nth-child(1):nth-last-child(5),
 .stat-grid.boxed .stat:nth-child(2):nth-last-child(4) { grid-column: span 3; }
+.stat-grid.boxed .stat:nth-child(3):nth-last-child(3),
+.stat-grid.boxed .stat:nth-child(4):nth-last-child(2),
+.stat-grid.boxed .stat:nth-child(5):last-child { grid-column: span 2; }
 /* 항목이 3의 배수+1(예: 7개)이면 4번째부터 2열 폭으로 3·2·2 배치해 마지막 줄 빈 칸 없이 채움 */
 .stat-grid.boxed .stat:nth-child(4):nth-last-child(4),
 .stat-grid.boxed .stat:nth-child(5):nth-last-child(3),
