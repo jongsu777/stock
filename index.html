@@ -4791,10 +4791,17 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var g = byDate[dt];
       var pullRows = g.pullback.map(function (r) { return { cells: [fmtStock(r), fmtPriceInfo(r), r.reason || ""] }; });
       var surgeRows = g.surge.map(function (r) { return { cells: [fmtStock(r), fmtPriceInfo(r), r.reason || ""] }; });
+      var surgeTag = surgeRows.length ? (surgeRows.length + "종목") : "20:15 집계 예정";
+      var surgeBlocks = surgeRows.length
+        ? [
+            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다." },
+            { t: "table", cls: "fac-table", head: ["종목(코드)", "당일 등락 · 거래대금", "검색 및 판정 이유"], rows: surgeRows }
+          ]
+        : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
       var buyCnt = g.pullback.filter(function (r) { return r.action_tag === "매수"; }).length;
       var watchCnt = g.pullback.filter(function (r) { return r.action_tag === "익일감시"; }).length;
       var pullTag = buyCnt > 0 ? ("Track A " + buyCnt + "종목") : ("Track A 0건 · 익일감시 " + watchCnt + "건");
-      var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : ("눌림 0+감시" + watchCnt)) + " · 양봉 " + surgeRows.length + "종목";
+      var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : ("눌림 0+감시" + watchCnt)) + " · " + (surgeRows.length ? ("양봉 " + surgeRows.length + "종목") : "양봉 20:15 예정");
       return {
         head: { title: fmtDateTitle(dt), tag: { kind: "count", html: cardTag } },
         blocks: [
@@ -4810,11 +4817,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           {
             t: "subbox",
             title: "🔥 장대양봉 검색",
-            tag: surgeRows.length + "종목",
-            blocks: [
-              { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다." },
-              { t: "table", cls: "fac-table", head: ["종목(코드)", "당일 등락 · 거래대금", "검색 및 판정 이유"], rows: surgeRows }
-            ]
+            tag: surgeTag,
+            blocks: surgeBlocks
           }
         ]
       };
