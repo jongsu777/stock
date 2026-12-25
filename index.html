@@ -4540,6 +4540,31 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     var seedStartStr = firstBuyDate || todayStr;
 
     var todayShort = fmtDateShort(todayStr);
+    // 한국 증시 비거래일(주말 · 공휴일 · 12/31 연말휴장) 판별 후 직전 최종거래일 산출
+    var KR_HOLIDAYS = {
+      "2026-01-01":1,"2026-02-16":1,"2026-02-17":1,"2026-02-18":1,"2026-03-02":1,
+      "2026-05-01":1,"2026-05-05":1,"2026-05-25":1,"2026-06-03":1,"2026-06-06":1,
+      "2026-08-17":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,"2026-10-03":1,
+      "2026-10-05":1,"2026-10-09":1,"2026-12-25":1,"2026-12-31":1,
+      "2027-01-01":1,"2027-02-06":1,"2027-02-07":1,"2027-02-08":1,"2027-02-09":1,
+      "2027-03-01":1,"2027-05-01":1,"2027-05-05":1,"2027-05-13":1,"2027-06-06":1,
+      "2027-08-16":1,"2027-09-14":1,"2027-09-15":1,"2027-09-16":1,"2027-10-04":1,
+      "2027-10-09":1,"2027-10-11":1,"2027-12-25":1,"2027-12-31":1
+    };
+    function isTradingDay(ds) {
+      if (KR_HOLIDAYS[ds]) return false;
+      var wd = new Date(ds + "T00:00:00").getDay();
+      return wd >= 1 && wd <= 5;
+    }
+    var dailyRefDate = new Date(todayStr + "T00:00:00");
+    var dailyRefStr = todayStr;
+    for (var guard = 0; guard < 14 && !isTradingDay(dailyRefStr); guard++) {
+      dailyRefDate = new Date(dailyRefDate.getTime() - 86400000);
+      dailyRefStr = dailyRefDate.getFullYear() + "-" +
+        String(dailyRefDate.getMonth() + 1).padStart(2, "0") + "-" +
+        String(dailyRefDate.getDate()).padStart(2, "0");
+    }
+    var dailyShort = fmtDateShort(dailyRefStr);
     var seedRangeLabel = fmtDateShort(seedStartStr) + "~" + todayShort;
     var weekRangeLabel = fmtDateShort(weekStartStr) + "~" + todayShort;
     var monthRangeLabel = fmtDateShort(monthStartStr) + "~" + todayShort;
@@ -4575,7 +4600,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }
 
     var dailyItems = closed.filter(function (tr) {
-      return tr.sell_date && String(tr.sell_date).slice(0, 10) === todayStr;
+      return tr.sell_date && String(tr.sell_date).slice(0, 10) === dailyRefStr;
     });
     var weeklyItems = closed.filter(function (tr) {
       if (!tr.sell_date) return false;
@@ -4602,7 +4627,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedWon(openEvalPnl) + " · " + fmtSignedPct(openEvalPct) + ")"
         ],
         [
-          "일일 실현손익 (" + todayShort + ")",
+          "일일 실현손익 (" + dailyShort + ")",
           calcPeriod(dailyItems)
         ],
         [
