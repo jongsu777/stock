@@ -900,10 +900,26 @@ main { min-width: 0; }
 }
 .cand-subbox {
   margin-top: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
+  padding: 16px 18px;
+  border: 1.5px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
+}
+.cand-subbox.pull {
+  background: #f0f7ff;
+  border-color: #bfdbfe;
+}
+.cand-subbox.yang {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+[data-theme="dark"] .cand-subbox.pull {
+  background: rgba(37, 99, 235, 0.10);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+[data-theme="dark"] .cand-subbox.yang {
+  background: rgba(234, 88, 12, 0.10);
+  border-color: rgba(251, 146, 60, 0.35);
 }
 .cand-subbox-head {
   display: flex;
@@ -2907,7 +2923,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   function blockHtml(b, tab) {
     var t = b.t;
     if (t === "subbox") {
-      return '<div class="cand-subbox">' +
+      var kindCls = (b.title && b.title.indexOf("눌림목") >= 0) ? " pull" : ((b.title && b.title.indexOf("장대양봉") >= 0) ? " yang" : "");
+      return '<div class="cand-subbox' + kindCls + '">' +
         '<div class="cand-subbox-head">' +
         '<h3 class="cand-subbox-title">' + b.title + '</h3>' +
         (b.tag ? '<span class="count-tag">' + b.tag + '</span>' : '') +
