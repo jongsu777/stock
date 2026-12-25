@@ -940,9 +940,16 @@ main { min-width: 0; }
 }
 .cand-score-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
 }
+.cand-score-table col.col-stock { width: 25%; }
+.cand-score-table col.col-price { width: 17%; }
+.cand-score-table col.col-sc { width: 7%; }
+.cand-score-table col.col-mkt { width: 6%; }
+.cand-score-table col.col-sum { width: 8%; }
+.cand-score-table col.col-judge { width: 9%; }
 .cand-score-table thead th {
   white-space: nowrap;
   text-align: center;
@@ -2902,6 +2909,9 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   function tableInner(b) {
     var h = '<table class="' + attr(b.cls) + '"' + (b.aria ? ' aria-label="' + attr(b.aria) + '"' : '') + '>';
     if (b.head && b.head.length) {
+      if (b.cls && b.cls.indexOf("cand-score-table") >= 0 && b.head.length === 10) {
+        h += '<colgroup><col class="col-stock"><col class="col-price"><col class="col-sc"><col class="col-sc"><col class="col-sc"><col class="col-mkt"><col class="col-sc"><col class="col-sc"><col class="col-sum"><col class="col-judge"></colgroup>';
+      }
       h += '<thead><tr>' + b.head.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join("") + '</tr></thead>';
     }
     h += '<tbody>' + b.rows.map(function (r) {
@@ -4873,7 +4883,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     function fmtDateTitle(dt) {
       var p = dt.split("-");
       var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      return Number(p[1]) + "/" + Number(p[2]) + "(" + dayNames[d.getDay()] + ") 매매후보";
+      return Number(p[1]) + "/" + Number(p[2]) + "(" + dayNames[d.getDay()] + ")";
     }
     function fmtStock(r) {
       return r.stock_code ? (r.stock_name + " (" + r.stock_code + ")") : r.stock_name;
@@ -4978,7 +4988,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         blocks: [
           {
             t: "subbox",
-            title: "📌 눌림목 선정",
+            title: "📌 눌림목",
             tag: pullTag,
             blocks: [
               { t: "p", cls: "card-sub", html: "해당 거래일 Track A 눌림목 선정 및 감시 후보입니다." },
@@ -4987,7 +4997,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           },
           {
             t: "subbox",
-            title: "🔥 장대양봉 검색",
+            title: "🔥 장대양봉",
             tag: surgeTag,
             blocks: surgeBlocks
           }
