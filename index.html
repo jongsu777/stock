@@ -2420,6 +2420,39 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   </div>
 
   <main id="mainPanels"></main>
+  <section id="adminPageSection" hidden style="max-width:1120px;margin:0 auto;padding:24px 20px 60px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+      <div>
+        <div style="font-size:12px;color:#64748b;font-weight:700;">ADMINISTRATION</div>
+        <h2 style="margin:4px 0 0;font-size:22px;font-weight:800;color:#0f172a;">🛡️ 회원 현황 관리</h2>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="adminRefreshBtn" style="padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">🔄 새로고침</button>
+        <button type="button" id="adminBackBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">← Stock Board로 돌아가기</button>
+      </div>
+    </div>
+    <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px;"></div>
+    <div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:16px;padding:18px;box-shadow:0 4px 16px rgb(15 23 42 / .04);">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <input id="adminSearchInput" type="search" placeholder="이메일로 회원 검색..." style="flex:1;min-width:220px;max-width:360px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+        <div id="adminPageMsg" style="font-size:13px;font-weight:600;color:#475569;"></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px;">
+          <thead>
+            <tr style="border-bottom:2px solid #e2e8f0;color:#475569;">
+              <th style="padding:10px 12px;">#</th>
+              <th style="padding:10px 12px;">이메일</th>
+              <th style="padding:10px 12px;">가입일시</th>
+              <th style="padding:10px 12px;">최근 접속일시</th>
+              <th style="padding:10px 12px;">인증 상태</th>
+            </tr>
+          </thead>
+          <tbody id="adminMembersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
 </div>
 
@@ -4214,8 +4247,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         <button class="auth-submit" type="submit" id="authPwBtn">비밀번호 변경</button>
       </form>
       <hr style="border:none;border-top:1px solid rgb(15 23 42 / .1);margin:16px 0;" />
-      <button class="auth-submit" type="button" id="authAdminBtn" style="background:#0f172a;margin-bottom:8px;">🛡️ 회원 현황 조회 (어드민)</button>
-      <div id="authAdminBox" hidden style="margin:10px 0 12px;max-height:220px;overflow:auto;border:1px solid rgb(15 23 42 / .12);border-radius:10px;padding:8px;font-size:11.5px;background:#f8fafc;"></div>
+      <button class="auth-submit" type="button" id="authAdminBtn" style="background:#0f172a;margin-bottom:8px;">🛡️ 어드민 페이지 열기</button>
       <button class="auth-submit" type="button" id="authDeleteBtn" style="background:#dc2626;">회원 탈퇴</button>
       <div class="auth-msg" id="authAccountMsg"></div>
     </div>
@@ -4244,8 +4276,17 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   var newPassInput = document.getElementById("authNewPass");
   var pwBtn = document.getElementById("authPwBtn");
   var adminBtn = document.getElementById("authAdminBtn");
-  var adminBox = document.getElementById("authAdminBox");
   var deleteBtn = document.getElementById("authDeleteBtn");
+  var adminSection = document.getElementById("adminPageSection");
+  var adminStatsGrid = document.getElementById("adminStatsGrid");
+  var adminSearchInput = document.getElementById("adminSearchInput");
+  var adminPageMsg = document.getElementById("adminPageMsg");
+  var adminMembersTbody = document.getElementById("adminMembersTbody");
+  var adminRefreshBtn = document.getElementById("adminRefreshBtn");
+  var adminBackBtn = document.getElementById("adminBackBtn");
+  var mainPanelsEl = document.getElementById("mainPanels");
+  var phStickyEl = document.getElementById("phSticky");
+  var adminRowsCache = [];
   var accountMsgEl = document.getElementById("authAccountMsg");
   var tabs = document.querySelectorAll("[data-auth-mode]");
   var mode = "login";
@@ -4310,8 +4351,6 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     accountView.hidden = false;
     accountEmail.textContent = s.user.email || "";
     newPassInput.value = "";
-    adminBox.hidden = true;
-    adminBox.innerHTML = "";
     accountMsgEl.textContent = "";
     accountMsgEl.className = "auth-msg";
     modal.hidden = false;
@@ -4402,12 +4441,56 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     });
   });
 
-  adminBtn.addEventListener("click", function () {
+  function fmtDateTime(v) {
+    if (!v) return "-";
+    try {
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return String(v).slice(0, 16).replace("T", " ");
+      var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    } catch (e) { return String(v).slice(0, 16).replace("T", " "); }
+  }
+
+  function renderAdminTable() {
+    var q = (adminSearchInput.value || "").trim().toLowerCase();
+    var filtered = q ? adminRowsCache.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : adminRowsCache;
+    var confirmed = adminRowsCache.filter(function (m) { return !!m.email_confirmed_at; }).length;
+    var pending = adminRowsCache.length - confirmed;
+    adminStatsGrid.innerHTML =
+      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">전체 회원</div><div style="font-size:24px;font-weight:800;color:#0f172a;margin-top:4px;">' + adminRowsCache.length + '명</div></div>' +
+      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">이메일 인증 완료</div><div style="font-size:24px;font-weight:800;color:#16a34a;margin-top:4px;">' + confirmed + '명</div></div>' +
+      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">인증 대기</div><div style="font-size:24px;font-weight:800;color:#d97706;margin-top:4px;">' + pending + '명</div></div>';
+
+    if (!filtered.length) {
+      adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#64748b;">표시할 회원이 없습니다.</td></tr>';
+      return;
+    }
+    adminMembersTbody.innerHTML = filtered.map(function (m, idx) {
+      var badge = m.email_confirmed_at
+        ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;">인증 완료</span>'
+        : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;">대기</span>';
+      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
+        '<td style="padding:11px 12px;color:#64748b;font-weight:700;">' + (idx + 1) + '</td>' +
+        '<td style="padding:11px 12px;font-weight:700;color:#0f172a;word-break:break-all;">' + escapeHtml(m.email) + '</td>' +
+        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + fmtDateTime(m.created_at) + '</td>' +
+        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + (m.last_sign_in_at ? fmtDateTime(m.last_sign_in_at) : '<span style="color:#94a3b8;">미접속</span>') + '</td>' +
+        '<td style="padding:11px 12px;white-space:nowrap;">' + badge + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function loadAdminMembers() {
     var s = loadSession();
-    if (!s || !s.access_token) return;
-    adminBtn.disabled = true;
-    accountMsgEl.className = "auth-msg";
-    accountMsgEl.textContent = "회원 현황 조회 중...";
+    if (!s || !s.access_token) {
+      adminRowsCache = [];
+      adminStatsGrid.innerHTML = "";
+      adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 계정으로 먼저 로그인해 주세요.</td></tr>';
+      adminPageMsg.textContent = "로그인 필요";
+      return;
+    }
+    adminRefreshBtn.disabled = true;
+    adminPageMsg.style.color = "#475569";
+    adminPageMsg.textContent = "회원 현황 불러오는 중...";
     fetch(SB_URL + "/rest/v1/rpc/admin_list_members", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token },
@@ -4415,27 +4498,56 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
     }).then(function (r) {
-      adminBtn.disabled = false;
+      adminRefreshBtn.disabled = false;
       if (!r.ok || !Array.isArray(r.data)) {
-        adminBox.hidden = true;
-        accountMsgEl.textContent = (r.data && (r.data.message || r.data.hint)) || "관리자 권한이 없거나 DB 어드민 함수 설정이 필요합니다.";
+        adminRowsCache = [];
+        adminStatsGrid.innerHTML = "";
+        adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 권한이 없는 계정입니다.</td></tr>';
+        adminPageMsg.style.color = "#dc2626";
+        adminPageMsg.textContent = (r.data && (r.data.message || r.data.hint)) || "접근 권한 없음";
         return;
       }
-      accountMsgEl.className = "auth-msg ok";
-      accountMsgEl.textContent = "총 회원 " + r.data.length + "명";
-      var rowsHtml = r.data.map(function (m, idx) {
-        var dt = m.created_at ? String(m.created_at).slice(0, 10) : "-";
-        var last = m.last_sign_in_at ? String(m.last_sign_in_at).slice(0, 10) : "미접속";
-        var ok = m.email_confirmed_at ? "인증" : "대기";
-        return '<tr><td style="padding:4px 6px;">' + (idx + 1) + '</td><td style="padding:4px 6px;word-break:break-all;">' + escapeHtml(m.email) + '</td><td style="padding:4px 6px;white-space:nowrap;">' + dt + '</td><td style="padding:4px 6px;white-space:nowrap;">' + last + '</td><td style="padding:4px 6px;white-space:nowrap;">' + ok + '</td></tr>';
-      }).join("");
-      adminBox.innerHTML = '<table style="width:100%;border-collapse:collapse;text-align:left;"><thead><tr style="border-bottom:1px solid #cbd5e1;"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">이메일</th><th style="padding:4px 6px;">가입일</th><th style="padding:4px 6px;">최근접속</th><th style="padding:4px 6px;">상태</th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="5" style="padding:8px;text-align:center;">가입된 회원이 없습니다.</td></tr>') + '</tbody></table>';
-      adminBox.hidden = false;
+      adminRowsCache = r.data;
+      adminPageMsg.style.color = "#16a34a";
+      adminPageMsg.textContent = "조회 완료 · 총 " + r.data.length + "명";
+      renderAdminTable();
     }).catch(function () {
-      adminBtn.disabled = false;
-      accountMsgEl.textContent = "네트워크 오류가 발생했습니다.";
+      adminRefreshBtn.disabled = false;
+      adminPageMsg.style.color = "#dc2626";
+      adminPageMsg.textContent = "네트워크 오류가 발생했습니다.";
     });
+  }
+
+  function toggleAdminPage(show) {
+    if (show) {
+      if (phStickyEl) phStickyEl.hidden = true;
+      if (mainPanelsEl) mainPanelsEl.hidden = true;
+      adminSection.hidden = false;
+      loadAdminMembers();
+      if (window.scrollTo) window.scrollTo(0, 0);
+    } else {
+      adminSection.hidden = true;
+      if (phStickyEl) phStickyEl.hidden = false;
+      if (mainPanelsEl) mainPanelsEl.hidden = false;
+    }
+  }
+
+  adminBtn.addEventListener("click", function () {
+    closeModal();
+    if (location.hash !== "#tab=admin") location.hash = "#tab=admin";
+    else toggleAdminPage(true);
   });
+  adminRefreshBtn.addEventListener("click", loadAdminMembers);
+  adminSearchInput.addEventListener("input", renderAdminTable);
+  adminBackBtn.addEventListener("click", function () {
+    location.hash = "#tab=home";
+  });
+  window.addEventListener("hashchange", function () {
+    toggleAdminPage(location.hash === "#tab=admin");
+  });
+  if (location.hash === "#tab=admin") {
+    setTimeout(function () { toggleAdminPage(true); }, 50);
+  }
 
   deleteBtn.addEventListener("click", function () {
     var s = loadSession();
