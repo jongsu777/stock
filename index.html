@@ -1259,6 +1259,11 @@ main { min-width: 0; }
 /* 항목이 3의 배수+2(예: 8개)면 마지막 줄 2개가 3열 폭을 반씩 나눠 빈 칸 없이 채움 */
 .stat-grid.boxed .stat:nth-child(3n+1):nth-last-child(2),
 .stat-grid.boxed .stat:last-child:nth-child(3n+2) { grid-column: span 3; }
+/* 항목이 4개면 2×2로 균등 배치해 마지막 줄 빈 칸 없이 채움 */
+.stat-grid.boxed .stat:nth-child(1):nth-last-child(4),
+.stat-grid.boxed .stat:nth-child(2):nth-last-child(3),
+.stat-grid.boxed .stat:nth-child(3):nth-last-child(2),
+.stat-grid.boxed .stat:nth-child(4):last-child { grid-column: span 3; }
 /* 항목이 3의 배수+1(예: 7개)이면 4번째부터 2열 폭으로 3·2·2 배치해 마지막 줄 빈 칸 없이 채움 */
 .stat-grid.boxed .stat:nth-child(4):nth-last-child(4),
 .stat-grid.boxed .stat:nth-child(5):nth-last-child(3),
@@ -1310,6 +1315,10 @@ main { min-width: 0; }
 @media (max-width: 899px) {
   .stat-grid.boxed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-grid.boxed .stat,
+  .stat-grid.boxed .stat:nth-child(1):nth-last-child(4),
+  .stat-grid.boxed .stat:nth-child(2):nth-last-child(3),
+  .stat-grid.boxed .stat:nth-child(3):nth-last-child(2),
+  .stat-grid.boxed .stat:nth-child(4):last-child,
   .stat-grid.boxed .stat:nth-child(3n+1):nth-last-child(2),
   .stat-grid.boxed .stat:last-child:nth-child(3n+2),
   .stat-grid.boxed .stat:nth-child(4):nth-last-child(4),
@@ -4376,21 +4385,115 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     var m = String(d).match(/^\d{4}-(\d{2})-(\d{2})/);
     return m ? (m[1] + "/" + m[2]) : String(d);
   }
+  function fmtSignedWon(v) {
+    var num = Number(v) || 0;
+    if (num === 0) return "0원";
+    return (num > 0 ? "+" : "−") + fmtNum(Math.abs(Math.round(num))) + "원";
+  }
+  function fmtSignedPct(v) {
+    var num = Number(v) || 0;
+    if (num === 0) return "0.00%";
+    return (num > 0 ? "+" : "−") + Math.abs(num).toFixed(2) + "%";
+  }
   function fillTrackTable(viewObj, allTrades, trackKey) {
     if (!viewObj || !viewObj.blocks || !viewObj.blocks[0] || !Array.isArray(viewObj.blocks[0].blocks)) return;
     var tbl = null;
+    var statsBlk = null;
     for (var i = 0; i < viewObj.blocks[0].blocks.length; i++) {
-      if (viewObj.blocks[0].blocks[i] && viewObj.blocks[0].blocks[i].t === "table") {
-        tbl = viewObj.blocks[0].blocks[i];
-        break;
-      }
+      var b = viewObj.blocks[0].blocks[i];
+      if (b && b.t === "table") tbl = b;
+      if (b && b.t === "stats") statsBlk = b;
     }
-    if (!tbl) return;
     var list = [];
     allTrades.forEach(function (tr, globalIdx) {
       if ((tr.track || "A") === trackKey) list.push({ tr: tr, idx: globalIdx });
     });
     if (!list.length) return;
+
+    // 상단 4개 지표(현재시드 · 보유종목 · 주간 실현손익 · 월간 실현손익) 동적 통일 계산
+    var BASE_SEED = 30000000;
+    var closed = [];
+    var openList = [];
+    var totalRealized = 0;
+    var openBuyAmt = 0;
+    var openEvalPnl = 0;
+    var latestSellDate = "";
+
+    list.forEach(function (item) {
+      var tr = item.tr;
+      if (tr.result_status === "OPEN") {
+        openList.push(tr);
+        openBuyAmt += Number(tr.buy_amount) || 0;
+        openEvalPnl += Number(tr.realized_pnl) || 0;
+      } else {
+        closed.push(tr);
+        totalRealized += Number(tr.realized_pnl) || 0;
+        if (tr.sell_date && String(tr.sell_date) > latestSellDate) {
+          latestSellDate = String(tr.sell_date).slice(0, 10);
+        }
+      }
+    });
+
+    var openEvalAmt = openBuyAmt + openEvalPnl;
+    var openEvalPct = openBuyAmt > 0 ? (openEvalPnl / openBuyAmt) * 100 : 0;
+    var totalPnl = totalRealized + openEvalPnl;
+    var currentSeed = BASE_SEED + totalPnl;
+    var totalReturnPct = (totalPnl / BASE_SEED) * 100;
+
+    // 기준일(최신 청산일 또는 오늘) 기준 주간(월~일) & 월간(YYYY-MM) 실현손익 집계
+    var refStr = latestSellDate || "2026-12-25";
+    var refDate = new Date(refStr + "T00:00:00");
+    var dow = (refDate.getDay() + 6) % 7; // 월=0 .. 일=6
+    var weekStart = new Date(refDate.getTime() - dow * 86400000);
+    var weekEnd = new Date(weekStart.getTime() + 6 * 86400000);
+    var ym = refStr.slice(0, 7);
+
+    function calcPeriod(items) {
+      var pnl = 0, w = 0, l = 0;
+      items.forEach(function (tr) {
+        pnl += Number(tr.realized_pnl) || 0;
+        if (tr.result_status === "WIN") w++;
+        else if (tr.result_status === "LOSS") l++;
+      });
+      var cnt = w + l;
+      var wr = cnt > 0 ? ((w / cnt) * 100).toFixed(1) : "0.0";
+      return fmtSignedWon(pnl) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%)";
+    }
+
+    var weeklyItems = closed.filter(function (tr) {
+      if (!tr.sell_date) return false;
+      var d = new Date(String(tr.sell_date).slice(0, 10) + "T00:00:00");
+      return d >= weekStart && d <= weekEnd;
+    });
+    var monthlyItems = closed.filter(function (tr) {
+      return tr.sell_date && String(tr.sell_date).slice(0, 7) === ym;
+    });
+
+    if (viewObj.blocks[0].head && viewObj.blocks[0].head.tag) {
+      viewObj.blocks[0].head.tag.html = "현재시드 " + fmtNum(currentSeed) + "원";
+    }
+    if (statsBlk) {
+      statsBlk.items = [
+        [
+          "현재시드",
+          fmtNum(currentSeed) + "원 (" + fmtSignedWon(totalPnl) + " · " + fmtSignedPct(totalReturnPct) + ")"
+        ],
+        [
+          "보유종목",
+          openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedPct(openEvalPct) + ")"
+        ],
+        [
+          "주간 실현손익",
+          calcPeriod(weeklyItems)
+        ],
+        [
+          "월간 실현손익",
+          calcPeriod(monthlyItems)
+        ]
+      ];
+    }
+
+    if (!tbl) return;
     tbl.head = ["번호", "종목(코드)", "매수일", "매도일", "보유일", "매수가", "매수수량", "매수금액", "매도가", "매도수량", "매도금액", "실현손익", "수익률"];
     tbl.rows = list.map(function (item, localIdx) {
       var tr = item.tr;
