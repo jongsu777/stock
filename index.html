@@ -4554,7 +4554,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var avgAmt = cnt > 0 ? fmtNum(Math.round(sumAmt / cnt)) + "원" : "—";
       var avgWin = w > 0 ? fmtSignedPct(sumWinPct / w) : "—";
       var avgLoss = l > 0 ? fmtSignedPct(sumLossPct / l) : "—";
-      var avgAll = cnt > 0 ? fmtSignedPct(sumAllPct / cnt) : "—";
+      var avgAll = cnt > 0 ? fmtSignedPct(sumAllPct / cnt) + " (" + fmtSignedWon(pnl / cnt) + ")" : "—";
       var line1 = fmtSignedWon(pnl) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%)";
       var line2 = '<div style="margin-top:6px;font-size:12px;font-weight:500;color:var(--quiet);line-height:1.6;">' +
         '평균보유 ' + avgDays + ' · 평균거래 ' + avgAmt + '<br>' +
@@ -4585,7 +4585,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         ],
         [
           "보유종목 (" + todayShort + ")",
-          openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedPct(openEvalPct) + ")"
+          openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedWon(openEvalPnl) + " · " + fmtSignedPct(openEvalPct) + ")"
         ],
         [
           "주간 실현손익 (" + weekRangeLabel + ")",
