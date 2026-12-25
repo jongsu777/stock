@@ -4799,39 +4799,59 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       }
       return parts.join(" · ") || "—";
     }
-    function fmtPreScore(r) {
-      var c = Number(r.pre_score_candle || 0);
-      var f = Number(r.pre_score_flow || 0);
-      var th = Number(r.pre_score_theme || 0);
-      var sum = c + f + th;
-      return sum > 0 ? ("[사전 " + sum + "/55점 (" + c + "+" + f + "+" + th + ")]") : "";
+    function scoreCell(val, maxVal) {
+      var n = Number(val || 0);
+      return n > 0 ? (n + "/" + maxVal) : "—";
     }
     var cards = dates.slice(0, 10).map(function (dt) {
       var g = byDate[dt];
       var pullRows = g.pullback.map(function (r) {
         var sc = scoreMap[dt + "|" + (r.stock_code || "")] || scoreMap[dt + "|" + (r.stock_name || "")];
         var reasonTxt = r.reason || "";
-        var badges = [];
-        var preBadge = fmtPreScore(r);
-        if (preBadge) badges.push(preBadge);
         if (sc) {
           var parts = [sc.score_candle, sc.score_turnover, sc.score_ma, sc.score_flow, sc.score_joodeok_mkt].join("+");
           var dipTxt = sc.macro_dip_ok === 1 ? " · macro_dip_ok=1(매크로이탈)" : (sc.macro_dip_ok === 0 ? " · macro_dip_ok=0(단독이탈)" : "");
-          badges.push("[점수 " + sc.total_score + "% (" + parts + ") · " + (sc.buy_decision || "") + (sc.buy_ratio ? " " + sc.buy_ratio : "") + dipTxt + "]");
+          var scBadge = "[최종 " + sc.total_score + "% (" + parts + ") · " + (sc.buy_decision || "") + (sc.buy_ratio ? " " + sc.buy_ratio : "") + dipTxt + "]";
+          reasonTxt = scBadge + (reasonTxt ? " " + reasonTxt : "");
         }
-        if (badges.length) reasonTxt = badges.join(" ") + (reasonTxt ? " " + reasonTxt : "");
-        return { cells: [fmtStock(r), fmtPriceInfo(r), reasonTxt] };
+        var c = Number(r.pre_score_candle || 0);
+        var f = Number(r.pre_score_flow || 0);
+        var th = Number(r.pre_score_theme || 0);
+        var sum = c + f + th;
+        return {
+          cells: [
+            fmtStock(r),
+            fmtPriceInfo(r),
+            scoreCell(c, 20),
+            scoreCell(f, 20),
+            scoreCell(th, 15),
+            sum > 0 ? (sum + "/55") : "—",
+            reasonTxt
+          ]
+        };
       });
       var surgeRows = g.surge.map(function (r) {
-        var preBadge = fmtPreScore(r);
-        var reasonTxt = (preBadge ? (preBadge + (r.reason ? " " : "")) : "") + (r.reason || "");
-        return { cells: [fmtStock(r), fmtPriceInfo(r), reasonTxt] };
+        var c = Number(r.pre_score_candle || 0);
+        var f = Number(r.pre_score_flow || 0);
+        var th = Number(r.pre_score_theme || 0);
+        var sum = c + f + th;
+        return {
+          cells: [
+            fmtStock(r),
+            fmtPriceInfo(r),
+            scoreCell(c, 20),
+            scoreCell(f, 20),
+            scoreCell(th, 15),
+            sum > 0 ? (sum + "/55") : "—",
+            r.reason || ""
+          ]
+        };
       });
       var surgeTag = surgeRows.length ? (surgeRows.length + "종목") : "20:15 집계 예정";
       var surgeBlocks = surgeRows.length
         ? [
             { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다." },
-            { t: "table", cls: "fac-table", head: ["종목(코드)", "당일 등락 · 거래대금", "검색 및 판정 이유"], rows: surgeRows }
+            { t: "table", cls: "fac-table", head: ["종목(코드)", "당일 등락 · 거래대금", "기준봉", "수급", "테마·주덕", "사전합계", "검색 및 판정 이유"], rows: surgeRows }
           ]
         : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
       var buyCnt = g.pullback.filter(function (r) { return r.action_tag === "매수"; }).length;
@@ -4848,7 +4868,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
             tag: pullTag,
             blocks: [
               { t: "p", cls: "card-sub", html: "해당 거래일 Track A 눌림목 선정 및 감시 후보입니다." },
-              { t: "table", cls: "fac-table", head: ["종목(코드)", "등락 · 매수가/거래대금", "선정 및 판정 이유"], rows: pullRows }
+              { t: "table", cls: "fac-table", head: ["종목(코드)", "등락 · 매수가/거래대금", "기준봉", "수급", "테마·주덕", "사전합계", "선정 및 판정 이유"], rows: pullRows }
             ]
           },
           {
