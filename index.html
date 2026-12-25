@@ -3153,7 +3153,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }
     if (t === "surge_cards") {
       return '<div class="surge-cards-list">' + (b.items || []).map(function (it) {
-        var isOut = it.judge === "제외" || it.judge === "관망";
+        var isOut = it.judge === "제외" || it.judge === "관망" || it.judge === "탈락";
         var headHtml = '<div class="surge-item-head">' +
           '<div class="surge-item-left">' +
             '<span class="surge-item-name">' + esc(it.name) + '</span>' +
