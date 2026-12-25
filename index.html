@@ -3493,8 +3493,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var backDisabled = !historyCanBack() && !backFallback();
       var lt = listTargetForPage();
       var h = "";
-      if (curTab === "market" && curSub === "summary") {
-        h += '<button class="ph-btn primary" type="button" id="marketRefreshBtn" data-market-refresh="1" title="PC 키움 API 우선 · 꺼짐 시 네이버 증권 자동 폴백">🔄 실시간 새로고침</button>';
+      if (curTab === "market") {
+        h += '<button class="ph-btn primary" type="button" id="marketRefreshBtn" data-market-refresh="1" title="PC 키움 API 우선 · 꺼짐 시 네이버·해외 공개 시세 자동 갱신">🔄 실시간 새로고침</button>';
       } else {
         h += '<button class="ph-btn primary" type="button" id="marketRefreshBtn" data-db-refresh="1" title="Supabase DB에서 최신 데이터 다시 불러오기">🔄 새로고침</button>';
       }
