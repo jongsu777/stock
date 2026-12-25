@@ -4185,26 +4185,38 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <button class="auth-modal-close" type="button" id="authCloseBtn" aria-label="닫기">✕</button>
     <h2 id="authModalTitle" style="margin:0 0 14px;font-size:17px;font-weight:800;">🔐 Stock Board 회원</h2>
-    <div class="auth-tabs">
-      <button class="auth-tab active" type="button" data-auth-mode="login">로그인</button>
-      <button class="auth-tab" type="button" data-auth-mode="signup">회원가입</button>
+    <div id="authGuestView">
+      <div class="auth-tabs">
+        <button class="auth-tab active" type="button" data-auth-mode="login">로그인</button>
+        <button class="auth-tab" type="button" data-auth-mode="signup">회원가입</button>
+        <button class="auth-tab" type="button" data-auth-mode="recover">비번찾기</button>
+      </div>
+      <form id="authForm">
+        <div class="auth-field">
+          <label for="authEmail">이메일</label>
+          <input id="authEmail" type="email" required placeholder="name@example.com" autocomplete="email" />
+        </div>
+        <div class="auth-field" id="authPassWrap">
+          <label for="authPass">비밀번호 (6자 이상)</label>
+          <input id="authPass" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="auth-submit" type="submit" id="authSubmitBtn">로그인</button>
+        <div class="auth-msg" id="authMsg"></div>
+      </form>
     </div>
-    <form id="authForm">
-      <div class="auth-field" id="authNameWrap" hidden>
-        <label for="authName">이름 (닉네임)</label>
-        <input id="authName" type="text" placeholder="홍길동" autocomplete="name" />
-      </div>
-      <div class="auth-field">
-        <label for="authEmail">이메일</label>
-        <input id="authEmail" type="email" required placeholder="name@example.com" autocomplete="email" />
-      </div>
-      <div class="auth-field">
-        <label for="authPass">비밀번호 (6자 이상)</label>
-        <input id="authPass" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
-      </div>
-      <button class="auth-submit" type="submit" id="authSubmitBtn">로그인</button>
-      <div class="auth-msg" id="authMsg"></div>
-    </form>
+    <div id="authAccountView" hidden>
+      <div style="font-size:13px;color:#475569;margin-bottom:14px;">로그인 계정: <strong id="authAccountEmail"></strong></div>
+      <form id="authPwForm">
+        <div class="auth-field">
+          <label for="authNewPass">새 비밀번호 (6자 이상)</label>
+          <input id="authNewPass" type="password" required minlength="6" placeholder="새 비밀번호 입력" autocomplete="new-password" />
+        </div>
+        <button class="auth-submit" type="submit" id="authPwBtn">비밀번호 변경</button>
+      </form>
+      <hr style="border:none;border-top:1px solid rgb(15 23 42 / .1);margin:16px 0;" />
+      <button class="auth-submit" type="button" id="authDeleteBtn" style="background:#dc2626;">회원 탈퇴</button>
+      <div class="auth-msg" id="authAccountMsg"></div>
+    </div>
   </div>
 </div>
 
@@ -4217,13 +4229,20 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   var authArea = document.getElementById("authArea");
   var modal = document.getElementById("authModal");
   var closeBtn = document.getElementById("authCloseBtn");
+  var guestView = document.getElementById("authGuestView");
+  var accountView = document.getElementById("authAccountView");
+  var accountEmail = document.getElementById("authAccountEmail");
   var form = document.getElementById("authForm");
-  var nameWrap = document.getElementById("authNameWrap");
-  var nameInput = document.getElementById("authName");
   var emailInput = document.getElementById("authEmail");
+  var passWrap = document.getElementById("authPassWrap");
   var passInput = document.getElementById("authPass");
   var submitBtn = document.getElementById("authSubmitBtn");
   var msgEl = document.getElementById("authMsg");
+  var pwForm = document.getElementById("authPwForm");
+  var newPassInput = document.getElementById("authNewPass");
+  var pwBtn = document.getElementById("authPwBtn");
+  var deleteBtn = document.getElementById("authDeleteBtn");
+  var accountMsgEl = document.getElementById("authAccountMsg");
   var tabs = document.querySelectorAll("[data-auth-mode]");
   var mode = "login";
 
@@ -4245,8 +4264,9 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
   function renderAuthArea(session) {
     if (session && session.user && session.access_token) {
-      var label = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email || "회원";
-      authArea.innerHTML = '<span class="auth-user" title="' + escapeHtml(session.user.email || "") + '">👤 ' + escapeHtml(label) + '</span><button class="auth-logout" type="button" id="authLogoutBtn">로그아웃</button>';
+      var label = session.user.email || "회원";
+      authArea.innerHTML = '<button class="auth-btn" type="button" id="authAccountBtn" title="내 계정 관리">👤 ' + escapeHtml(label) + '</button><button class="auth-logout" type="button" id="authLogoutBtn">로그아웃</button>';
+      document.getElementById("authAccountBtn").addEventListener("click", openAccountModal);
       document.getElementById("authLogoutBtn").addEventListener("click", function () {
         fetch(SB_URL + "/auth/v1/logout", {
           method: "POST",
@@ -4264,17 +4284,31 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   function setMode(next) {
     mode = next;
     tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-auth-mode") === mode); });
-    nameWrap.hidden = (mode !== "signup");
+    passWrap.hidden = (mode === "recover");
+    passInput.required = (mode !== "recover");
     passInput.setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
-    submitBtn.textContent = mode === "signup" ? "회원가입" : "로그인";
+    submitBtn.textContent = mode === "signup" ? "회원가입" : (mode === "recover" ? "재설정 메일 보내기" : "로그인");
     msgEl.textContent = "";
     msgEl.className = "auth-msg";
   }
 
   function openModal() {
+    guestView.hidden = false;
+    accountView.hidden = true;
     setMode("login");
     modal.hidden = false;
     setTimeout(function () { emailInput.focus(); }, 30);
+  }
+  function openAccountModal() {
+    var s = loadSession();
+    if (!s || !s.user) return openModal();
+    guestView.hidden = true;
+    accountView.hidden = false;
+    accountEmail.textContent = s.user.email || "";
+    newPassInput.value = "";
+    accountMsgEl.textContent = "";
+    accountMsgEl.className = "auth-msg";
+    modal.hidden = false;
   }
   function closeModal() { modal.hidden = true; }
 
@@ -4288,24 +4322,21 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     e.preventDefault();
     var email = emailInput.value.trim();
     var password = passInput.value;
-    var name = nameInput.value.trim();
     submitBtn.disabled = true;
     msgEl.className = "auth-msg";
     msgEl.textContent = "처리 중...";
 
     var endpoint = mode === "signup"
       ? SB_URL + "/auth/v1/signup"
-      : SB_URL + "/auth/v1/token?grant_type=password";
-    var body = mode === "signup"
-      ? { email: email, password: password, data: name ? { name: name } : {} }
-      : { email: email, password: password };
+      : (mode === "recover" ? SB_URL + "/auth/v1/recover" : SB_URL + "/auth/v1/token?grant_type=password");
+    var body = mode === "recover" ? { email: email } : { email: email, password: password };
 
     fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SB_KEY },
       body: JSON.stringify(body)
     }).then(function (res) {
-      return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+      return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
     }).then(function (r) {
       submitBtn.disabled = false;
       if (!r.ok) {
@@ -4314,6 +4345,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         else if (err.indexOf("already registered") !== -1) err = "이미 가입된 이메일입니다.";
         else if (err.indexOf("Email not confirmed") !== -1) err = "이메일 인증이 완료되지 않았습니다. 메일함을 확인해 주세요.";
         msgEl.textContent = err;
+        return;
+      }
+      if (mode === "recover") {
+        msgEl.className = "auth-msg ok";
+        msgEl.textContent = "비밀번호 재설정 메일을 발송했습니다. 메일함을 확인해 주세요.";
         return;
       }
       if (r.data && r.data.access_token && r.data.user) {
@@ -4329,6 +4365,61 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }).catch(function () {
       submitBtn.disabled = false;
       msgEl.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
+  pwForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var s = loadSession();
+    if (!s || !s.access_token) return;
+    pwBtn.disabled = true;
+    accountMsgEl.className = "auth-msg";
+    accountMsgEl.textContent = "비밀번호 변경 중...";
+    fetch(SB_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token },
+      body: JSON.stringify({ password: newPassInput.value })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (r) {
+      pwBtn.disabled = false;
+      if (!r.ok) {
+        accountMsgEl.textContent = (r.data && (r.data.msg || r.data.message)) || "비밀번호 변경에 실패했습니다.";
+        return;
+      }
+      newPassInput.value = "";
+      accountMsgEl.className = "auth-msg ok";
+      accountMsgEl.textContent = "비밀번호가 변경되었습니다!";
+    }).catch(function () {
+      pwBtn.disabled = false;
+      accountMsgEl.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
+  deleteBtn.addEventListener("click", function () {
+    var s = loadSession();
+    if (!s || !s.access_token) return;
+    if (!window.confirm("정말 회원 탈퇴하시겠습니까? 계정 정보가 삭제됩니다.")) return;
+    deleteBtn.disabled = true;
+    accountMsgEl.className = "auth-msg";
+    accountMsgEl.textContent = "탈퇴 처리 중...";
+    fetch(SB_URL + "/rest/v1/rpc/delete_own_account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token },
+      body: "{}"
+    }).then(function (res) {
+      deleteBtn.disabled = false;
+      if (!res.ok) {
+        accountMsgEl.textContent = "탈퇴 처리에 실패했습니다. (DB 탈퇴 함수 설정을 확인해 주세요)";
+        return;
+      }
+      saveSession(null);
+      renderAuthArea(null);
+      closeModal();
+      window.alert("회원 탈퇴가 완료되었습니다.");
+    }).catch(function () {
+      deleteBtn.disabled = false;
+      accountMsgEl.textContent = "네트워크 오류가 발생했습니다.";
     });
   });
 
