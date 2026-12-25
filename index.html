@@ -4247,8 +4247,16 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           }
           if (Array.isArray(trades) && trades.length && typeof window.__applySwingTrades === "function") {
             window.__SWING_TRADES_ALL = trades;
-            window.__applySwingTrades(D, trades);
+            var fetchQ = (curTab === "swing" && typeof window.__fetchSwingQuotes === "function")
+              ? window.__fetchSwingQuotes(trades).catch(function () { return null; })
+              : Promise.resolve(null);
+            return fetchQ.then(function () {
+              window.__applySwingTrades(D, trades, window.__SWING_QUOTES);
+              return true;
+            });
           }
+          return true;
+        }).then(function () {
           (r.tabs || []).forEach(function (tDef) {
             if (D[tDef.file] && panels[tDef.id] && panels[tDef.id].parentNode) {
               var tmp = document.createElement("div");
@@ -4395,7 +4403,35 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     if (num === 0) return "0.00%";
     return (num > 0 ? "+" : "−") + Math.abs(num).toFixed(2) + "%";
   }
-  function fillTrackTable(viewObj, allTrades, trackKey) {
+  window.__fetchSwingQuotes = function (trades) {
+    var codes = [];
+    var seen = {};
+    (trades || []).forEach(function (tr) {
+      var c = String(tr.stock_code || "").trim();
+      if (/^\d{6}$/.test(c) && !seen[c]) { seen[c] = true; codes.push(c); }
+    });
+    if (!codes.length) return Promise.resolve({});
+    var sbUrl = window.__STOCK_SB_URL || SUPABASE_URL;
+    var sbKey = window.__STOCK_SB_KEY || SUPABASE_KEY;
+    return fetch(sbUrl + "/functions/v1/market-refresh", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": sbKey,
+        "Authorization": "Bearer " + sbKey
+      },
+      body: JSON.stringify({ mode: "quotes", codes: codes })
+    }).then(function (resp) { return resp.ok ? resp.json() : null; })
+      .then(function (res) {
+        if (res && res.ok && res.mode === "quotes" && res.quotes) {
+          window.__SWING_QUOTES = res.quotes;
+          return res.quotes;
+        }
+        return null;
+      }).catch(function () { return null; });
+  };
+  function fillTrackTable(viewObj, allTrades, trackKey, quotesMap) {
+    quotesMap = quotesMap || window.__SWING_QUOTES || {};
     if (!viewObj || !viewObj.blocks || !viewObj.blocks[0] || !Array.isArray(viewObj.blocks[0].blocks)) return;
     var tbl = null;
     var statsBlk = null;
@@ -4428,7 +4464,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       if (tr.result_status === "OPEN") {
         openList.push(tr);
         openBuyAmt += Number(tr.buy_amount) || 0;
-        openEvalPnl += Number(tr.realized_pnl) || 0;
+        var q = quotesMap[String(tr.stock_code || "").trim()];
+        var evalPnl = (q && q.price > 0 && Number(tr.buy_price) > 0 && Number(tr.buy_qty) > 0)
+          ? Math.round((q.price - Number(tr.buy_price)) * Number(tr.buy_qty))
+          : (Number(tr.realized_pnl) || 0);
+        openEvalPnl += evalPnl;
       } else {
         closed.push(tr);
         totalRealized += Number(tr.realized_pnl) || 0;
@@ -4520,14 +4560,20 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }
 
     if (!tbl) return;
-    tbl.head = ["번호", "종목(코드)", "매수일", "매도일", "보유일", "매수가", "매수수량", "매수금액", "매도가", "매도수량", "매도금액", "실현손익", "수익률"];
+    tbl.head = ["번호", "종목(코드)", "매수일", "매도일", "보유일", "매수가", "현재가", "매수수량", "매수금액", "매도가", "매도수량", "매도금액", "실현손익", "수익률"];
     tbl.rows = list.map(function (item, localIdx) {
       var tr = item.tr;
       var isOpen = tr.result_status === "OPEN";
+      var q = quotesMap[String(tr.stock_code || "").trim()];
+      var curPriceStr = (q && q.price > 0) ? fmtNum(q.price) : "—";
       var pnl = tr.realized_pnl;
+      var pct = tr.return_pct;
+      if (isOpen && q && q.price > 0 && Number(tr.buy_price) > 0 && Number(tr.buy_qty) > 0) {
+        pnl = Math.round((q.price - Number(tr.buy_price)) * Number(tr.buy_qty));
+        pct = ((q.price - Number(tr.buy_price)) / Number(tr.buy_price)) * 100;
+      }
       var pnlStr = (pnl === null || pnl === undefined) ? "—"
         : ((pnl >= 0 ? "+" : "−") + fmtNum(Math.abs(pnl)) + "원" + (isOpen ? " (평가)" : ""));
-      var pct = tr.return_pct;
       var statusLabel = tr.result_status === "WIN" ? " (승)" : (tr.result_status === "LOSS" ? " (패)" : " (보유)");
       var pctStr = (pct === null || pct === undefined) ? "보유중"
         : ((Number(pct) >= 0 ? "+" : "−") + Math.abs(Number(pct)).toFixed(2) + "%" + statusLabel);
@@ -4540,6 +4586,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           fmtDateShort(tr.sell_date),
           tr.holding_days !== null && tr.holding_days !== undefined ? (tr.holding_days + "일") : "—",
           fmtNum(tr.buy_price),
+          curPriceStr,
           fmtNum(tr.buy_qty) + "주",
           fmtNum(tr.buy_amount),
           tr.sell_price !== null && tr.sell_price !== undefined ? fmtNum(tr.sell_price) : "—",
@@ -4551,10 +4598,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       };
     });
   }
-  window.__applySwingTrades = function (embObj, trades) {
+  window.__applySwingTrades = function (embObj, trades, quotesMap) {
     if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !Array.isArray(trades) || !trades.length) return;
-    fillTrackTable(embObj.tab_swing.views.track_a, trades, "A");
-    fillTrackTable(embObj.tab_swing.views.track_b, trades, "B");
+    fillTrackTable(embObj.tab_swing.views.track_a, trades, "A", quotesMap);
+    fillTrackTable(embObj.tab_swing.views.track_b, trades, "B", quotesMap);
   };
 
   var missing = DATA_NAMES.filter(function (n) { return !emb[n]; });
@@ -4577,7 +4624,12 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       }
       if (Array.isArray(trades) && trades.length) {
         window.__SWING_TRADES_ALL = trades;
-        window.__applySwingTrades(emb, trades);
+        return window.__fetchSwingQuotes(trades).then(function () {
+          window.__applySwingTrades(emb, trades, window.__SWING_QUOTES);
+          var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
+          if (!stillMissing.length) return emb;
+          return fetchFallbackJson(stillMissing, emb);
+        });
       }
       var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
       if (!stillMissing.length) return emb;
@@ -4586,7 +4638,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       return fetchFallbackJson(missing, emb);
     }).then(function (finalData) {
       if (window.__SWING_TRADES_ALL && window.__SWING_TRADES_ALL.length) {
-        window.__applySwingTrades(finalData, window.__SWING_TRADES_ALL);
+        window.__applySwingTrades(finalData, window.__SWING_TRADES_ALL, window.__SWING_QUOTES);
       }
       boot(finalData);
     });
