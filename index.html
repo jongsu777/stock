@@ -2391,6 +2391,45 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 .fac-table tbody tr.trade-reason-row { cursor: pointer; }
 .fac-table tbody tr.trade-reason-row:hover,
 .fac-table tbody tr.trade-reason-row.is-active { background: rgb(37 99 235 / .09); }
+/* Track A/B 매매 표: 매수(청록) · 현재가(보라) · 매도(앰버) 열 색상 구분 */
+.swing-trades-table th:nth-child(3),
+.swing-trades-table th:nth-child(6),
+.swing-trades-table th:nth-child(8),
+.swing-trades-table th:nth-child(9),
+.swing-trades-table td:nth-child(3),
+.swing-trades-table td:nth-child(6),
+.swing-trades-table td:nth-child(8),
+.swing-trades-table td:nth-child(9) { color: #0F766E; }
+.swing-trades-table th:nth-child(7),
+.swing-trades-table td:nth-child(7) { color: #6D28D9; font-weight: 700; }
+.swing-trades-table th:nth-child(4),
+.swing-trades-table th:nth-child(10),
+.swing-trades-table th:nth-child(11),
+.swing-trades-table th:nth-child(12),
+.swing-trades-table td:nth-child(4),
+.swing-trades-table td:nth-child(10),
+.swing-trades-table td:nth-child(11),
+.swing-trades-table td:nth-child(12) { color: #B45309; }
+@media (prefers-color-scheme: dark) {
+  .swing-trades-table th:nth-child(3),
+  .swing-trades-table th:nth-child(6),
+  .swing-trades-table th:nth-child(8),
+  .swing-trades-table th:nth-child(9),
+  .swing-trades-table td:nth-child(3),
+  .swing-trades-table td:nth-child(6),
+  .swing-trades-table td:nth-child(8),
+  .swing-trades-table td:nth-child(9) { color: #5EEAD4; }
+  .swing-trades-table th:nth-child(7),
+  .swing-trades-table td:nth-child(7) { color: #C4B5FD; }
+  .swing-trades-table th:nth-child(4),
+  .swing-trades-table th:nth-child(10),
+  .swing-trades-table th:nth-child(11),
+  .swing-trades-table th:nth-child(12),
+  .swing-trades-table td:nth-child(4),
+  .swing-trades-table td:nth-child(10),
+  .swing-trades-table td:nth-child(11),
+  .swing-trades-table td:nth-child(12) { color: #FCD34D; }
+}
 .trade-popover {
   position: fixed;
   z-index: 9999;
@@ -4560,6 +4599,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }
 
     if (!tbl) return;
+    tbl.cls = "fac-table swing-trades-table";
     tbl.head = ["번호", "종목(코드)", "매수일", "매도일", "보유일", "매수가", "현재가", "매수수량", "매수금액", "매도가", "매도수량", "매도금액", "실현손익", "수익률"];
     tbl.rows = list.map(function (item, localIdx) {
       var tr = item.tr;
