@@ -4130,14 +4130,6 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
               colorizePnl(panels.market);
             }
           }
-          if (pageInfo.market && res.body.data.views) {
-            Object.keys(res.body.data.views).forEach(function (vk) {
-              pageInfo.market.views[vk] = {
-                title: res.body.data.views[vk].title || "",
-                sub: res.body.data.views[vk].sub || ""
-              };
-            });
-          }
           applyState(curTab, curSub, null, false);
           renderPageActions();
           var btnAfter = document.getElementById("marketRefreshBtn");
