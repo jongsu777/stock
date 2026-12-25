@@ -2333,6 +2333,52 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   .pnl-up { color: #f87171; }
   .pnl-dn { color: #60a5fa; }
 }
+.auth-area { display: flex; align-items: center; gap: 6px; }
+.auth-btn {
+  appearance: none; border: 1px solid rgb(37 99 235 / .28); background: #eff6ff; color: #1d4ed8;
+  font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  cursor: pointer; white-space: nowrap; transition: background 120ms;
+}
+.auth-btn:hover { background: #dbeafe; }
+.auth-user { font-size: 12px; font-weight: 700; color: #1e3a8a; background: #eff6ff; padding: 5px 10px; border-radius: 999px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-logout { appearance: none; border: 1px solid rgb(15 23 42 / .14); background: #fff; color: #475569; font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.auth-logout:hover { background: #f1f5f9; }
+.auth-modal-backdrop {
+  position: fixed; inset: 0; z-index: 200; background: rgb(15 23 42 / .48);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.auth-modal-backdrop[hidden] { display: none; }
+.auth-modal {
+  width: 100%; max-width: 390px; background: var(--card, #fff); color: var(--text, #0f172a);
+  border-radius: 18px; padding: 22px 20px 20px; box-shadow: 0 24px 60px rgb(15 23 42 / .28);
+  border: 1px solid rgb(15 23 42 / .08); position: relative;
+}
+.auth-modal-close {
+  position: absolute; top: 14px; right: 14px; appearance: none; border: none; background: transparent;
+  font-size: 18px; color: #64748b; cursor: pointer; width: 32px; height: 32px; border-radius: 8px;
+}
+.auth-modal-close:hover { background: rgb(15 23 42 / .06); }
+.auth-tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #f1f5f9; padding: 4px; border-radius: 12px; }
+.auth-tab {
+  flex: 1; appearance: none; border: none; background: transparent; padding: 8px 0; border-radius: 9px;
+  font-family: inherit; font-size: 13px; font-weight: 700; color: #64748b; cursor: pointer;
+}
+.auth-tab.active { background: #fff; color: #1d4ed8; box-shadow: 0 1px 4px rgb(15 23 42 / .08); }
+.auth-field { margin-bottom: 12px; }
+.auth-field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+.auth-field input {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgb(15 23 42 / .16); font-family: inherit; font-size: 13.5px; background: #fff; color: #0f172a;
+}
+.auth-field input:focus { outline: 2px solid #2563eb; border-color: transparent; }
+.auth-submit {
+  width: 100%; appearance: none; border: none; background: #2563eb; color: #fff; font-family: inherit;
+  font-size: 14px; font-weight: 800; padding: 11px; border-radius: 11px; cursor: pointer; margin-top: 4px;
+}
+.auth-submit:hover { background: #1d4ed8; }
+.auth-submit:disabled { opacity: .6; cursor: wait; }
+.auth-msg { font-size: 12px; line-height: 1.5; margin-top: 10px; min-height: 18px; color: #dc2626; font-weight: 600; }
+.auth-msg.ok { color: #15803d; }
 </style>
 </head>
 <body>
@@ -2344,6 +2390,9 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     <h1 class="brand" id="appTitle" role="link" tabindex="0" title="홈 · Bio Roadmap으로 이동" aria-label="Stock Board 홈으로 이동">📈 Stock Board</h1>
     <nav class="topnav" id="tabNav" role="navigation" aria-label="Stock Board 메뉴"></nav>
     <div class="nav-actions">
+      <div class="auth-area" id="authArea">
+        <button class="auth-btn" type="button" id="authOpenBtn">로그인 / 회원가입</button>
+      </div>
       <button class="menu-toggle" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="메뉴 열기"><span aria-hidden="true">☰</span></button>
     </div>
   </div>
@@ -4127,6 +4176,177 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       return fetchFallbackJson(missing, emb);
     }).then(function (finalData) {
       boot(finalData);
+    });
+  }
+})();
+</script>
+
+<div class="auth-modal-backdrop" id="authModal" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <button class="auth-modal-close" type="button" id="authCloseBtn" aria-label="닫기">✕</button>
+    <h2 id="authModalTitle" style="margin:0 0 14px;font-size:17px;font-weight:800;">🔐 Stock Board 회원</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab active" type="button" data-auth-mode="login">로그인</button>
+      <button class="auth-tab" type="button" data-auth-mode="signup">회원가입</button>
+    </div>
+    <form id="authForm">
+      <div class="auth-field" id="authNameWrap" hidden>
+        <label for="authName">이름 (닉네임)</label>
+        <input id="authName" type="text" placeholder="홍길동" autocomplete="name" />
+      </div>
+      <div class="auth-field">
+        <label for="authEmail">이메일</label>
+        <input id="authEmail" type="email" required placeholder="name@example.com" autocomplete="email" />
+      </div>
+      <div class="auth-field">
+        <label for="authPass">비밀번호 (6자 이상)</label>
+        <input id="authPass" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="auth-submit" type="submit" id="authSubmitBtn">로그인</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SB_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
+  var SB_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
+  var STORAGE_KEY = "stock_board_sb_session_v1";
+
+  var authArea = document.getElementById("authArea");
+  var modal = document.getElementById("authModal");
+  var closeBtn = document.getElementById("authCloseBtn");
+  var form = document.getElementById("authForm");
+  var nameWrap = document.getElementById("authNameWrap");
+  var nameInput = document.getElementById("authName");
+  var emailInput = document.getElementById("authEmail");
+  var passInput = document.getElementById("authPass");
+  var submitBtn = document.getElementById("authSubmitBtn");
+  var msgEl = document.getElementById("authMsg");
+  var tabs = document.querySelectorAll("[data-auth-mode]");
+  var mode = "login";
+
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveSession(s) {
+    try {
+      if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function renderAuthArea(session) {
+    if (session && session.user && session.access_token) {
+      var label = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email || "회원";
+      authArea.innerHTML = '<span class="auth-user" title="' + escapeHtml(session.user.email || "") + '">👤 ' + escapeHtml(label) + '</span><button class="auth-logout" type="button" id="authLogoutBtn">로그아웃</button>';
+      document.getElementById("authLogoutBtn").addEventListener("click", function () {
+        fetch(SB_URL + "/auth/v1/logout", {
+          method: "POST",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + session.access_token }
+        }).catch(function () {});
+        saveSession(null);
+        renderAuthArea(null);
+      });
+    } else {
+      authArea.innerHTML = '<button class="auth-btn" type="button" id="authOpenBtn">로그인 / 회원가입</button>';
+      document.getElementById("authOpenBtn").addEventListener("click", openModal);
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-auth-mode") === mode); });
+    nameWrap.hidden = (mode !== "signup");
+    passInput.setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+    submitBtn.textContent = mode === "signup" ? "회원가입" : "로그인";
+    msgEl.textContent = "";
+    msgEl.className = "auth-msg";
+  }
+
+  function openModal() {
+    setMode("login");
+    modal.hidden = false;
+    setTimeout(function () { emailInput.focus(); }, 30);
+  }
+  function closeModal() { modal.hidden = true; }
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { setMode(t.getAttribute("data-auth-mode")); });
+  });
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = emailInput.value.trim();
+    var password = passInput.value;
+    var name = nameInput.value.trim();
+    submitBtn.disabled = true;
+    msgEl.className = "auth-msg";
+    msgEl.textContent = "처리 중...";
+
+    var endpoint = mode === "signup"
+      ? SB_URL + "/auth/v1/signup"
+      : SB_URL + "/auth/v1/token?grant_type=password";
+    var body = mode === "signup"
+      ? { email: email, password: password, data: name ? { name: name } : {} }
+      : { email: email, password: password };
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (r) {
+      submitBtn.disabled = false;
+      if (!r.ok) {
+        var err = (r.data && (r.data.error_description || r.data.msg || r.data.message)) || "요청에 실패했습니다.";
+        if (err.indexOf("Invalid login") !== -1) err = "이메일 또는 비밀번호가 올바르지 않습니다.";
+        else if (err.indexOf("already registered") !== -1) err = "이미 가입된 이메일입니다.";
+        else if (err.indexOf("Email not confirmed") !== -1) err = "이메일 인증이 완료되지 않았습니다. 메일함을 확인해 주세요.";
+        msgEl.textContent = err;
+        return;
+      }
+      if (r.data && r.data.access_token && r.data.user) {
+        saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token, user: r.data.user });
+        renderAuthArea(loadSession());
+        msgEl.className = "auth-msg ok";
+        msgEl.textContent = mode === "signup" ? "회원가입 및 로그인 완료!" : "로그인 완료!";
+        setTimeout(closeModal, 600);
+      } else {
+        msgEl.className = "auth-msg ok";
+        msgEl.textContent = "가입 신청 완료! 이메일 인증 메일을 확인한 뒤 로그인해 주세요.";
+      }
+    }).catch(function () {
+      submitBtn.disabled = false;
+      msgEl.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
+  var cur = loadSession();
+  renderAuthArea(cur);
+  if (cur && cur.access_token) {
+    fetch(SB_URL + "/auth/v1/user", {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + cur.access_token }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("expired");
+      return res.json();
+    }).then(function (u) {
+      cur.user = u;
+      saveSession(cur);
+      renderAuthArea(cur);
+    }).catch(function () {
+      saveSession(null);
+      renderAuthArea(null);
     });
   }
 })();
