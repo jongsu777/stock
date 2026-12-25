@@ -1264,6 +1264,9 @@ main { min-width: 0; }
 .stat-grid.boxed .stat:nth-child(2):nth-last-child(3),
 .stat-grid.boxed .stat:nth-child(3):nth-last-child(2),
 .stat-grid.boxed .stat:nth-child(4):last-child { grid-column: span 3; }
+/* 항목이 5개면 윗줄 2개(3+3)·아랫줄 3개(2+2+2)로 배치 */
+.stat-grid.boxed .stat:nth-child(1):nth-last-child(5),
+.stat-grid.boxed .stat:nth-child(2):nth-last-child(4) { grid-column: span 3; }
 /* 항목이 3의 배수+1(예: 7개)이면 4번째부터 2열 폭으로 3·2·2 배치해 마지막 줄 빈 칸 없이 채움 */
 .stat-grid.boxed .stat:nth-child(4):nth-last-child(4),
 .stat-grid.boxed .stat:nth-child(5):nth-last-child(3),
@@ -1315,6 +1318,8 @@ main { min-width: 0; }
 @media (max-width: 899px) {
   .stat-grid.boxed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-grid.boxed .stat,
+  .stat-grid.boxed .stat:nth-child(1):nth-last-child(5),
+  .stat-grid.boxed .stat:nth-child(2):nth-last-child(4),
   .stat-grid.boxed .stat:nth-child(1):nth-last-child(4),
   .stat-grid.boxed .stat:nth-child(2):nth-last-child(3),
   .stat-grid.boxed .stat:nth-child(3):nth-last-child(2),
@@ -4555,14 +4560,20 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var avgWin = w > 0 ? fmtSignedPct(sumWinPct / w) : "—";
       var avgLoss = l > 0 ? fmtSignedPct(sumLossPct / l) : "—";
       var avgAll = cnt > 0 ? fmtSignedPct(sumAllPct / cnt) + " (" + fmtSignedWon(pnl / cnt) + ")" : "—";
-      var line1 = fmtSignedWon(pnl) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%)";
+      var line1 = cnt > 0
+        ? fmtSignedWon(pnl) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%)"
+        : "0원 (0승 0패 · 승률 0.0%)";
       var line2 = '<div style="margin-top:6px;font-size:12px;font-weight:500;color:var(--quiet);line-height:1.6;">' +
         '평균보유 ' + avgDays + ' · 평균거래 ' + avgAmt + '<br>' +
-        '평균익절 ' + avgWin + ' · 평균손절 ' + avgLoss + ' · 평균수익 ' + avgAll +
+        '평균익절 ' + avgWin + ' · 평균손절 ' + avgLoss + '<br>' +
+        '평균수익 ' + avgAll +
         '</div>';
       return line1 + line2;
     }
 
+    var dailyItems = closed.filter(function (tr) {
+      return tr.sell_date && String(tr.sell_date).slice(0, 10) === todayStr;
+    });
     var weeklyItems = closed.filter(function (tr) {
       if (!tr.sell_date) return false;
       var sd = String(tr.sell_date).slice(0, 10);
@@ -4586,6 +4597,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         [
           "보유종목 (" + todayShort + ")",
           openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedWon(openEvalPnl) + " · " + fmtSignedPct(openEvalPct) + ")"
+        ],
+        [
+          "일일 실현손익 (" + todayShort + ")",
+          calcPeriod(dailyItems)
         ],
         [
           "주간 실현손익 (" + weekRangeLabel + ")",
