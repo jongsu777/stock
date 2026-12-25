@@ -4226,7 +4226,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         Promise.all([
           fetch(sbUrl + "/rest/v1/board_sections?select=id,payload", { headers: sbHeaders, cache: "no-store" })
             .then(function (resp) { if (!resp.ok) throw new Error("Supabase HTTP " + resp.status); return resp.json(); }),
-          fetch(sbUrl + "/rest/v1/swing_trades?track=eq.A&order=trade_no.asc", { headers: sbHeaders, cache: "no-store" })
+          fetch(sbUrl + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", { headers: sbHeaders, cache: "no-store" })
             .then(function (resp) { return resp.ok ? resp.json() : []; }).catch(function () { return []; })
         ]).then(function (results) {
           var rows = results[0];
@@ -4237,7 +4237,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
             });
           }
           if (Array.isArray(trades) && trades.length && typeof window.__applySwingTrades === "function") {
-            window.__SWING_TRADES_A = trades;
+            window.__SWING_TRADES_ALL = trades;
             window.__applySwingTrades(D, trades);
           }
           (r.tabs || []).forEach(function (tDef) {
@@ -4376,29 +4376,36 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     var m = String(d).match(/^\d{4}-(\d{2})-(\d{2})/);
     return m ? (m[1] + "/" + m[2]) : String(d);
   }
-  window.__applySwingTrades = function (embObj, trades) {
-    if (!embObj || !embObj.tab_swing || !Array.isArray(trades) || !trades.length) return;
-    var ta = embObj.tab_swing.views && embObj.tab_swing.views.track_a;
-    if (!ta || !ta.blocks || !ta.blocks[0] || !Array.isArray(ta.blocks[0].blocks)) return;
+  function fillTrackTable(viewObj, allTrades, trackKey) {
+    if (!viewObj || !viewObj.blocks || !viewObj.blocks[0] || !Array.isArray(viewObj.blocks[0].blocks)) return;
     var tbl = null;
-    for (var i = 0; i < ta.blocks[0].blocks.length; i++) {
-      if (ta.blocks[0].blocks[i] && ta.blocks[0].blocks[i].t === "table") {
-        tbl = ta.blocks[0].blocks[i];
+    for (var i = 0; i < viewObj.blocks[0].blocks.length; i++) {
+      if (viewObj.blocks[0].blocks[i] && viewObj.blocks[0].blocks[i].t === "table") {
+        tbl = viewObj.blocks[0].blocks[i];
         break;
       }
     }
     if (!tbl) return;
+    var list = [];
+    allTrades.forEach(function (tr, globalIdx) {
+      if ((tr.track || "A") === trackKey) list.push({ tr: tr, idx: globalIdx });
+    });
+    if (!list.length) return;
     tbl.head = ["번호", "종목(코드)", "매수일", "매도일", "보유일", "매수가", "매수수량", "매수금액", "매도가", "매도수량", "매도금액", "실현손익", "수익률"];
-    tbl.rows = trades.map(function (tr, idx) {
+    tbl.rows = list.map(function (item, localIdx) {
+      var tr = item.tr;
+      var isOpen = tr.result_status === "OPEN";
       var pnl = tr.realized_pnl;
-      var pnlStr = (pnl === null || pnl === undefined) ? "—" : ((pnl >= 0 ? "+" : "−") + fmtNum(Math.abs(pnl)) + "원");
+      var pnlStr = (pnl === null || pnl === undefined) ? "—"
+        : ((pnl >= 0 ? "+" : "−") + fmtNum(Math.abs(pnl)) + "원" + (isOpen ? " (평가)" : ""));
       var pct = tr.return_pct;
-      var statusLabel = tr.result_status === "WIN" ? " (승)" : (tr.result_status === "LOSS" ? " (패)" : "");
-      var pctStr = (pct === null || pct === undefined) ? "보유중" : ((Number(pct) >= 0 ? "+" : "−") + Math.abs(Number(pct)).toFixed(2) + "%" + statusLabel);
+      var statusLabel = tr.result_status === "WIN" ? " (승)" : (tr.result_status === "LOSS" ? " (패)" : " (보유)");
+      var pctStr = (pct === null || pct === undefined) ? "보유중"
+        : ((Number(pct) >= 0 ? "+" : "−") + Math.abs(Number(pct)).toFixed(2) + "%" + statusLabel);
       return {
-        tradeIdx: idx,
+        tradeIdx: item.idx,
         cells: [
-          String(tr.trade_no || (idx + 1)),
+          String(tr.trade_no || (localIdx + 1)),
           tr.stock_name + " (" + tr.stock_code + ")",
           fmtDateShort(tr.buy_date),
           fmtDateShort(tr.sell_date),
@@ -4414,6 +4421,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         ]
       };
     });
+  }
+  window.__applySwingTrades = function (embObj, trades) {
+    if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !Array.isArray(trades) || !trades.length) return;
+    fillTrackTable(embObj.tab_swing.views.track_a, trades, "A");
+    fillTrackTable(embObj.tab_swing.views.track_b, trades, "B");
   };
 
   var missing = DATA_NAMES.filter(function (n) { return !emb[n]; });
@@ -4424,7 +4436,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     Promise.all([
       fetch(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload", { headers: sbHeadersInit, cache: "no-store" })
         .then(function (res) { if (!res.ok) throw new Error("Supabase HTTP " + res.status); return res.json(); }),
-      fetch(SUPABASE_URL + "/rest/v1/swing_trades?track=eq.A&order=trade_no.asc", { headers: sbHeadersInit, cache: "no-store" })
+      fetch(SUPABASE_URL + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", { headers: sbHeadersInit, cache: "no-store" })
         .then(function (res) { return res.ok ? res.json() : []; }).catch(function () { return []; })
     ]).then(function (results) {
       var rows = results[0];
@@ -4435,7 +4447,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         });
       }
       if (Array.isArray(trades) && trades.length) {
-        window.__SWING_TRADES_A = trades;
+        window.__SWING_TRADES_ALL = trades;
         window.__applySwingTrades(emb, trades);
       }
       var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
@@ -4444,8 +4456,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }).catch(function () {
       return fetchFallbackJson(missing, emb);
     }).then(function (finalData) {
-      if (window.__SWING_TRADES_A && window.__SWING_TRADES_A.length) {
-        window.__applySwingTrades(finalData, window.__SWING_TRADES_A);
+      if (window.__SWING_TRADES_ALL && window.__SWING_TRADES_ALL.length) {
+        window.__applySwingTrades(finalData, window.__SWING_TRADES_ALL);
       }
       boot(finalData);
     });
@@ -4899,7 +4911,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   }
   function showPop(row) {
     var idx = Number(row.getAttribute("data-trade-idx"));
-    var list = window.__SWING_TRADES_A || [];
+    var list = window.__SWING_TRADES_ALL || [];
     var tr = list[idx];
     if (!tr) return;
     if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
@@ -4907,16 +4919,19 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     activeRow = row;
     activeRow.classList.add("is-active");
 
+    var isOpen = tr.result_status === "OPEN";
     var pct = tr.return_pct !== null && tr.return_pct !== undefined
       ? ((Number(tr.return_pct) >= 0 ? "+" : "−") + Math.abs(Number(tr.return_pct)).toFixed(2) + "%")
       : "보유중";
     var pnl = tr.realized_pnl !== null && tr.realized_pnl !== undefined
-      ? ((tr.realized_pnl >= 0 ? "+" : "−") + Math.abs(Number(tr.realized_pnl)).toLocaleString("ko-KR") + "원")
+      ? ((tr.realized_pnl >= 0 ? "+" : "−") + Math.abs(Number(tr.realized_pnl)).toLocaleString("ko-KR") + "원" + (isOpen ? " 평가" : ""))
       : "";
-    var stBadge = tr.result_status === "WIN" ? "승" : (tr.result_status === "LOSS" ? "패" : "보유");
-    titleEl.textContent = "#" + (tr.trade_no || (idx + 1)) + " " + tr.stock_name + " (" + tr.stock_code + ")";
-    subEl.textContent = fmtD(tr.buy_date) + " → " + fmtD(tr.sell_date) + " (" + (tr.holding_days || 0) + "일) · " + pct + " (" + stBadge + ")" + (pnl ? " · " + pnl : "");
+    var stBadge = tr.result_status === "WIN" ? "승" : (tr.result_status === "LOSS" ? "패" : "보유중");
+    titleEl.textContent = "Track " + (tr.track || "A") + " #" + (tr.trade_no || (idx + 1)) + " " + tr.stock_name + " (" + tr.stock_code + ")";
+    subEl.textContent = fmtD(tr.buy_date) + " → " + fmtD(tr.sell_date) + " (" + (tr.holding_days !== null && tr.holding_days !== undefined ? tr.holding_days : 0) + "일) · " + pct + " (" + stBadge + ")" + (pnl ? " · " + pnl : "");
     buyEl.textContent = tr.buy_reason || "기록 없음";
+    var sellLbl = document.querySelector(".trade-pop-label.sell");
+    if (sellLbl) sellLbl.textContent = isOpen ? "⏳ 보유 현황" : "💰 매도 이유";
     sellEl.textContent = tr.sell_reason || "보유 중 (미청산)";
     if (tr.review_note) {
       revWrap.hidden = false;
