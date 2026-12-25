@@ -898,6 +898,26 @@ main { min-width: 0; }
   color: var(--quiet);
   line-height: 1.5;
 }
+.cand-subbox {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.cand-subbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.cand-subbox-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
 .sec-title {
   margin: 8px 2px 0;
   font-size: 15px;
@@ -2886,6 +2906,15 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
   function blockHtml(b, tab) {
     var t = b.t;
+    if (t === "subbox") {
+      return '<div class="cand-subbox">' +
+        '<div class="cand-subbox-head">' +
+        '<h3 class="cand-subbox-title">' + b.title + '</h3>' +
+        (b.tag ? '<span class="count-tag">' + b.tag + '</span>' : '') +
+        '</div>' +
+        (b.blocks || []).map(function (cb) { return blockHtml(cb, tab); }).join("") +
+        '</div>';
+    }
     if (t === "p") {
       var tg = b.tag || "p";
       return '<' + tg + ' class="' + attr(b.cls) + '"' + (b.style ? ' style="' + attr(b.style) + '"' : '') + '>' + b.html + '</' + tg + '>';
