@@ -5616,9 +5616,10 @@ body.auth-locked #adminPageSection { display: none !important; }
     msgEl.className = "auth-msg";
     msgEl.textContent = "처리 중...";
 
+    var redirectTo = "https://jongsu777.github.io/stock/";
     var endpoint = mode === "signup"
-      ? SB_URL + "/auth/v1/signup"
-      : (mode === "recover" ? SB_URL + "/auth/v1/recover" : SB_URL + "/auth/v1/token?grant_type=password");
+      ? SB_URL + "/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo)
+      : (mode === "recover" ? SB_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo) : SB_URL + "/auth/v1/token?grant_type=password");
     var body = mode === "recover" ? { email: email } : { email: email, password: password };
 
     fetch(endpoint, {
@@ -6059,9 +6060,22 @@ body.auth-locked #adminPageSection { display: none !important; }
   });
 
   /* ---------------- 초기 진입 ---------------- */
-  // 이메일 인증 링크 등으로 돌아온 경우: 해시의 access_token/refresh_token을 세션으로 저장
+  // 이메일 인증 링크 등으로 돌아온 경우: 에러 또는 해시의 access_token/refresh_token 처리
   (function adoptHashSession() {
     var h = String(location.hash || "").replace(/^#/, "");
+    if (h.indexOf("error=") !== -1 && h.indexOf("error_description=") !== -1) {
+      var eo = {};
+      h.split("&").forEach(function (kv) {
+        var i = kv.indexOf("=");
+        if (i > 0) eo[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+      });
+      var emsg = eo.error_code === "otp_expired"
+        ? "이메일 인증 링크가 이미 사용되었거나 만료되었습니다. 이미 인증됐다면 바로 로그인해 보시고, 안 되면 다시 가입/재발송해 주세요."
+        : (eo.error_description || "인증 링크 처리 중 오류가 발생했습니다.");
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      setTimeout(function () { showGate("⚠️ " + emsg); }, 80);
+      return;
+    }
     if (h.indexOf("access_token=") === -1 || h.indexOf("tab=") !== -1) return;
     if (loadSession() && loadSession().access_token) return;
     var o = {};
