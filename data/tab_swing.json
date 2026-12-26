@@ -995,6 +995,561 @@
     },
     {
      "head": {
+      "title": "📈 2개월 실전 패턴·타점 종합 통계 (2026-12-26)",
+      "tag": {
+       "kind": "count",
+       "html": "캔들 5패턴 · 1일 눌림 906건 · A급 셋업 297건"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "2026-11-02 ~ 12-24(39거래일 · 723종목 · +7%↑ 장대양봉 1,985건) 전수조사에서 뽑은 <b>실전 패턴·타점 통계</b>입니다. <b>종가+</b> = 익일 종가가 전일보다 오른 비율, <b>고가+3%↑</b> = 익일 장중 +3% 이상 도달 비율, <b>순수익절(1일/2일)</b> = 매수 다음날(2일은 2거래일 내) -4% 이탈 없이 +3% 도달 비율, <b>평균</b> = 익일 평균 종가 등락률. 원문 <code>work/backtest_patterns_report.md</code> · 데이터 <code>work/backtest_2m.db</code>"
+      },
+      {
+       "t": "subbox",
+       "title": "1) 캔들 패턴별 성적 (+7%↑ 기준)",
+       "tag": "표본 1,985건 중 5개 패턴",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "+7%↑ 장대양봉이 낀 캔들 흐름별 성적입니다. <b>양→양(+7%↑)→음</b>(2연속 양봉 뒤 첫 음봉)이 468건 · 순수익절 56.6% · 평균 +1.68%로 가장 좋고, <b>음→양(+7%↑)→음</b>(단발 급등 뒤 음봉)은 순수익절 36.6% · 평균 -0.46%로 마이너스입니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">캔들 패턴</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양→양(+7%↑)→음</span>",
+            "<span style=\"white-space:nowrap\">468</span>",
+            "<span style=\"white-space:nowrap\">57.3%</span>",
+            "<span style=\"white-space:nowrap\">73.7%</span>",
+            "<span style=\"white-space:nowrap\">56.6%</span>",
+            "<span style=\"white-space:nowrap\">58.1%</span>",
+            "<span style=\"white-space:nowrap\">+1.68%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양(+7%↑)→양→음</span>",
+            "<span style=\"white-space:nowrap\">511</span>",
+            "<span style=\"white-space:nowrap\">54.0%</span>",
+            "<span style=\"white-space:nowrap\">68.9%</span>",
+            "<span style=\"white-space:nowrap\">54.8%</span>",
+            "<span style=\"white-space:nowrap\">54.8%</span>",
+            "<span style=\"white-space:nowrap\">+1.59%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">음→양(+7%↑)→음</span>",
+            "<span style=\"white-space:nowrap\">424</span>",
+            "<span style=\"white-space:nowrap\">46.2%</span>",
+            "<span style=\"white-space:nowrap\">55.7%</span>",
+            "<span style=\"white-space:nowrap\">36.6%</span>",
+            "<span style=\"white-space:nowrap\">38.9%</span>",
+            "<span style=\"white-space:nowrap\">-0.46%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양→양(+7%↑)→음→음</span>",
+            "<span style=\"white-space:nowrap\">195</span>",
+            "<span style=\"white-space:nowrap\">43.6%</span>",
+            "<span style=\"white-space:nowrap\">61.5%</span>",
+            "<span style=\"white-space:nowrap\">41.5%</span>",
+            "<span style=\"white-space:nowrap\">41.5%</span>",
+            "<span style=\"white-space:nowrap\">+0.00%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양(+7%↑)→양 추격</span>",
+            "<span style=\"white-space:nowrap\">1,002</span>",
+            "<span style=\"white-space:nowrap\">48.1%</span>",
+            "<span style=\"white-space:nowrap\">58.6%</span>",
+            "<span style=\"white-space:nowrap\">41.0%</span>",
+            "<span style=\"white-space:nowrap\">46.3%</span>",
+            "<span style=\"white-space:nowrap\">+0.28%</span>"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "2) 눌림목 세부 조건 (1일 눌림 906건)",
+       "tag": "이평선 · 눌림 깊이 · 거래대금 · 위꼬리 · 익일 시가 갭",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "장대양봉 다음날 <b>음봉으로 1일 눌림</b>이 온 906건을 조건별로 나눈 통계입니다. 조건마다 우세 구간이 다음날 <b>실전 타점</b>의 근거입니다."
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>① 이평선 위치 (눌림일 종가 기준)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">이평선 위치</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">3일선 위 (강한 지지)</span>",
+            "<span style=\"white-space:nowrap\">551</span>",
+            "<span style=\"white-space:nowrap\">58.1%</span>",
+            "<span style=\"white-space:nowrap\">68.8%</span>",
+            "<span style=\"white-space:nowrap\">53.5%</span>",
+            "<span style=\"white-space:nowrap\">55.5%</span>",
+            "<span style=\"white-space:nowrap\">+1.18%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">3~5일선 사이 (핵심 타점)</span>",
+            "<span style=\"white-space:nowrap\">148</span>",
+            "<span style=\"white-space:nowrap\">49.3%</span>",
+            "<span style=\"white-space:nowrap\">71.6%</span>",
+            "<span style=\"white-space:nowrap\">46.6%</span>",
+            "<span style=\"white-space:nowrap\">49.3%</span>",
+            "<span style=\"white-space:nowrap\">+1.18%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">5일선 이탈 · 10일선 위</span>",
+            "<span style=\"white-space:nowrap\">95</span>",
+            "<span style=\"white-space:nowrap\">33.7%</span>",
+            "<span style=\"white-space:nowrap\">51.6%</span>",
+            "<span style=\"white-space:nowrap\">33.7%</span>",
+            "<span style=\"white-space:nowrap\">35.8%</span>",
+            "<span style=\"white-space:nowrap\">-1.13%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">10일선 이탈</span>",
+            "<span style=\"white-space:nowrap\">112</span>",
+            "<span style=\"white-space:nowrap\">42.0%</span>",
+            "<span style=\"white-space:nowrap\">50.0%</span>",
+            "<span style=\"white-space:nowrap\">25.9%</span>",
+            "<span style=\"white-space:nowrap\">25.9%</span>",
+            "<span style=\"white-space:nowrap\">-0.83%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>② 눌림 깊이 (눌림일 하락폭)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">눌림 깊이</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">0% ~ -2% (약한 눌림)</span>",
+            "<span style=\"white-space:nowrap\">224</span>",
+            "<span style=\"white-space:nowrap\">55.8%</span>",
+            "<span style=\"white-space:nowrap\">65.2%</span>",
+            "<span style=\"white-space:nowrap\">53.1%</span>",
+            "<span style=\"white-space:nowrap\">55.8%</span>",
+            "<span style=\"white-space:nowrap\">+0.35%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">-2% ~ -4% (적정 눌림)</span>",
+            "<span style=\"white-space:nowrap\">238</span>",
+            "<span style=\"white-space:nowrap\">57.1%</span>",
+            "<span style=\"white-space:nowrap\">67.2%</span>",
+            "<span style=\"white-space:nowrap\">53.4%</span>",
+            "<span style=\"white-space:nowrap\">55.9%</span>",
+            "<span style=\"white-space:nowrap\">+1.30%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">-4% ~ -7% (깊은 눌림)</span>",
+            "<span style=\"white-space:nowrap\">233</span>",
+            "<span style=\"white-space:nowrap\">56.2%</span>",
+            "<span style=\"white-space:nowrap\">69.1%</span>",
+            "<span style=\"white-space:nowrap\">47.6%</span>",
+            "<span style=\"white-space:nowrap\">48.9%</span>",
+            "<span style=\"white-space:nowrap\">+1.52%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">-7% 미만 (과매도 투매)</span>",
+            "<span style=\"white-space:nowrap\">211</span>",
+            "<span style=\"white-space:nowrap\">37.9%</span>",
+            "<span style=\"white-space:nowrap\">58.3%</span>",
+            "<span style=\"white-space:nowrap\">32.2%</span>",
+            "<span style=\"white-space:nowrap\">33.2%</span>",
+            "<span style=\"white-space:nowrap\">-0.56%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>③ 눌림일 거래대금 감소율 (전일 장대양봉 대비)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">거래대금 감소율</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">30% 이하 (거래량 급감)</span>",
+            "<span style=\"white-space:nowrap\">76</span>",
+            "<span style=\"white-space:nowrap\">53.9%</span>",
+            "<span style=\"white-space:nowrap\">65.8%</span>",
+            "<span style=\"white-space:nowrap\">40.8%</span>",
+            "<span style=\"white-space:nowrap\">43.4%</span>",
+            "<span style=\"white-space:nowrap\">+0.07%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">30% ~ 50% (과소 감소)</span>",
+            "<span style=\"white-space:nowrap\">182</span>",
+            "<span style=\"white-space:nowrap\">48.9%</span>",
+            "<span style=\"white-space:nowrap\">61.0%</span>",
+            "<span style=\"white-space:nowrap\">41.2%</span>",
+            "<span style=\"white-space:nowrap\">43.4%</span>",
+            "<span style=\"white-space:nowrap\">+0.38%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">50% ~ 70% (양호 감소)</span>",
+            "<span style=\"white-space:nowrap\">207</span>",
+            "<span style=\"white-space:nowrap\">56.5%</span>",
+            "<span style=\"white-space:nowrap\">64.3%</span>",
+            "<span style=\"white-space:nowrap\">48.8%</span>",
+            "<span style=\"white-space:nowrap\">50.2%</span>",
+            "<span style=\"white-space:nowrap\">+1.09%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">70% ~ 100% (적정 감소)</span>",
+            "<span style=\"white-space:nowrap\">244</span>",
+            "<span style=\"white-space:nowrap\">55.3%</span>",
+            "<span style=\"white-space:nowrap\">69.3%</span>",
+            "<span style=\"white-space:nowrap\">52.5%</span>",
+            "<span style=\"white-space:nowrap\">55.3%</span>",
+            "<span style=\"white-space:nowrap\">+1.09%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">100% 이상 (증가 · 이탈 주의)</span>",
+            "<span style=\"white-space:nowrap\">196</span>",
+            "<span style=\"white-space:nowrap\">45.9%</span>",
+            "<span style=\"white-space:nowrap\">64.8%</span>",
+            "<span style=\"white-space:nowrap\">45.9%</span>",
+            "<span style=\"white-space:nowrap\">46.4%</span>",
+            "<span style=\"white-space:nowrap\">+0.35%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>④ 기준봉 위꼬리</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">기준봉 위꼬리</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">20% 미만 (꽉 찬 양봉)</span>",
+            "<span style=\"white-space:nowrap\">515</span>",
+            "<span style=\"white-space:nowrap\">55.7%</span>",
+            "<span style=\"white-space:nowrap\">66.0%</span>",
+            "<span style=\"white-space:nowrap\">50.9%</span>",
+            "<span style=\"white-space:nowrap\">52.8%</span>",
+            "<span style=\"white-space:nowrap\">+1.01%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">20% ~ 40%</span>",
+            "<span style=\"white-space:nowrap\">176</span>",
+            "<span style=\"white-space:nowrap\">42.0%</span>",
+            "<span style=\"white-space:nowrap\">60.8%</span>",
+            "<span style=\"white-space:nowrap\">37.5%</span>",
+            "<span style=\"white-space:nowrap\">39.8%</span>",
+            "<span style=\"white-space:nowrap\">+0.13%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">40% 이상 (긴 위꼬리)</span>",
+            "<span style=\"white-space:nowrap\">215</span>",
+            "<span style=\"white-space:nowrap\">51.6%</span>",
+            "<span style=\"white-space:nowrap\">66.5%</span>",
+            "<span style=\"white-space:nowrap\">45.1%</span>",
+            "<span style=\"white-space:nowrap\">46.5%</span>",
+            "<span style=\"white-space:nowrap\">+0.38%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>⑤ 익일 시가 갭별 성적 (눌림 다음날 시초가)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">익일 시가 갭</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">갭상승 (+1% 이상)</span>",
+            "<span style=\"white-space:nowrap\">328</span>",
+            "<span style=\"white-space:nowrap\">67.7%</span>",
+            "<span style=\"white-space:nowrap\">85.7%</span>",
+            "<span style=\"white-space:nowrap\">66.5%</span>",
+            "<span style=\"white-space:nowrap\">67.7%</span>",
+            "<span style=\"white-space:nowrap\">+2.75%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">보합 (-1% ~ +1%)</span>",
+            "<span style=\"white-space:nowrap\">401</span>",
+            "<span style=\"white-space:nowrap\">49.4%</span>",
+            "<span style=\"white-space:nowrap\">60.8%</span>",
+            "<span style=\"white-space:nowrap\">44.6%</span>",
+            "<span style=\"white-space:nowrap\">47.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.35%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">갭하락 (-1% ~ -3%)</span>",
+            "<span style=\"white-space:nowrap\">100</span>",
+            "<span style=\"white-space:nowrap\">33.0%</span>",
+            "<span style=\"white-space:nowrap\">44.0%</span>",
+            "<span style=\"white-space:nowrap\">26.0%</span>",
+            "<span style=\"white-space:nowrap\">29.0%</span>",
+            "<span style=\"white-space:nowrap\">-1.57%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">큰 갭하락 (-3% 미만)</span>",
+            "<span style=\"white-space:nowrap\">77</span>",
+            "<span style=\"white-space:nowrap\">24.7%</span>",
+            "<span style=\"white-space:nowrap\">27.3%</span>",
+            "<span style=\"white-space:nowrap\">2.6%</span>",
+            "<span style=\"white-space:nowrap\">2.6%</span>",
+            "<span style=\"white-space:nowrap\">-3.41%</span>"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "3) A급 다중 결합 셋업 (양양음 + 5일선 위 + 테마 연속성)",
+       "tag": "297건 · 순수익절 64.3% · 평균 +2.26%",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "1일 눌림(양양음)에 이평선·테마 조건을 겹친 조합입니다. <b>양양음 + 5일선 위 + 테마 연속성</b>(297건)이 <b>종가+ 61.3% · 장중 +3%↑ 80.5% · 순수익절(1일) 64.3% · 순수익절(2일) 65.0% · 평균 +2.26%</b>로 가장 좋은 <b>A급 셋업</b>입니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">결합 조건</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">순수익절(2일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">★ 양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">테마 연속성</span>",
+            "<span style=\"white-space:nowrap\">297</span>",
+            "<span style=\"white-space:nowrap\">61.3%</span>",
+            "<span style=\"white-space:nowrap\">80.5%</span>",
+            "<span style=\"white-space:nowrap\">64.3%</span>",
+            "<span style=\"white-space:nowrap\">65.0%</span>",
+            "<span style=\"white-space:nowrap\">+2.26%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">테마연속</span> + <span style=\"white-space:nowrap\">기준봉 순매수(≥5억)</span>",
+            "<span style=\"white-space:nowrap\">181</span>",
+            "<span style=\"white-space:nowrap\">58.6%</span>",
+            "<span style=\"white-space:nowrap\">78.5%</span>",
+            "<span style=\"white-space:nowrap\">61.9%</span>",
+            "<span style=\"white-space:nowrap\">62.4%</span>",
+            "<span style=\"white-space:nowrap\">+1.71%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span>",
+            "<span style=\"white-space:nowrap\">427</span>",
+            "<span style=\"white-space:nowrap\">58.8%</span>",
+            "<span style=\"white-space:nowrap\">75.9%</span>",
+            "<span style=\"white-space:nowrap\">59.0%</span>",
+            "<span style=\"white-space:nowrap\">60.7%</span>",
+            "<span style=\"white-space:nowrap\">+1.83%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">기준봉 순매수(≥5억)</span>",
+            "<span style=\"white-space:nowrap\">261</span>",
+            "<span style=\"white-space:nowrap\">58.2%</span>",
+            "<span style=\"white-space:nowrap\">75.1%</span>",
+            "<span style=\"white-space:nowrap\">57.5%</span>",
+            "<span style=\"white-space:nowrap\">59.4%</span>",
+            "<span style=\"white-space:nowrap\">+1.62%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">테마연속</span> + <span style=\"white-space:nowrap\">대금≤70%</span> + <span style=\"white-space:nowrap\">순매수(≥5억)</span>",
+            "<span style=\"white-space:nowrap\">88</span>",
+            "<span style=\"white-space:nowrap\">55.7%</span>",
+            "<span style=\"white-space:nowrap\">70.5%</span>",
+            "<span style=\"white-space:nowrap\">54.5%</span>",
+            "<span style=\"white-space:nowrap\">55.7%</span>",
+            "<span style=\"white-space:nowrap\">+1.44%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음</span> + <span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">거래대금 감소(≤70%)</span>",
+            "<span style=\"white-space:nowrap\">219</span>",
+            "<span style=\"white-space:nowrap\">55.3%</span>",
+            "<span style=\"white-space:nowrap\">68.0%</span>",
+            "<span style=\"white-space:nowrap\">51.1%</span>",
+            "<span style=\"white-space:nowrap\">53.0%</span>",
+            "<span style=\"white-space:nowrap\">+1.33%</span>"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "analysis",
+       "groups": [
+        {
+         "kind": "good",
+         "label": "실전 타점 요약",
+         "items": [
+          "2연속 양봉 뒤 첫 눌림(양→양(+7%↑)→음, 468건): 순수익절 56.6% · 고가+3%↑ 73.7% · 평균 +1.68% — 최우선 패턴",
+          "이평선: 3일선 위 53.5% · 3~5일선 46.6%(고가+3%↑ 71.6%) vs 5일선 이탈 33.7% · 10일선 이탈 25.9%",
+          "눌림 깊이 -2~-4% 53.4% · 거래대금 50~100% 감소 48.8~52.5% · 기준봉 위꼬리 20% 미만 꽉 찬 양봉 50.9%",
+          "A급: 양양음 + 5일선 위 + 테마 연속성 297건 — 순수익절 1일 64.3% / 2일 65.0% · 평균 +2.26%"
+         ]
+        },
+        {
+         "kind": "gap",
+         "label": "피해야 할 조건",
+         "items": [
+          "단발 급등 뒤 음봉(음→양(+7%↑)→음, 424건): 순수익절 36.6% · 평균 -0.46%",
+          "-7% 미만 투매 32.2%(-0.56%) · 5일선 이탈 33.7%(-1.13%) · 10일선 이탈 25.9%(-0.83%)",
+          "익일 시가 갭하락 -1~-3% 26.0%(-1.57%) · -3% 미만 2.6%(-3.41%) — 갭하락 출발은 대응 금지"
+         ]
+        },
+        {
+         "kind": "plan",
+         "label": "표기 · 한계",
+         "items": [
+          "표본 n은 모두 1일 눌림(음봉) 906건 기준의 세부 구간 · 일봉 고/저가 보수적 판정",
+          "원문: work/backtest_patterns_report.md · 재현 스크립트 work/run_full_pattern_stats.py"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "head": {
       "title": "1주차 복기 · 핵심 매매 원칙",
       "tag": {
        "kind": "count",
