@@ -4749,7 +4749,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
   function fetchFallbackJson(names, emb) {
     return Promise.all(names.map(function (n) {
-      return fetch("./data/" + n + ".json?v=20261225s7").then(function (res) { return res.json(); });
+      return fetch("./data/" + n + ".json?v=20261226a").then(function (res) { return res.json(); });
     })).then(function (arr) {
       names.forEach(function (n, i) { emb[n] = arr[i]; });
       return emb;
@@ -5146,7 +5146,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       var surgeTag = surgeCards.length ? (surgeCards.length + "종목") : "20:15 집계 예정";
       var surgeBlocks = surgeCards.length
         ? [
-            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다." },
+            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · 100점 배점: 테마·연속성 35 · 수급 25 · 기준봉 15 · 거래대금 15 · 주덕·시황 10 (시황 가중치 별도) · 50점↑ 선정" },
             { t: "surge_cards", items: surgeCards }
           ]
         : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
