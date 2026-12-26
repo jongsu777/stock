@@ -998,14 +998,14 @@
       "title": "📈 2개월 실전 패턴·타점 종합 통계 (2026-12-26)",
       "tag": {
        "kind": "count",
-       "html": "캔들 5패턴 · 1일 눌림 906건 · A급 셋업 297건"
+       "html": "캔들 5패턴 · 1일 눌림 906건 · A급 셋업 297건 · 7%→7% 시뮬 146건"
       }
      },
      "blocks": [
       {
        "t": "p",
        "cls": "card-sub",
-       "html": "2026-11-02 ~ 12-24(39거래일 · 723종목 · +7%↑ 장대양봉 1,985건) 전수조사에서 뽑은 <b>실전 패턴·타점 통계</b>입니다. <b>종가+</b> = 익일 종가가 전일보다 오른 비율, <b>고가+3%↑</b> = 익일 장중 +3% 이상 도달 비율, <b>순수익절(1일/2일)</b> = 매수 다음날(2일은 2거래일 내) -4% 이탈 없이 +3% 도달 비율, <b>평균</b> = 익일 평균 종가 등락률. 원문 <code>work/backtest_patterns_report.md</code> · 데이터 <code>work/backtest_2m.db</code>"
+       "html": "2026-11-02 ~ 12-24(39거래일 · 723종목 · +7%↑ 장대양봉 1,985건) 전수조사에서 뽑은 <b>실전 패턴·타점 통계</b>입니다. <b>종가+</b> = 익일 종가가 전일보다 오른 비율, <b>고가+3%↑</b> = 익일 장중 +3% 이상 도달 비율, <b>순수익절(1일/2일)</b> = 매수 다음날(2일은 2거래일 내) -4% 이탈 없이 +3% 도달 비율, <b>평균</b> = 익일 평균 종가 등락률. 원문 <code>work/backtest_patterns_report.md</code> · 데이터 <code>work/backtest_2m.db</code>. <b>4)~5)</b>는 39거래일 전체의 <b>2일 연속 양봉 빈도·성적</b>과 <b>+7%↑ → +7%↑ 3일차 눌림 146건</b>의 익절·손절 시뮬레이션입니다."
       },
       {
        "t": "subbox",
@@ -1515,6 +1515,260 @@
        ]
       },
       {
+       "t": "subbox",
+       "title": "4) 2일 연속 양봉 상승폭별 빈도·성적 (39거래일 전체)",
+       "tag": "7%→7% 307건 → 3일차 눌림 146건",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "39거래일 전체에서 <b>2일 연속 양봉</b>이 나온 1일차 → 2일차 상승폭 조합별 빈도와, 그 뒤 <b>3일차에 음봉으로 눌림</b>이 온 건의 다음 날 성적입니다. 1일차 <b>+5%↑ → 2일차 +7%↑</b>(486건 · 하루 12.5건 · ★ 순수익절 최고 66.3%)가 순수익절 66.3% · 평균 +2.24%, <b>+3%↑ → +7%↑</b>(691건 · 하루 17.7건)가 평균 +2.30%로 가장 높습니다. <b>+7%↑ → +7%↑</b>(307건 · 하루 7.9건)도 순수익절 63.0% · 평균 +1.91%이며, <b>일반 양(+0%↑) → +7%↑</b>(56.2%)와 <b>순서가 반대인 +7%↑ → +3%↑</b>(56.7%)는 낮습니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">1일차 → 2일차 조건</span>",
+          "<span style=\"white-space:nowrap\">2개월 발생 (하루)</span>",
+          "<span style=\"white-space:nowrap\">3일차 눌림(음)</span>",
+          "<span style=\"white-space:nowrap\">종가+</span>",
+          "<span style=\"white-space:nowrap\">고가+3%↑</span>",
+          "<span style=\"white-space:nowrap\">순수익절(1일)</span>",
+          "<span style=\"white-space:nowrap\">평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+7%↑</span> → <span style=\"white-space:nowrap\">+7%↑</span>",
+            "<span style=\"white-space:nowrap\">307건 (하루 7.9건)</span>",
+            "<span style=\"white-space:nowrap\">146건</span>",
+            "<span style=\"white-space:nowrap\">58.9%</span>",
+            "<span style=\"white-space:nowrap\">83.6%</span>",
+            "<span style=\"white-space:nowrap\">63.0%</span>",
+            "<span style=\"white-space:nowrap\">+1.91%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">★ +5%↑</span> → <span style=\"white-space:nowrap\">+7%↑</span>",
+            "<span style=\"white-space:nowrap\">486건 (하루 12.5건)</span>",
+            "<span style=\"white-space:nowrap\">243건</span>",
+            "<span style=\"white-space:nowrap\">62.6%</span>",
+            "<span style=\"white-space:nowrap\">86.4%</span>",
+            "<span style=\"white-space:nowrap\">66.3%</span>",
+            "<span style=\"white-space:nowrap\">+2.24%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+3%↑</span> → <span style=\"white-space:nowrap\">+7%↑</span>",
+            "<span style=\"white-space:nowrap\">691건 (하루 17.7건)</span>",
+            "<span style=\"white-space:nowrap\">337건</span>",
+            "<span style=\"white-space:nowrap\">62.6%</span>",
+            "<span style=\"white-space:nowrap\">81.3%</span>",
+            "<span style=\"white-space:nowrap\">64.1%</span>",
+            "<span style=\"white-space:nowrap\">+2.30%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">일반 양(+0%↑)</span> → <span style=\"white-space:nowrap\">+7%↑</span>",
+            "<span style=\"white-space:nowrap\">1,066건 (하루 27.3건)</span>",
+            "<span style=\"white-space:nowrap\">477건</span>",
+            "<span style=\"white-space:nowrap\">57.7%</span>",
+            "<span style=\"white-space:nowrap\">73.6%</span>",
+            "<span style=\"white-space:nowrap\">56.2%</span>",
+            "<span style=\"white-space:nowrap\">+1.72%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+7%↑</span> → <span style=\"white-space:nowrap\">+3%↑ (순서 반대)</span>",
+            "<span style=\"white-space:nowrap\">677건 (하루 17.4건)</span>",
+            "<span style=\"white-space:nowrap\">326건</span>",
+            "<span style=\"white-space:nowrap\">54.0%</span>",
+            "<span style=\"white-space:nowrap\">71.8%</span>",
+            "<span style=\"white-space:nowrap\">56.7%</span>",
+            "<span style=\"white-space:nowrap\">+1.81%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>2개월 발생</b> = 39거래일 전체 해당 2일 연속 양봉 건수(괄호는 하루평균), <b>3일차 눌림(음)</b> = 그다음 날이 음봉으로 눌린 건수. <b>종가+ · 고가+3%↑ · 순수익절(1일) · 평균</b>은 그 3일차 눌림일 종가 매수 기준 다음 날 성적(1~3과 같은 지표)입니다. ★ = 순수익절(1일) 최고 조합."
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "5) +7%↑ → +7%↑ → 3일차 눌림(146건) 익절·손절 시뮬레이션 (손절 -4% 고정)",
+       "tag": "+3% 익절 65.1% · 평균 +0.85% · 5일선 위+순매수 70.4%",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>+7%↑ → +7%↑</b> 뒤 <b>3일차 눌림(음봉) 146건</b>을 <b>눌림일 종가에 매수</b>해 다음 날 <b>목표 익절</b> 또는 <b>손절 -4%</b>로 청산했다고 가정한 시뮬레이션입니다. 일봉에서 목표가와 -4%를 <b>같은 날 모두 터치</b>한 경우는 <b>보수적으로 손절 처리</b>했으므로 최소 기준치입니다. <b>총 수익 마감</b> = 익절에 못 미쳐 종가 청산한 수익 건까지 포함해 수익(+)으로 끝난 비율, <b>건당 평균 수익률</b> = 익절(목표) · 손절(-4%) · 종가 청산을 모두 반영한 평균입니다."
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>① 목표 익절폭별 (눌림일 종가 매수 · 손절 -4% 고정)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">익절 목표</span>",
+          "<span style=\"white-space:nowrap\">목표 익절</span>",
+          "<span style=\"white-space:nowrap\">손절(-4%)</span>",
+          "<span style=\"white-space:nowrap\">총 수익 마감</span>",
+          "<span style=\"white-space:nowrap\">건당 평균 수익률</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+3% 익절</span>",
+            "<span style=\"white-space:nowrap\">65.1% (95건)</span>",
+            "<span style=\"white-space:nowrap\">33.6%</span>",
+            "<span style=\"white-space:nowrap\">66.4%</span>",
+            "<span style=\"white-space:nowrap\">+0.85%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+4% 익절</span>",
+            "<span style=\"white-space:nowrap\">59.6% (87건)</span>",
+            "<span style=\"white-space:nowrap\">33.6%</span>",
+            "<span style=\"white-space:nowrap\">62.3%</span>",
+            "<span style=\"white-space:nowrap\">+1.15%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">+5% 익절</span>",
+            "<span style=\"white-space:nowrap\">47.3% (69건)</span>",
+            "<span style=\"white-space:nowrap\">34.9%</span>",
+            "<span style=\"white-space:nowrap\">56.2%</span>",
+            "<span style=\"white-space:nowrap\">+1.02%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "확률은 <b>+3% 익절</b>(65.1%)이 가장 높고, 건당 기대수익은 <b>+4% 익절</b>(+1.15%)이 가장 높습니다. <i>일봉 동시터치는 보수적 손절 처리</i>"
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>② 조건 필터별 (+3% 익절 / -4% 손절 · 눌림일 종가 매수)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">추가 필터</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">익절 확률</span>",
+          "<span style=\"white-space:nowrap\">총 수익 마감</span>",
+          "<span style=\"white-space:nowrap\">건당 평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">5일선 위 지지</span>",
+            "<span style=\"white-space:nowrap\">136건</span>",
+            "<span style=\"white-space:nowrap\">66.2%</span>",
+            "<span style=\"white-space:nowrap\">67.6%</span>",
+            "<span style=\"white-space:nowrap\">+0.95%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">5일선 이탈</span>",
+            "<span style=\"white-space:nowrap\">10건</span>",
+            "<span style=\"white-space:nowrap\">50.0%</span>",
+            "<span style=\"white-space:nowrap\">50.0%</span>",
+            "<span style=\"white-space:nowrap\">-0.43%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">테마 연속성</span>",
+            "<span style=\"white-space:nowrap\">122건</span>",
+            "<span style=\"white-space:nowrap\">68.0%</span>",
+            "<span style=\"white-space:nowrap\">69.7%</span>",
+            "<span style=\"white-space:nowrap\">+1.11%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">5일선 위</span> + <span style=\"white-space:nowrap\">외인·기관 순매수(≥5억)</span>",
+            "<span style=\"white-space:nowrap\">81건</span>",
+            "<span style=\"white-space:nowrap\">70.4%</span>",
+            "<span style=\"white-space:nowrap\">71.6%</span>",
+            "<span style=\"white-space:nowrap\">+1.31%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>5일선 위 + 외인·기관 순매수(≥5억)</b>(81건)가 익절 70.4% · 평균 +1.31%로 가장 좋고, <b>5일선 이탈</b>(10건)은 50.0% · -0.43%입니다."
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>③ 눌림일 종가 매수 vs 익일 시초가 매수 (+3% 익절 / -4% 손절)</b>"
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">매수 시점</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">익절 확률</span>",
+          "<span style=\"white-space:nowrap\">건당 평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">눌림일 종가 매수</span>",
+            "<span style=\"white-space:nowrap\">146건</span>",
+            "<span style=\"white-space:nowrap\">65.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.85%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">익일 시초가 매수</span>",
+            "<span style=\"white-space:nowrap\">146건</span>",
+            "<span style=\"white-space:nowrap\">54.8%</span>",
+            "<span style=\"white-space:nowrap\">-0.09%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">익일 시초가 매수 · 5일선 위</span>",
+            "<span style=\"white-space:nowrap\">136건</span>",
+            "<span style=\"white-space:nowrap\">55.1%</span>",
+            "<span style=\"white-space:nowrap\">-0.06%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "강한 종목일수록 다음 날 <b>갭상승 출발</b> 비중이 높아, 시초가에 따라 들어가면 이미 오른 가격에 사게 됩니다 — <b>눌림일 종가 선매수</b>가 확률·수익 모두 우위입니다."
+        }
+       ]
+      },
+      {
        "t": "analysis",
        "groups": [
         {
@@ -1524,7 +1778,8 @@
           "2연속 양봉 뒤 첫 눌림(양→양(+7%↑)→음, 468건): 순수익절 56.6% · 고가+3%↑ 73.7% · 평균 +1.68% — 최우선 패턴",
           "이평선: 3일선 위 53.5% · 3~5일선 46.6%(고가+3%↑ 71.6%) vs 5일선 이탈 33.7% · 10일선 이탈 25.9%",
           "눌림 깊이 -2~-4% 53.4% · 거래대금 50~100% 감소 48.8~52.5% · 기준봉 위꼬리 20% 미만 꽉 찬 양봉 50.9%",
-          "A급: 양양음 + 5일선 위 + 테마 연속성 297건 — 순수익절 1일 64.3% / 2일 65.0% · 평균 +2.26%"
+          "A급: 양양음 + 5일선 위 + 테마 연속성 297건 — 순수익절 1일 64.3% / 2일 65.0% · 평균 +2.26%",
+          "7%→7%: +7%↑ → +7%↑ 뒤 3일차 눌림 146건 — 눌림일 종가 매수 +3% 익절 65.1% · 평균 +0.85% (5일선 위+순매수 70.4%·+1.31%, 시초가 매수 54.8%·-0.09%) / 2연속 양봉은 +5%↑ → +7%↑(하루 12.5건 · 순수익절 66.3% · +2.24%)가 +7%↑ → +7%↑(63.0% · +1.91%)보다 우수"
          ]
         },
         {
@@ -1540,8 +1795,8 @@
          "kind": "plan",
          "label": "표기 · 한계",
          "items": [
-          "표본 n은 모두 1일 눌림(음봉) 906건 기준의 세부 구간 · 일봉 고/저가 보수적 판정",
-          "원문: work/backtest_patterns_report.md · 재현 스크립트 work/run_full_pattern_stats.py"
+          "1)~3) 표본은 1일 눌림(음봉) 906건, 4)는 39거래일 전체 2일 연속 양봉, 5)는 +7%↑ → +7%↑ 3일차 눌림 146건 기준 · 일봉 고/저가 보수적 판정 · 5)는 목표가·-4% 동시터치 시 보수적 손절 처리",
+          "원문: work/backtest_patterns_report.md (§1~§4) · 재현 스크립트 work/run_full_pattern_stats.py (§1~2)"
          ]
         }
        ]
