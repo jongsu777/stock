@@ -2609,6 +2609,18 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   .pnl-dn { color: #60a5fa; }
 }
 .auth-area { display: flex; align-items: center; gap: 6px; }
+.auth-grade {
+  display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; line-height: 1.3;
+}
+.auth-grade[hidden] { display: none; }
+.auth-grade-admin { background: linear-gradient(90deg, #1e1b4b, #4c1d95); color: #fff; box-shadow: 0 2px 8px rgb(76 29 149 / .35); }
+.auth-grade-special { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.auth-grade-regular { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+@media (prefers-color-scheme: dark) {
+  .auth-grade-special { background: rgb(34 197 94 / .18); color: #86efac; border-color: rgb(134 239 172 / .35); }
+  .auth-grade-regular { background: rgb(148 163 184 / .18); color: #cbd5e1; border-color: rgb(203 213 225 / .3); }
+}
 .auth-btn {
   appearance: none; border: 1px solid rgb(37 99 235 / .28); background: #eff6ff; color: #1d4ed8;
   font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
@@ -2763,9 +2775,61 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   .trade-pop-label.buy { background: rgb(248 113 113 / .16); color: #fca5a5; }
   .trade-pop-label.sell { background: rgb(96 165 250 / .16); color: #93c5fd; }
 }
+/* ===== 🔒 비로그인 잠금: 메뉴·본문·티커·페이지헤더·어드민 숨기고 로그인 게이트만 ===== */
+body.auth-locked #tabNav,
+body.auth-locked #menuBtn,
+body.auth-locked #mobileNav,
+body.auth-locked #navScrim,
+body.auth-locked #navDropdown,
+body.auth-locked .sub-strip,
+body.auth-locked #phSticky,
+body.auth-locked #mainPanels,
+body.auth-locked #adminPageSection { display: none !important; }
+#authGateSection {
+  max-width: 500px; width: 100%; margin: 26px auto 0; padding: 36px 26px 30px;
+  background: var(--card, #fff); border: 1px solid rgb(15 23 42 / .1); border-radius: 22px;
+  text-align: center; box-shadow: 0 18px 48px -20px rgb(15 23 42 / .24); box-sizing: border-box;
+}
+#authGateSection[hidden] { display: none; }
+.gate-lock-ico { font-size: 48px; line-height: 1; margin-bottom: 12px; }
+.gate-title { margin: 0 0 10px; font-size: 24px; font-weight: 900; letter-spacing: -.02em; color: var(--text, #0f172a); }
+.gate-desc { margin: 0 0 22px; font-size: 13.5px; line-height: 1.7; color: #64748b; font-weight: 600; word-break: keep-all; }
+.gate-btn {
+  appearance: none; border: none; background: #2563eb; color: #fff; font-family: inherit;
+  font-size: 15px; font-weight: 800; padding: 13px 26px; border-radius: 12px; cursor: pointer; min-width: 200px;
+  box-shadow: 0 8px 18px -8px rgb(37 99 235 / .6);
+}
+.gate-btn:hover { background: #1d4ed8; }
+.gate-note {
+  margin: 16px auto 0; max-width: 380px; padding: 10px 12px; border-radius: 10px;
+  background: #fef3c7; color: #92400e; font-size: 12.5px; line-height: 1.6; font-weight: 700; word-break: keep-all;
+}
+.gate-note[hidden] { display: none; }
+.gate-foot { margin-top: 18px; font-size: 11.5px; line-height: 1.6; color: #94a3b8; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  #authGateSection { border-color: rgb(255 255 255 / .12); }
+  .gate-desc { color: #94a3b8; }
+  .gate-note { background: rgb(245 158 11 / .16); color: #fcd34d; }
+}
+/* 어드민 회원등급·메뉴 공개 설정 셀 */
+.admin-tier-select { padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 700; background: #fff; color: #0f172a; }
+.admin-tab-checks { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.admin-tab-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; white-space: nowrap; }
+.admin-save-btn { padding: 5px 10px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.admin-save-btn:hover { background: #1d4ed8; }
+.admin-save-btn:disabled { opacity: .6; cursor: wait; }
+.admin-new-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 10.5px; font-weight: 800; vertical-align: middle; }
+/* 권한 안내 토스트 */
+#permToast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 400;
+  max-width: min(520px, calc(100vw - 24px)); padding: 12px 18px; border-radius: 12px;
+  background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center;
+  box-shadow: 0 14px 34px -10px rgb(15 23 42 / .5); word-break: keep-all;
+}
+#permToast[hidden] { display: none; }
 </style>
 </head>
-<body>
+<body class="auth-locked">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="glyph-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></symbol></svg>
 
@@ -2791,6 +2855,15 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 </header>
 
 <div class="wrap">
+
+  <section id="authGateSection" hidden aria-label="회원 전용 안내">
+    <div class="gate-lock-ico" aria-hidden="true">🔒</div>
+    <h2 class="gate-title">회원 전용 Stock Board</h2>
+    <p class="gate-desc">이 페이지는 회원만 이용할 수 있습니다.<br />로그인 후 회원 등급에 맞는 메뉴를 이용해 주세요.</p>
+    <button type="button" class="gate-btn" id="gateLoginBtn">로그인 / 회원가입</button>
+    <div class="gate-note" id="gateNote" hidden></div>
+    <div class="gate-foot">정회원 · 경제지표 메뉴 &nbsp;|&nbsp; 특별회원 · 전체 메뉴 (관리자 승인)</div>
+  </section>
 
   <div class="ph-sticky" id="phSticky">
     <section class="page-header" id="pageHeader" aria-label="현재 페이지">
@@ -2830,6 +2903,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
               <th style="padding:10px 12px;">가입일시</th>
               <th style="padding:10px 12px;">최근 접속일시</th>
               <th style="padding:10px 12px;">인증 상태</th>
+              <th style="padding:10px 12px;">회원등급</th>
+              <th style="padding:10px 12px;">메뉴 공개 설정</th>
             </tr>
           </thead>
           <tbody id="adminMembersTbody"></tbody>
@@ -2858,24 +2933,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
   /* =====================================================================
      데이터 로드
-     - 피클 미니앱(index.html 단일 파일): build.py가 넣어 둔
-       <script type="application/json" data-bio="..."> 블록을 읽는다.
-     - 개인 웹호스팅(src/index.html + data/*.json): 없으면 data/*.json을 fetch.
+     - 전체 비공개 원칙: 로그인·권한 확인(get_my_permissions) 전에는 어떤 데이터도 불러오지 않는다.
+     - 탭 데이터는 Supabase(board_sections · swing_*)에서 로그인 세션 토큰으로만 받으며,
+       정적 tab_*.json 폴백 fetch는 제거했다.
      ===================================================================== */
-  var DATA_NAMES = ["stock", "tab_market", "tab_swing", "tab_scalping"];
-
-  function readEmbedded() {
-    var out = {};
-    try {
-      var els = $$('script[data-bio]');
-      for (var i = 0; i < els.length; i++) {
-        var k = els[i].getAttribute("data-bio");
-        if (k) out[k] = JSON.parse(els[i].textContent);
-      }
-    } catch (e) { out = {}; }
-    return out;
-  }
-
 
   function colorizePnl(root) {
     if (!root) return;
@@ -3432,10 +3493,22 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
      ===================================================================== */
   function boot(D) {
     var r = D.stock;
+    var allowedTabs = window.__STOCK_ALLOWED_TABS || [];
 
-    // 상단(Header)
+    // 상단(Header) — 티커는 권한 있는 항목만 표시 (Track A·B = swing / 야선·미선 = market)
     $("#appTitle").textContent = "📈 Stock Board";
-    $("#appInfo").textContent = r.header.info;
+    (function () {
+      var parts = String((r.header && r.header.info) || "").split(" · ");
+      var keep = parts.filter(function (p) {
+        if (/^\s*Track\s*[AB]\b/i.test(p)) return allowedTabs.indexOf("swing") !== -1;
+        if (/야선|미선/.test(p)) return allowedTabs.indexOf("market") !== -1;
+        return true;
+      });
+      var txt = keep.join(" · ");
+      $("#appInfo").textContent = txt;
+      var strip = document.querySelector(".sub-strip");
+      if (strip) strip.hidden = !txt;
+    })();
 
     // 1차 탭 라벨 합치기 (예: ['UNIST','생명과학랩실'] → 'UNIST 생명과학랩실')
     function tabLabelText(t) {
@@ -3610,7 +3683,9 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }).join("");
 
     var main = $("#mainPanels");
-    main.innerHTML = homePanelHtml(r) + r.tabs.map(function (t) { return panelHtml(t, D[t.file]); }).join("");
+    var CAN_HOME = !!(window.__STOCK_CAN_HOME && r.home);
+    var NO_DATA = { id: "nodata", ariaLabel: "안내", views: { _nodata: { blocks: [{ t: "p", cls: "card-sub", html: "⚠️ 이 메뉴의 데이터를 불러오지 못했습니다. (DB 권한 설정 또는 로그인 상태를 확인해 주세요.)" }] } } };
+    main.innerHTML = (CAN_HOME ? homePanelHtml(r) : "") + r.tabs.map(function (t) { return panelHtml(t, D[t.file] || NO_DATA); }).join("");
 
     // 약어(uni-chip) title 풀어쓰기
     var ABBR = (D.tab2_recommend && D.tab2_recommend.abbr) || [];
@@ -3914,7 +3989,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       if (curSub !== defaultSub[curTab]) {
         return { tab: curTab, sub: defaultSub[curTab], s3: firstSub3KeyInSub(curTab, defaultSub[curTab]) };
       }
-      if (curTab !== "home") {
+      if (curTab !== "home" && panels["home"]) {
         return { tab: "home", sub: "main", s3: null };
       }
       return null;
@@ -4240,7 +4315,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       if (admSec) admSec.hidden = true;
       if (phSt) phSt.hidden = false;
       if (mpEl) mpEl.hidden = false;
-      if (!panels[tab]) tab = "lab";
+      if (!panels[tab]) tab = window.__STOCK_FIRST_TAB || Object.keys(panels)[0];
+      if (!tab || !panels[tab]) return;
       curTab = tab;
       tabBtns.forEach(function (b) {
         var on = b.dataset.tab === tab;
@@ -4268,7 +4344,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 
     // 앱 안 이동: 상태 반영 → URL 해시 push → 맨 위로 스크롤.
     function navigateTo(tab, sub, s3Key) {
-      if (!panels[tab]) tab = "lab";
+      if (!panels[tab]) tab = window.__STOCK_FIRST_TAB || Object.keys(panels)[0];
+      if (!tab || !panels[tab]) return;
       if (sub == null) sub = defaultSub[tab];
       var before = curTab ? stateOf() : null;
       setMenu(false, false);
@@ -4288,9 +4365,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       if (window.scrollTo) window.scrollTo(0, 0);
     }
 
-    // 홈 = 메인 인덱스: 🗺️ 바이오진로 로드맵
+    // 홈 = 메인 인덱스 (홈은 모든 탭 권한이 있을 때만 존재)
     function goHome() {
-      navigateTo("home", "main", null);
+      if (panels["home"]) { navigateTo("home", "main", null); return; }
+      var ft = window.__STOCK_FIRST_TAB;
+      if (ft && panels[ft]) navigateTo(ft, defaultSub[ft], null);
     }
 
     function phGoBack() {
@@ -4300,10 +4379,25 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     }
 
     // URL 해시 → 화면 상태 (초기 로드 길과 브라우저 뒤로/앞으로 popstate·hashchange에서)
+    var KNOWN_TAB_IDS = { market: 1, swing: 1, scalping: 1, home: 1 };
+    var TAB_KO = { market: "경제지표", swing: "눌림목", scalping: "스캘핑", home: "홈" };
+    function routeToFirstAllowed() {
+      var ft = window.__STOCK_FIRST_TAB;
+      if (!ft || !panels[ft]) return null;
+      return { tab: ft, sub: ft === "home" ? "main" : defaultSub[ft], s3: null };
+    }
     function routeFromLocation() {
-      if (location.hash === "#tab=admin") return;
+      if (location.hash === "#tab=admin" || location.hash.indexOf("#tab=admin&") === 0) return;
       var st = parseHash(location.hash);
-      if (!st || !panels[st.tab]) st = { tab: "home", sub: "main", s3: null };
+      if (st && st.tab && KNOWN_TAB_IDS[st.tab] && !panels[st.tab]) {
+        // 권한 없는 메뉴로 직접 접근 (예: 정회원이 #tab=swing 입력) → 안내 후 허용된 첫 메뉴로
+        if (typeof window.__stockToast === "function") {
+          window.__stockToast("‘" + (TAB_KO[st.tab] || st.tab) + "’ 메뉴는 접근 권한이 없습니다 · 특별회원 승인이 필요합니다.");
+        }
+        st = null;
+      }
+      if (!st || !panels[st.tab]) st = routeToFirstAllowed();
+      if (!st) return;
       if (st.tab === "home") st.sub = "main";
       if (!hasSubView(st.tab, st.sub)) st.sub = defaultSub[st.tab];
       var before = curTab ? stateOf() : null;
@@ -4594,53 +4688,18 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         dbRef.disabled = true;
         var origDbTxt = dbRef.textContent;
         dbRef.textContent = "⏳ 불러오는 중...";
-        var sbUrl = window.__STOCK_SB_URL || "https://yrgszrdhasikgwoksafl.supabase.co";
-        var sbKey = window.__STOCK_SB_KEY || "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
-        var sbHeaders = { "apikey": sbKey, "Authorization": "Bearer " + sbKey };
-        Promise.all([
-          fetch(sbUrl + "/rest/v1/board_sections?select=id,payload", { headers: sbHeaders, cache: "no-store" })
-            .then(function (resp) { if (!resp.ok) throw new Error("Supabase HTTP " + resp.status); return resp.json(); }),
-          fetch(sbUrl + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", { headers: sbHeaders, cache: "no-store" })
-            .then(function (resp) { return resp.ok ? resp.json() : []; }).catch(function () { return []; }),
-          fetch(sbUrl + "/rest/v1/swing_candidates?order=trade_date.desc,category.asc,sort_order.asc", { headers: sbHeaders, cache: "no-store" })
-            .then(function (resp) { return resp.ok ? resp.json() : []; }).catch(function () { return []; }),
-          fetch(sbUrl + "/rest/v1/swing_buy_scores?order=trade_date.desc,total_score.desc", { headers: sbHeaders, cache: "no-store" })
-            .then(function (resp) { return resp.ok ? resp.json() : []; }).catch(function () { return []; })
-        ]).then(function (results) {
-          var rows = results[0];
-          var trades = results[1];
-          var cands = results[2];
-          var scores = results[3];
-          if (Array.isArray(rows)) {
-            rows.forEach(function (row) {
-              if (row && row.id && row.payload) D[row.id] = row.payload;
-            });
-          }
-          if (Array.isArray(cands) && cands.length && typeof window.__applySwingCandidates === "function") {
-            window.__applySwingCandidates(D, cands, scores);
-          }
-          if (Array.isArray(trades) && trades.length && typeof window.__applySwingTrades === "function") {
-            window.__SWING_TRADES_ALL = trades;
-            var fetchQ = (curTab === "swing" && typeof window.__fetchSwingQuotes === "function")
-              ? window.__fetchSwingQuotes(trades).catch(function () { return null; })
-              : Promise.resolve(null);
-            return fetchQ.then(function () {
-              window.__applySwingTrades(D, trades, window.__SWING_QUOTES);
-              return true;
-            });
-          }
-          return true;
-        }).then(function () {
+        // 로그인 세션 토큰 + 허용된 탭만 다시 불러온다 (정적 JSON 폴백 없음)
+        window.__STOCK_APP.reload().then(function (D2) {
           (r.tabs || []).forEach(function (tDef) {
-            if (D[tDef.file] && panels[tDef.id] && panels[tDef.id].parentNode) {
-              var tmp = document.createElement("div");
-              tmp.innerHTML = panelHtml(tDef, D[tDef.file]);
-              var newEl = tmp.firstElementChild;
-              if (newEl) {
-                panels[tDef.id].parentNode.replaceChild(newEl, panels[tDef.id]);
-                panels[tDef.id] = newEl;
-                colorizePnl(panels[tDef.id]);
-              }
+            if (D2[tDef.file]) D[tDef.file] = D2[tDef.file];
+            if (!panels[tDef.id] || !panels[tDef.id].parentNode) return;
+            var tmp = document.createElement("div");
+            tmp.innerHTML = panelHtml(tDef, D[tDef.file] || NO_DATA);
+            var newEl = tmp.firstElementChild;
+            if (newEl) {
+              panels[tDef.id].parentNode.replaceChild(newEl, panels[tDef.id]);
+              panels[tDef.id] = newEl;
+              colorizePnl(panels[tDef.id]);
             }
           });
           applyState(curTab, curSub, null, false);
@@ -4656,7 +4715,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         }).catch(function (err) {
           dbRef.disabled = false;
           dbRef.textContent = origDbTxt;
-          alert("새로고침 오류: " + (err && err.message ? err.message : String(err)));
+          if (typeof window.__stockToast === "function") window.__stockToast("새로고침 오류: " + (err && err.message ? err.message : String(err)));
         });
         return;
       }
@@ -4742,21 +4801,11 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   }
 
   /* =====================================================================
-     시작 (Supabase DB 우선 로드 → 실패 시 ./data/*.json 폴백)
+     공통 상수 · 유틸 (인증·권한 확인 뒤 데이터 로드 — 파일 끝의 window.__STOCK_APP 참고)
      ===================================================================== */
   var SUPABASE_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
   var SUPABASE_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
 
-  function fetchFallbackJson(names, emb) {
-    return Promise.all(names.map(function (n) {
-      return fetch("./data/" + n + ".json?v=20261226a").then(function (res) { return res.json(); });
-    })).then(function (arr) {
-      names.forEach(function (n, i) { emb[n] = arr[i]; });
-      return emb;
-    });
-  }
-
-  var emb = readEmbedded();
   function fmtNum(n) {
     if (n === null || n === undefined || n === "") return "—";
     var num = Number(n);
@@ -5179,54 +5228,129 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     embObj.tab_swing.views.candidates.blocks = cards;
   };
 
-  var missing = DATA_NAMES.filter(function (n) { return !emb[n]; });
-  if (!missing.length) {
-    boot(emb);
-  } else if (typeof fetch === "function") {
-    var sbHeadersInit = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY };
-    Promise.all([
-      fetch(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload", { headers: sbHeadersInit, cache: "no-store" })
-        .then(function (res) { if (!res.ok) throw new Error("Supabase HTTP " + res.status); return res.json(); }),
-      fetch(SUPABASE_URL + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", { headers: sbHeadersInit, cache: "no-store" })
-        .then(function (res) { return res.ok ? res.json() : []; }).catch(function () { return []; }),
-      fetch(SUPABASE_URL + "/rest/v1/swing_candidates?order=trade_date.desc,category.asc,sort_order.asc", { headers: sbHeadersInit, cache: "no-store" })
-        .then(function (res) { return res.ok ? res.json() : []; }).catch(function () { return []; }),
-      fetch(SUPABASE_URL + "/rest/v1/swing_buy_scores?order=trade_date.desc,total_score.desc", { headers: sbHeadersInit, cache: "no-store" })
-        .then(function (res) { return res.ok ? res.json() : []; }).catch(function () { return []; })
-    ]).then(function (results) {
-      var rows = results[0];
-      var trades = results[1];
-      var cands = results[2];
-      var scores = results[3];
-      if (Array.isArray(rows)) {
-        rows.forEach(function (row) {
-          if (row && row.id && row.payload) emb[row.id] = row.payload;
-        });
-      }
-      if (Array.isArray(cands) && cands.length && typeof window.__applySwingCandidates === "function") {
-        window.__applySwingCandidates(emb, cands, scores);
-      }
-      if (Array.isArray(trades) && trades.length) {
-        window.__SWING_TRADES_ALL = trades;
-        return window.__fetchSwingQuotes(trades).then(function () {
-          window.__applySwingTrades(emb, trades, window.__SWING_QUOTES);
-          var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
-          if (!stillMissing.length) return emb;
-          return fetchFallbackJson(stillMissing, emb);
-        });
-      }
-      var stillMissing = DATA_NAMES.filter(function (n) { return !emb[n]; });
-      if (!stillMissing.length) return emb;
-      return fetchFallbackJson(stillMissing, emb);
-    }).catch(function () {
-      return fetchFallbackJson(missing, emb);
-    }).then(function (finalData) {
-      if (window.__SWING_TRADES_ALL && window.__SWING_TRADES_ALL.length) {
-        window.__applySwingTrades(finalData, window.__SWING_TRADES_ALL, window.__SWING_QUOTES);
-      }
-      boot(finalData);
+
+  /* =====================================================================
+     시작 — 로그인·권한 확인 뒤에만 데이터 로드 (비로그인 시 어떤 데이터도 fetch하지 않음)
+     · auth 스크립트가 get_my_permissions() 결과로 window.__STOCK_APP.start(perm, token) 호출
+     ===================================================================== */
+  var ALL_TAB_KEY = { market: "market", swing: "swing", scalping: "scalp" };
+  var SECTION_TO_FILE = { tab_market: "tab_market", tab_swing: "tab_swing", tab_scalping: "tab_scalping", tab_scalp: "tab_scalping" };
+  var FILE_TO_TAB = { tab_market: "market", tab_swing: "swing", tab_scalping: "scalping" };
+
+  function normalizeAllowedTabs(arr) {
+    var out = [];
+    (arr || []).forEach(function (x) {
+      var k = String(x == null ? "" : x).toLowerCase().trim();
+      if (k === "scalping") k = "scalp";
+      if ((k === "market" || k === "swing" || k === "scalp") && out.indexOf(k) === -1) out.push(k);
+    });
+    return out;
+  }
+  function tabPermitted(tabId, allowed) {
+    var key = ALL_TAB_KEY[tabId];
+    return !!key && allowed.indexOf(key) !== -1;
+  }
+  function sbAuthHeaders(token) {
+    return { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + (token || SUPABASE_KEY) };
+  }
+  function sbGetJson(url, headers) {
+    return fetch(url, { headers: headers, cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+      return res.json();
     });
   }
+
+  var appState = { started: false, perm: null, token: null };
+
+  // 권한 있는 탭의 데이터만 Supabase에서 불러온다. (정적 tab_*.json 폴백 없음)
+  function loadPermittedData(perm, token) {
+    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
+    var ids = [];
+    ["market", "swing", "scalp"].forEach(function (k) {
+      if (allowed.indexOf(k) === -1) return;
+      ids.push(k === "scalp" ? "tab_scalping" : ("tab_" + k));
+    });
+    var headers = sbAuthHeaders(token);
+    var jobs = [
+      sbGetJson("./data/stock.json?v=20261226priv", {}),
+      ids.length ? sbGetJson(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload&id=in.(" + ids.join(",") + ")", headers) : Promise.resolve([])
+    ];
+    if (allowed.indexOf("swing") !== -1) {
+      jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", headers).catch(function () { return []; }));
+      jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/swing_candidates?order=trade_date.desc,category.asc,sort_order.asc", headers).catch(function () { return []; }));
+      jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/swing_buy_scores?order=trade_date.desc,total_score.desc", headers).catch(function () { return []; }));
+    } else {
+      jobs.push(Promise.resolve([]));
+      jobs.push(Promise.resolve([]));
+      jobs.push(Promise.resolve([]));
+    }
+    return Promise.all(jobs).then(function (results) {
+      var stock = results[0] || {};
+      var rows = results[1];
+      var trades = results[2], cands = results[3], scores = results[4];
+      var D = { stock: stock };
+      if (Array.isArray(rows)) {
+        rows.forEach(function (row) {
+          if (!row || !row.id || !row.payload) return;
+          var f = SECTION_TO_FILE[row.id];
+          if (f) D[f] = row.payload;
+        });
+      }
+      // 권한 없는 탭의 데이터는 어떤 경로로도 담지 않는다
+      Object.keys(FILE_TO_TAB).forEach(function (f) {
+        if (!tabPermitted(FILE_TO_TAB[f], allowed)) delete D[f];
+      });
+      var chain = Promise.resolve();
+      if (allowed.indexOf("swing") !== -1) {
+        if (Array.isArray(cands) && cands.length && typeof window.__applySwingCandidates === "function") {
+          window.__applySwingCandidates(D, cands, scores);
+        }
+        if (Array.isArray(trades) && trades.length && typeof window.__applySwingTrades === "function") {
+          window.__SWING_TRADES_ALL = trades;
+          chain = window.__fetchSwingQuotes(trades).catch(function () { return null; }).then(function () {
+            window.__applySwingTrades(D, trades, window.__SWING_QUOTES);
+          });
+        }
+      }
+      return chain.then(function () { return D; });
+    });
+  }
+
+  function startApp(perm, token) {
+    if (appState.started) return Promise.resolve();
+    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
+    appState.perm = perm;
+    appState.token = token;
+    window.__STOCK_ALLOWED_TABS = allowed;
+    return loadPermittedData(perm, token).then(function (D) {
+      var stock = D.stock || {};
+      var allTabs = Array.isArray(stock.tabs) ? stock.tabs : [];
+      // 메뉴·패널은 권한 있는 탭으로만 그린다
+      var tabs = allTabs.filter(function (t) { return tabPermitted(t.id, allowed); });
+      if (!tabs.length) throw new Error("NO_TABS");
+      var full = tabs.length === allTabs.length;
+      var canHome = full && !!(stock.home && stock.home.blocks && stock.home.blocks.length);
+      D.stock = { header: stock.header || {}, tabs: tabs, home: canHome ? stock.home : null };
+      window.__STOCK_CAN_HOME = canHome;
+      window.__STOCK_FIRST_TAB = canHome ? "home" : tabs[0].id;
+      appState.started = true;
+      document.body.classList.remove("auth-locked");
+      boot(D);
+    });
+  }
+
+  function reloadApp() {
+    if (!appState.perm) return Promise.reject(new Error("로그인이 필요합니다."));
+    return loadPermittedData(appState.perm, appState.token);
+  }
+
+  window.__STOCK_APP = {
+    start: startApp,
+    reload: reloadApp,
+    loadPermittedData: loadPermittedData,
+    normalizeAllowedTabs: normalizeAllowedTabs,
+    isStarted: function () { return appState.started; }
+  };
 })();
 </script>
 
@@ -5270,11 +5394,29 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   </div>
 </div>
 
+<div class="auth-modal-backdrop" id="newMemberModal" hidden>
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="newMemberTitle" style="max-width:540px;">
+    <button class="auth-modal-close" type="button" id="newMemberCloseBtn" aria-label="닫기">✕</button>
+    <h2 id="newMemberTitle" style="margin:0 0 6px;font-size:18px;font-weight:800;">🔔 신규 회원가입 안내</h2>
+    <p id="newMemberSub" style="margin:0 0 12px;font-size:12.5px;color:#64748b;font-weight:600;line-height:1.55;"></p>
+    <div id="newMemberList" style="max-height:290px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" id="newMemberAckBtn" class="auth-submit" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;">확인(닫기)</button>
+      <button type="button" id="newMemberGoAdminBtn" class="auth-submit">어드민에서 승인하기</button>
+    </div>
+    <div class="auth-msg" id="newMemberMsg"></div>
+  </div>
+</div>
+
+<div id="permToast" role="status" aria-live="polite" hidden></div>
+
 <script>
 (function () {
   var SB_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
   var SB_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
   var STORAGE_KEY = "stock_board_sb_session_v1";
+  var TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑" };
+  var TAB_ORDER = ["market", "swing", "scalp"];
 
   var authArea = document.getElementById("authArea");
   var modal = document.getElementById("authModal");
@@ -5302,10 +5444,32 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   var adminBackBtn = document.getElementById("adminBackBtn");
   var mainPanelsEl = document.getElementById("mainPanels");
   var phStickyEl = document.getElementById("phSticky");
+  var gateSection = document.getElementById("authGateSection");
+  var gateLoginBtn = document.getElementById("gateLoginBtn");
+  var gateNote = document.getElementById("gateNote");
+  var toastEl = document.getElementById("permToast");
+  var newMemberModal = document.getElementById("newMemberModal");
+  var newMemberCloseBtn = document.getElementById("newMemberCloseBtn");
+  var newMemberSub = document.getElementById("newMemberSub");
+  var newMemberList = document.getElementById("newMemberList");
+  var newMemberAckBtn = document.getElementById("newMemberAckBtn");
+  var newMemberGoAdminBtn = document.getElementById("newMemberGoAdminBtn");
+  var newMemberMsg = document.getElementById("newMemberMsg");
   var adminRowsCache = [];
   var accountMsgEl = document.getElementById("authAccountMsg");
   var tabs = document.querySelectorAll("[data-auth-mode]");
   var mode = "login";
+  var STATE = { session: null, perm: null };
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4500);
+  }
+  window.__stockToast = toast;
 
   function loadSession() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
@@ -5323,25 +5487,88 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     });
   }
 
+  function fmtDateTime(v) {
+    if (!v) return "-";
+    try {
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return String(v).slice(0, 16).replace("T", " ");
+      var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    } catch (e) { return String(v).slice(0, 16).replace("T", " "); }
+  }
+
+  function authHeaders(token) {
+    return { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + token };
+  }
+  function apiJson(url, opts) {
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+  function normTabs(arr) {
+    if (window.__STOCK_APP && window.__STOCK_APP.normalizeAllowedTabs) return window.__STOCK_APP.normalizeAllowedTabs(arr);
+    var out = [];
+    (arr || []).forEach(function (x) { var k = x === "scalping" ? "scalp" : x; if (TAB_ORDER.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k); });
+    return out;
+  }
+  function fmtTabs(arr) {
+    var n = normTabs(arr);
+    return TAB_ORDER.filter(function (k) { return n.indexOf(k) !== -1; }).map(function (k) { return TAB_LABELS[k]; }).join("·") || "없음";
+  }
+
+  /* ---------------- 🔒 잠금 게이트 ---------------- */
+  function showGate(note) {
+    document.body.classList.add("auth-locked");
+    if (gateSection) gateSection.hidden = false;
+    if (gateNote) {
+      if (note) { gateNote.hidden = false; gateNote.textContent = note; }
+      else { gateNote.hidden = true; gateNote.textContent = ""; }
+    }
+  }
+  function hideGate() {
+    if (gateSection) gateSection.hidden = true;
+  }
+
+  function gradeInfo(perm) {
+    if (!perm) return null;
+    if (perm.is_admin === true) return { label: "관리자", cls: "auth-grade-admin" };
+    if (perm.tier === "special") return { label: "특별회원", cls: "auth-grade-special" };
+    return { label: "정회원", cls: "auth-grade-regular" };
+  }
+
   function renderAuthArea(session) {
     if (session && session.user && session.access_token) {
       var label = session.user.email || "회원";
-      authArea.innerHTML = '<button class="auth-btn" type="button" id="authAccountBtn" title="내 계정 관리">👤 ' + escapeHtml(label) + '</button><button class="auth-logout" type="button" id="authLogoutBtn">로그아웃</button>';
+      var g = gradeInfo(STATE.perm);
+      var gradeHtml = g
+        ? '<span class="auth-grade ' + g.cls + '" id="authGradeBadge" title="회원 등급: ' + g.label + '">' + g.label + '</span>'
+        : '<span class="auth-grade" id="authGradeBadge" hidden></span>';
+      authArea.innerHTML = '<button class="auth-btn" type="button" id="authAccountBtn" title="내 계정 관리">👤 ' + escapeHtml(label) + '</button>' + gradeHtml + '<button class="auth-logout" type="button" id="authLogoutBtn">로그아웃</button>';
       document.getElementById("authAccountBtn").addEventListener("click", openAccountModal);
-      document.getElementById("authLogoutBtn").addEventListener("click", function () {
-        fetch(SB_URL + "/auth/v1/logout", {
-          method: "POST",
-          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + session.access_token }
-        }).catch(function () {});
-        saveSession(null);
-        renderAuthArea(null);
-      });
+      document.getElementById("authLogoutBtn").addEventListener("click", doLogout);
     } else {
       authArea.innerHTML = '<button class="auth-btn" type="button" id="authOpenBtn">로그인 / 회원가입</button>';
       document.getElementById("authOpenBtn").addEventListener("click", openModal);
     }
   }
 
+  function doLogout() {
+    var s = loadSession();
+    if (s && s.access_token) {
+      fetch(SB_URL + "/auth/v1/logout", {
+        method: "POST",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token }
+      }).catch(function () {});
+    }
+    saveSession(null);
+    // 잠금 화면으로 완전 초기화 (렌더된 메뉴·데이터 제거)
+    try { location.replace(location.pathname + location.search); }
+    catch (e) { location.reload(); }
+  }
+
+  /* ---------------- 로그인 / 회원가입 모달 ---------------- */
   function setMode(next) {
     mode = next;
     tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-auth-mode") === mode); });
@@ -5366,6 +5593,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     guestView.hidden = true;
     accountView.hidden = false;
     accountEmail.textContent = s.user.email || "";
+    adminBtn.hidden = !(STATE.perm && STATE.perm.is_admin);
     newPassInput.value = "";
     accountMsgEl.textContent = "";
     accountMsgEl.className = "auth-msg";
@@ -5378,6 +5606,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   });
   closeBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  if (gateLoginBtn) gateLoginBtn.addEventListener("click", openModal);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -5414,11 +5643,14 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         return;
       }
       if (r.data && r.data.access_token && r.data.user) {
-        saveSession({ access_token: r.data.access_token, refresh_token: r.data.refresh_token, user: r.data.user });
-        renderAuthArea(loadSession());
+        var sess = { access_token: r.data.access_token, refresh_token: r.data.refresh_token, user: r.data.user };
+        STATE.perm = null;
+        saveSession(sess);
+        renderAuthArea(sess);
         msgEl.className = "auth-msg ok";
         msgEl.textContent = mode === "signup" ? "회원가입 및 로그인 완료!" : "로그인 완료!";
-        setTimeout(closeModal, 600);
+        setTimeout(closeModal, 350);
+        bootForSession(sess);
       } else {
         msgEl.className = "auth-msg ok";
         msgEl.textContent = "가입 신청 완료! 이메일 인증 메일을 확인한 뒤 로그인해 주세요.";
@@ -5457,68 +5689,144 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     });
   });
 
-  function fmtDateTime(v) {
-    if (!v) return "-";
-    try {
-      var d = new Date(v);
-      if (isNaN(d.getTime())) return String(v).slice(0, 16).replace("T", " ");
-      var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-    } catch (e) { return String(v).slice(0, 16).replace("T", " "); }
+  deleteBtn.addEventListener("click", function () {
+    var s = loadSession();
+    if (!s || !s.access_token) return;
+    if (!window.confirm("정말 회원 탈퇴하시겠습니까? 계정 정보가 삭제됩니다.")) return;
+    deleteBtn.disabled = true;
+    accountMsgEl.className = "auth-msg";
+    accountMsgEl.textContent = "탈퇴 처리 중...";
+    fetch(SB_URL + "/rest/v1/rpc/delete_own_account", {
+      method: "POST",
+      headers: authHeaders(s.access_token),
+      body: "{}"
+    }).then(function (res) {
+      deleteBtn.disabled = false;
+      if (!res.ok) {
+        accountMsgEl.textContent = "탈퇴 처리에 실패했습니다. (DB 탈퇴 함수 설정을 확인해 주세요)";
+        return;
+      }
+      saveSession(null);
+      window.alert("회원 탈퇴가 완료되었습니다.");
+      try { location.replace(location.pathname + location.search); } catch (e) { location.reload(); }
+    }).catch(function () {
+      deleteBtn.disabled = false;
+      accountMsgEl.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
+  /* ---------------- 세션 검증 · 권한 조회 · 앱 시작 ---------------- */
+  function validateSession(s) {
+    return fetch(SB_URL + "/auth/v1/user", {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token }
+    }).then(function (res) {
+      if (res.ok) {
+        return res.json().then(function (u) {
+          return { access_token: s.access_token, refresh_token: s.refresh_token, user: u };
+        });
+      }
+      if (res.status === 401 && s.refresh_token) {
+        return fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SB_KEY },
+          body: JSON.stringify({ refresh_token: s.refresh_token })
+        }).then(function (r2) {
+          if (!r2.ok) return null;
+          return r2.json().then(function (d) {
+            if (d && d.access_token) return { access_token: d.access_token, refresh_token: d.refresh_token || s.refresh_token, user: d.user || s.user };
+            return null;
+          });
+        }).catch(function () { return null; });
+      }
+      return null;
+    }).catch(function () { return null; });
   }
 
-  function renderAdminTable() {
-    var q = (adminSearchInput.value || "").trim().toLowerCase();
-    var filtered = q ? adminRowsCache.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : adminRowsCache;
-    var confirmed = adminRowsCache.filter(function (m) { return !!m.email_confirmed_at; }).length;
-    var pending = adminRowsCache.length - confirmed;
-    adminStatsGrid.innerHTML =
-      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">전체 회원</div><div style="font-size:24px;font-weight:800;color:#0f172a;margin-top:4px;">' + adminRowsCache.length + '명</div></div>' +
-      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">이메일 인증 완료</div><div style="font-size:24px;font-weight:800;color:#16a34a;margin-top:4px;">' + confirmed + '명</div></div>' +
-      '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">인증 대기</div><div style="font-size:24px;font-weight:800;color:#d97706;margin-top:4px;">' + pending + '명</div></div>';
+  function fetchMyPermissions(token) {
+    return apiJson(SB_URL + "/rest/v1/rpc/get_my_permissions", {
+      method: "POST",
+      headers: authHeaders(token),
+      body: "{}"
+    });
+  }
 
-    if (!filtered.length) {
-      adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#64748b;">표시할 회원이 없습니다.</td></tr>';
+  function isAdminHash() {
+    return location.hash === "#tab=admin" || location.hash.indexOf("#tab=admin&") === 0;
+  }
+
+  function routeAfterBoot(perm) {
+    if (!isAdminHash()) return;
+    if (perm && perm.is_admin) {
+      toggleAdminPage(true);
       return;
     }
-    adminMembersTbody.innerHTML = filtered.map(function (m, idx) {
-      var badge = m.email_confirmed_at
-        ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;">인증 완료</span>'
-        : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;">대기</span>';
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:11px 12px;color:#64748b;font-weight:700;">' + (idx + 1) + '</td>' +
-        '<td style="padding:11px 12px;font-weight:700;color:#0f172a;word-break:break-all;">' + escapeHtml(m.email) + '</td>' +
-        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + fmtDateTime(m.created_at) + '</td>' +
-        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + (m.last_sign_in_at ? fmtDateTime(m.last_sign_in_at) : '<span style="color:#94a3b8;">미접속</span>') + '</td>' +
-        '<td style="padding:11px 12px;white-space:nowrap;">' + badge + '</td>' +
-      '</tr>';
-    }).join("");
+    // 비관리자가 #tab=admin 직접 진입 → 안내 후 허용된 첫 메뉴로
+    var ft = window.__STOCK_FIRST_TAB || "market";
+    toast("관리자 전용 페이지입니다 · 접근 권한이 없습니다.");
+    try { history.replaceState(null, "", "#tab=" + ft); } catch (e) { location.hash = "#tab=" + ft; }
+    try { window.dispatchEvent(new Event("hashchange")); } catch (e) {}
   }
 
+  function bootForSession(session) {
+    STATE.session = session;
+    showGate("");
+    return fetchMyPermissions(session.access_token).then(function (r) {
+      if (r.status === 404) {
+        // Supabase SQL(권한 함수) 미적용 → 안전하게 잠금 유지 + 안내
+        showGate("⚠️ DB 권한 설정 확인 필요 — Supabase 권한 설정(SQL)이 아직 적용되지 않았습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요.");
+        return;
+      }
+      if (!r.ok || !r.data || r.data.authenticated !== true) {
+        saveSession(null);
+        STATE.session = null;
+        STATE.perm = null;
+        renderAuthArea(null);
+        showGate("로그인이 필요합니다. 다시 로그인해 주세요.");
+        return;
+      }
+      var perm = r.data;
+      STATE.perm = perm;
+      renderAuthArea(session);
+      if (typeof window.__STOCK_APP === "undefined") return;
+      return window.__STOCK_APP.start(perm, session.access_token).then(function () {
+        hideGate();
+        routeAfterBoot(perm);
+        if (perm.is_admin) checkNewMembers(session.access_token);
+      }).catch(function (err) {
+        if (err && err.message === "NO_TABS") {
+          showGate("열람할 수 있는 메뉴가 아직 없습니다. 관리자에게 문의해 주세요.");
+          return;
+        }
+        showGate("⚠️ 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      });
+    }).catch(function () {
+      showGate("⚠️ 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+    });
+  }
+
+  /* ---------------- 어드민: 회원 목록 · 등급/메뉴 설정 ---------------- */
   function loadAdminMembers() {
-    var s = loadSession();
+    var s = STATE.session || loadSession();
     if (!s || !s.access_token) {
       adminRowsCache = [];
       adminStatsGrid.innerHTML = "";
-      adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 계정으로 먼저 로그인해 주세요.</td></tr>';
+      adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 계정으로 먼저 로그인해 주세요.</td></tr>';
       adminPageMsg.textContent = "로그인 필요";
-      return;
+      return Promise.resolve();
     }
     adminRefreshBtn.disabled = true;
     adminPageMsg.style.color = "#475569";
     adminPageMsg.textContent = "회원 현황 불러오는 중...";
-    fetch(SB_URL + "/rest/v1/rpc/admin_list_members", {
+    return apiJson(SB_URL + "/rest/v1/rpc/admin_list_members", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token },
+      headers: authHeaders(s.access_token),
       body: "{}"
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
     }).then(function (r) {
       adminRefreshBtn.disabled = false;
       if (!r.ok || !Array.isArray(r.data)) {
         adminRowsCache = [];
         adminStatsGrid.innerHTML = "";
-        adminMembersTbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 권한이 없는 계정입니다.</td></tr>';
+        adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 권한이 없는 계정입니다.</td></tr>';
         adminPageMsg.style.color = "#dc2626";
         adminPageMsg.textContent = (r.data && (r.data.message || r.data.hint)) || "접근 권한 없음";
         return;
@@ -5534,8 +5842,115 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
     });
   }
 
+  function statCard(label, value, color) {
+    return '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">' + label + '</div><div style="font-size:24px;font-weight:800;color:' + (color || "#0f172a") + ';margin-top:4px;">' + value + '</div></div>';
+  }
+
+  function renderAdminTable() {
+    var q = (adminSearchInput.value || "").trim().toLowerCase();
+    var filtered = q ? adminRowsCache.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : adminRowsCache;
+    var confirmed = adminRowsCache.filter(function (m) { return !!m.email_confirmed_at; }).length;
+    var pending = adminRowsCache.length - confirmed;
+    var special = adminRowsCache.filter(function (m) { return m.tier === "special"; }).length;
+    var regular = adminRowsCache.length - special;
+    var unseen = adminRowsCache.filter(function (m) { return m.admin_seen === false; }).length;
+    adminStatsGrid.innerHTML =
+      statCard("전체 회원", adminRowsCache.length + "명") +
+      statCard("이메일 인증 완료", confirmed + "명", "#16a34a") +
+      statCard("인증 대기", pending + "명", "#d97706") +
+      statCard("특별회원 수", special + "명", "#1d4ed8") +
+      statCard("정회원 수", regular + "명", "#475569") +
+      statCard("미확인 신규 회원 수", unseen + "명", unseen ? "#dc2626" : "#16a34a");
+
+    if (!filtered.length) {
+      adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#64748b;">표시할 회원이 없습니다.</td></tr>';
+      return;
+    }
+    adminMembersTbody.innerHTML = filtered.map(function (m, idx) {
+      var isSpecial = m.tier === "special";
+      var tabsN = normTabs(m.allowed_tabs);
+      var badge = m.email_confirmed_at
+        ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;">인증 완료</span>'
+        : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;">대기</span>';
+      var checks = TAB_ORDER.map(function (k) {
+        return '<label><input type="checkbox" data-tab-cb="' + k + '"' + (tabsN.indexOf(k) !== -1 ? ' checked' : '') + ' />' + TAB_LABELS[k] + '</label>';
+      }).join("");
+      var newBadge = m.admin_seen === false ? '<span class="admin-new-badge">NEW</span>' : '';
+      return '<tr data-uid="' + escapeHtml(m.id) + '" style="border-bottom:1px solid #f1f5f9;">' +
+        '<td style="padding:11px 12px;color:#64748b;font-weight:700;">' + (idx + 1) + '</td>' +
+        '<td style="padding:11px 12px;font-weight:700;color:#0f172a;word-break:break-all;">' + escapeHtml(m.email) + newBadge + '</td>' +
+        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + fmtDateTime(m.created_at) + '</td>' +
+        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + (m.last_sign_in_at ? fmtDateTime(m.last_sign_in_at) : '<span style="color:#94a3b8;">미접속</span>') + '</td>' +
+        '<td style="padding:11px 12px;white-space:nowrap;">' + badge + '</td>' +
+        '<td style="padding:11px 12px;white-space:nowrap;"><select class="admin-tier-select" data-tier-select aria-label="회원등급">' +
+          '<option value="regular"' + (!isSpecial ? ' selected' : '') + '>정회원</option>' +
+          '<option value="special"' + (isSpecial ? ' selected' : '') + '>특별회원</option>' +
+        '</select></td>' +
+        '<td style="padding:11px 12px;"><div class="admin-tab-checks">' + checks +
+          '<button type="button" class="admin-save-btn" data-admin-save="1">저장</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  // 회원등급 변경 → 체크박스 기본값 (정회원: 경제지표만 / 특별회원: 전체)
+  adminMembersTbody.addEventListener("change", function (e) {
+    var sel = e.target && e.target.closest ? e.target.closest("[data-tier-select]") : null;
+    if (!sel) return;
+    var tr = sel.closest("tr");
+    var tier = sel.value;
+    var cbs = tr.querySelectorAll("[data-tab-cb]");
+    for (var i = 0; i < cbs.length; i++) {
+      if (tier === "special") cbs[i].checked = true;
+      else cbs[i].checked = (cbs[i].getAttribute("data-tab-cb") === "market");
+    }
+  });
+
+  // 저장 → admin_update_member(p_user_id, p_tier, p_allowed_tabs, p_mark_seen)
+  adminMembersTbody.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-admin-save]") : null;
+    if (!btn) return;
+    var tr = btn.closest("tr");
+    var uid = tr.getAttribute("data-uid");
+    var tier = tr.querySelector("[data-tier-select]").value;
+    var picked = [];
+    var cbs = tr.querySelectorAll("[data-tab-cb]");
+    for (var i = 0; i < cbs.length; i++) { if (cbs[i].checked) picked.push(cbs[i].getAttribute("data-tab-cb")); }
+    var s = STATE.session || loadSession();
+    if (!s || !s.access_token) return;
+    btn.disabled = true;
+    btn.textContent = "저장 중...";
+    apiJson(SB_URL + "/rest/v1/rpc/admin_update_member", {
+      method: "POST",
+      headers: authHeaders(s.access_token),
+      body: JSON.stringify({ p_user_id: uid, p_tier: tier, p_allowed_tabs: picked, p_mark_seen: true })
+    }).then(function (r) {
+      btn.disabled = false;
+      btn.textContent = "저장";
+      if (!r.ok) {
+        adminPageMsg.style.color = "#dc2626";
+        adminPageMsg.textContent = "저장 실패: " + ((r.data && (r.data.message || r.data.hint)) || ("HTTP " + r.status));
+        return;
+      }
+      adminRowsCache = adminRowsCache.map(function (m) {
+        if (m.id !== uid) return m;
+        return { id: m.id, email: m.email, created_at: m.created_at, last_sign_in_at: m.last_sign_in_at, email_confirmed_at: m.email_confirmed_at, tier: tier, allowed_tabs: picked, admin_seen: true };
+      });
+      var row = adminRowsCache.filter(function (m) { return m.id === uid; })[0];
+      adminPageMsg.style.color = "#16a34a";
+      adminPageMsg.textContent = "✅ 저장 완료 · " + (row ? row.email : "") + " → " + (tier === "special" ? "특별회원" : "정회원") + " (" + fmtTabs(picked) + ")";
+      renderAdminTable();
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = "저장";
+      adminPageMsg.style.color = "#dc2626";
+      adminPageMsg.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
   function toggleAdminPage(show) {
     if (show) {
+      if (!(STATE.perm && STATE.perm.is_admin)) return;
       if (phStickyEl) phStickyEl.hidden = true;
       if (mainPanelsEl) mainPanelsEl.hidden = true;
       adminSection.hidden = false;
@@ -5543,8 +5958,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
       if (window.scrollTo) window.scrollTo(0, 0);
     } else {
       adminSection.hidden = true;
-      if (phStickyEl) phStickyEl.hidden = false;
-      if (mainPanelsEl) mainPanelsEl.hidden = false;
+      if (!document.body.classList.contains("auth-locked")) {
+        if (phStickyEl) phStickyEl.hidden = false;
+        if (mainPanelsEl) mainPanelsEl.hidden = false;
+      }
     }
   }
 
@@ -5556,58 +5973,126 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   adminRefreshBtn.addEventListener("click", loadAdminMembers);
   adminSearchInput.addEventListener("input", renderAdminTable);
   adminBackBtn.addEventListener("click", function () {
-    location.hash = "#tab=home";
+    var ft = window.__STOCK_FIRST_TAB || "market";
+    location.hash = "#tab=" + ft;
   });
+
   window.addEventListener("hashchange", function () {
-    toggleAdminPage(location.hash === "#tab=admin");
+    if (isAdminHash()) {
+      if (STATE.perm && STATE.perm.is_admin) {
+        toggleAdminPage(true);
+      } else if (STATE.perm) {
+        var ft = window.__STOCK_FIRST_TAB || "market";
+        toast("관리자 전용 페이지입니다 · 접근 권한이 없습니다.");
+        try { history.replaceState(null, "", "#tab=" + ft); } catch (e) { location.hash = "#tab=" + ft; }
+        try { window.dispatchEvent(new Event("hashchange")); } catch (e) {}
+      }
+    } else {
+      toggleAdminPage(false);
+    }
   });
-  if (location.hash === "#tab=admin") {
-    setTimeout(function () { toggleAdminPage(true); }, 50);
+
+  /* ---------------- 🔔 관리자 신규 회원가입 팝업 ---------------- */
+  function checkNewMembers(token) {
+    apiJson(SB_URL + "/rest/v1/rpc/admin_list_members", {
+      method: "POST",
+      headers: authHeaders(token),
+      body: "{}"
+    }).then(function (r) {
+      if (!r.ok || !Array.isArray(r.data)) return;
+      adminRowsCache = r.data;
+      var unseen = r.data.filter(function (m) { return m.admin_seen === false; });
+      if (!unseen.length) return;
+      newMemberSub.textContent = "새로 가입한 회원이 " + unseen.length + "명 있습니다. 어드민 페이지에서 회원등급을 특별회원으로 바꿔 승인해 주세요.";
+      newMemberList.innerHTML = unseen.map(function (m) {
+        var badge = m.email_confirmed_at
+          ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;white-space:nowrap;">인증 완료</span>'
+          : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;white-space:nowrap;">인증 대기</span>';
+        return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #f1f5f9;">' +
+          '<div style="min-width:0;"><div style="font-weight:700;color:#0f172a;word-break:break-all;font-size:13px;">' + escapeHtml(m.email) + '</div>' +
+          '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">가입 ' + fmtDateTime(m.created_at) + '</div></div>' + badge + '</div>';
+      }).join("");
+      newMemberMsg.textContent = "";
+      newMemberMsg.className = "auth-msg";
+      newMemberModal.hidden = false;
+    }).catch(function () {});
   }
 
-  deleteBtn.addEventListener("click", function () {
-    var s = loadSession();
-    if (!s || !s.access_token) return;
-    if (!window.confirm("정말 회원 탈퇴하시겠습니까? 계정 정보가 삭제됩니다.")) return;
-    deleteBtn.disabled = true;
-    accountMsgEl.className = "auth-msg";
-    accountMsgEl.textContent = "탈퇴 처리 중...";
-    fetch(SB_URL + "/rest/v1/rpc/delete_own_account", {
+  function closeNewMemberPopup() { newMemberModal.hidden = true; }
+
+  function ackNewMembers() {
+    var s = STATE.session || loadSession();
+    if (!s || !s.access_token) { closeNewMemberPopup(); return; }
+    newMemberAckBtn.disabled = true;
+    newMemberCloseBtn.disabled = true;
+    newMemberMsg.className = "auth-msg";
+    newMemberMsg.textContent = "확인 처리 중...";
+    apiJson(SB_URL + "/rest/v1/rpc/admin_mark_all_seen", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token },
+      headers: authHeaders(s.access_token),
       body: "{}"
-    }).then(function (res) {
-      deleteBtn.disabled = false;
-      if (!res.ok) {
-        accountMsgEl.textContent = "탈퇴 처리에 실패했습니다. (DB 탈퇴 함수 설정을 확인해 주세요)";
+    }).then(function (r) {
+      newMemberAckBtn.disabled = false;
+      newMemberCloseBtn.disabled = false;
+      if (!r.ok) {
+        newMemberMsg.textContent = "확인 처리에 실패했습니다. (" + ((r.data && (r.data.message || r.data.hint)) || ("HTTP " + r.status)) + ")";
         return;
       }
-      saveSession(null);
-      renderAuthArea(null);
-      closeModal();
-      window.alert("회원 탈퇴가 완료되었습니다.");
+      adminRowsCache = adminRowsCache.map(function (m) {
+        return { id: m.id, email: m.email, created_at: m.created_at, last_sign_in_at: m.last_sign_in_at, email_confirmed_at: m.email_confirmed_at, tier: m.tier, allowed_tabs: m.allowed_tabs, admin_seen: true };
+      });
+      closeNewMemberPopup();
+      if (!adminSection.hidden) renderAdminTable();
+      toast("신규 회원 알림을 확인 처리했습니다.");
     }).catch(function () {
-      deleteBtn.disabled = false;
-      accountMsgEl.textContent = "네트워크 오류가 발생했습니다.";
+      newMemberAckBtn.disabled = false;
+      newMemberCloseBtn.disabled = false;
+      newMemberMsg.textContent = "네트워크 오류가 발생했습니다.";
     });
+  }
+  newMemberAckBtn.addEventListener("click", ackNewMembers);
+  newMemberCloseBtn.addEventListener("click", ackNewMembers);
+  newMemberGoAdminBtn.addEventListener("click", function () {
+    closeNewMemberPopup();
+    if (location.hash !== "#tab=admin") location.hash = "#tab=admin";
+    else toggleAdminPage(true);
   });
+
+  /* ---------------- 초기 진입 ---------------- */
+  // 이메일 인증 링크 등으로 돌아온 경우: 해시의 access_token/refresh_token을 세션으로 저장
+  (function adoptHashSession() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (h.indexOf("access_token=") === -1 || h.indexOf("tab=") !== -1) return;
+    if (loadSession() && loadSession().access_token) return;
+    var o = {};
+    h.split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) { try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} }
+    });
+    if (o.access_token && o.refresh_token) {
+      saveSession({ access_token: o.access_token, refresh_token: o.refresh_token, user: { email: "" } });
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    }
+  })();
 
   var cur = loadSession();
   renderAuthArea(cur);
   if (cur && cur.access_token) {
-    fetch(SB_URL + "/auth/v1/user", {
-      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + cur.access_token }
-    }).then(function (res) {
-      if (!res.ok) throw new Error("expired");
-      return res.json();
-    }).then(function (u) {
-      cur.user = u;
-      saveSession(cur);
-      renderAuthArea(cur);
-    }).catch(function () {
-      saveSession(null);
-      renderAuthArea(null);
+    showGate("");
+    validateSession(cur).then(function (sess) {
+      if (!sess) {
+        saveSession(null);
+        STATE.session = null;
+        renderAuthArea(null);
+        showGate("로그인이 필요합니다. 다시 로그인해 주세요.");
+        return;
+      }
+      saveSession(sess);
+      renderAuthArea(sess);
+      bootForSession(sess);
     });
+  } else {
+    showGate("");
   }
 })();
 </script>
