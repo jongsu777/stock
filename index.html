@@ -1054,6 +1054,23 @@ main { min-width: 0; }
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.surge-excl-note {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #dc2626;
+  background: rgba(220, 38, 38, .08);
+  border: 1px solid rgba(220, 38, 38, .22);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+[data-theme="dark"] .surge-excl-note {
+  color: #f87171;
+  background: rgba(248, 113, 113, .12);
+  border-color: rgba(248, 113, 113, .28);
 }
 .surge-total-badge {
   font-size: 12.5px;
@@ -3160,6 +3177,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
             '<span class="surge-item-price">' + it.priceHtml + '</span>' +
           '</div>' +
           '<div class="surge-item-right">' +
+            (it.exclNote ? '<span class="surge-excl-note">' + esc(it.exclNote) + '</span>' : '') +
             (it.totalText ? '<span class="surge-total-badge">' + esc(it.totalText) + '</span>' : '') +
             '<span class="surge-judge-badge' + (isOut ? ' is-out' : '') + '">' + esc(it.judge || "—") + '</span>' +
           '</div>' +
@@ -5104,6 +5122,7 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
         var totalText = "";
         var scores = [];
         var note = r.reason || "";
+        var exclNote = "";
         if (parsed && Array.isArray(parsed.items)) {
           scores = parsed.items;
           var rawSum = scores.reduce(function (acc, it) { return acc + Number(it.s || 0); }, 0);
@@ -5111,12 +5130,15 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
           var wSum = Math.round(rawSum * w);
           totalText = (w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점 (×1.0)");
           note = parsed.note || "";
+          exclNote = parsed.excl || "";
         }
+        var judgeLabel = (r.action_tag === "감시") ? "선정" : (r.action_tag || "—");
         return {
           name: fmtStock(r),
           priceHtml: fmtPriceInfo(r),
           totalText: totalText,
-          judge: r.action_tag || "—",
+          exclNote: exclNote,
+          judge: judgeLabel,
           scores: scores,
           note: note
         };
