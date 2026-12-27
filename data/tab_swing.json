@@ -776,7 +776,7 @@
   },
   "settlement": {
    "title": "주간결산/매매원칙",
-   "sub": "2026-12-26 2개월 전수조사 반영 · 매주 마지막 거래일 21:00 결산 · 핵심 매매원칙",
+   "sub": "2026-12-27 1년치 '양음+양양음' 통합 v2 반영 · 매주 마지막 거래일 21:00 결산 · 핵심 매매원칙",
    "blocks": [
     {
      "head": {
@@ -1815,7 +1815,7 @@
       {
        "t": "p",
        "cls": "card-sub",
-       "html": "2026-01-02 ~ 12-24 1년치(사건 2,510건 · 745종목) 중 5분봉 완전커버 <b>2,109건</b>(상반기 1,094 · 하반기 1,015)으로 <b>양 → 양(+7%↑ 양봉) → 음(눌림)</b>에서 D+1 종가 매수 → <b>1일차(D+2)</b> +3%/+4%/+5% 익절 vs <b>-4% 손절</b>(5분봉 선후 판정 · 같은 5분봉 동시터치 = 보수적 손절)을 시뮬레이션했습니다. <b>기준선: +3% 익절 53.7% · 평균 +0.18%</b> (상반기 48.8% · -0.15% / 하반기 58.9% · +0.54%). 9개 축 38,880개 조합 중 n≥30 6,590개 → <b>상·하반기 모두 플러스 & 양 반기 익절률 ≥ 53.7%</b>(반기별 n≥10) 통과 <b>S급 1,616개 · A급 597개 · A+급 191개</b>에서 하루 쏠림 25% 이하 · 근중복을 거른 조합만 채택했습니다. 원문 <code>work/backtest_2026_optimal_report.md</code> · 데이터 <code>work/backtest_2026.db</code>."
+       "html": "2026-01-02 ~ 12-24 1년치(사건 2,510건 · 745종목) 중 5분봉 완전커버 <b>2,109건</b>(상반기 1,094 · 하반기 1,015)으로 <b>양 → 양(+7%↑ 양봉) → 음(눌림)</b>에서 D+1 종가 매수 → <b>1일차(D+2)</b> +3%/+4%/+5% 익절 vs <b>-4% 손절</b>(5분봉 선후 판정 · 같은 5분봉 동시터치 = 보수적 손절)을 시뮬레이션했습니다. <b>기준선: +3% 익절 53.7% · 평균 +0.18%</b> (상반기 48.8% · -0.15% / 하반기 58.9% · +0.54%). 9개 축 38,880개 조합 중 n≥30 6,590개 → <b>상·하반기 모두 플러스 & 양 반기 익절률 ≥ 53.7%</b>(반기별 n≥10) 통과 <b>S급 1,616개 · A급 597개 · A+급 191개</b>에서 하루 쏠림 25% 이하 · 근중복을 거른 조합만 채택했습니다. 원문 <code>work/backtest_2026_optimal_report.md</code> · 데이터 <code>work/backtest_2026.db</code>. <b>※ 2026-12-27 v2 통합 기준(아래 🧠 카드)이 이 §10 양양음 전용 조합·필터(지수 &gt;-1.5% · 수급유지 · D대금 500~3,000억 등)를 대체합니다.</b>"
       },
       {
        "t": "subbox",
@@ -2127,6 +2127,627 @@
           "반기 교차검증: 상반기→하반기 68.0% · +1.30%(20/20 플러스) vs 하반기→상반기 51.3% · -0.17%(6/20) → 양 반기 플러스 조합만 채택",
           "기준선: +3%/-4% 53.7% · +0.18% (상 반기 48.8% · -0.15% / 하반기 58.9% · +0.54%) · 전체 2,510건 대조 53.3% · +0.23%",
           "한계: 2026 단일 연도(상반기 약세·하반기 강세) · 38,880개 다중 비교 선택 편향 → 추천 수치는 몇 %p 낮게 보수적으로 · 오전 터치 지정가 체결 가정(수수료·세금·슬리피지 미반영) · 원문 work/backtest_2026_optimal_report.md"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "🧠 2026 1년치 '양음+양양음' 통합 실전 기준 (v2, 2026-12-27)",
+      "tag": {
+       "kind": "count",
+       "html": "통합 5,989건 · 5분봉 clean 5,108건 · Track 1·2·3"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "2026-01-02 ~ 12-24 1년치(241거래일 · 풀 1,077종목)에서 <b>D = +7%↑ 양봉</b> → <b>D+1 = 음봉 &amp; 5일선 위(눌림, close≥ma5)</b> 사건 <b>5,989건</b>(양음 2,682 · 양양음 3,307 · 937종목)을 전수 추출했습니다. 기존 §10의 <code>양양음 + (D-1≥3% 또는 D≥500억)</code> 필터(2,510건 · 일봉 44.1% · -0.48%)는 전체 양양음(44.5% · -0.37%)보다 낮아 <b>폐기</b>하고, <b>양음(D-1≤0)까지 포함한 통합 전수</b>에서 다시 도출한 기준입니다. 시뮬레이션: D+1 종가 매수 → <b>1일차(D+2)</b> +3%/+4%/+5% 익절 vs <b>-4% 손절</b> (일봉 = 같은 날 고가·저가 동시터치 보수적 손절 · 5분봉 = 봉 순서로 판정 · 추가 수집 5분봉 887종목 9,997 code-date → 보유 5,979건 · <b>clean 5,108건</b>). 원문 <code>work/backtest_2026_v2_report.md</code> · <code>work/swing-playbook.md</code> §11. <b>이 카드가 §10 양양음 전용 기준을 대체합니다.</b>"
+      },
+      {
+       "t": "subbox",
+       "title": "1) 양음 vs 양양음 — 1년치 통합 전수 비교",
+       "tag": "5분봉 clean 5,108건 · 일봉 5,989건",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>표기</b> — 5분봉 clean(5,108건)은 5분봉 순서로 판정한 실전 기준, 일봉(5,989건)은 같은 날 고가·저가 동시터치를 전부 손절로 세는 보수 기준입니다(두 표는 서로 다른 자 — 같은 표 안에서만 비교). 상반기 = 1~6월 · 하반기 = 7~12월."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">구분</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">1일차 +3%</span>",
+          "<span style=\"white-space:nowrap\">1일차 평균</span>",
+          "<span style=\"white-space:nowrap\">+4%</span>",
+          "<span style=\"white-space:nowrap\">+5%</span>",
+          "<span style=\"white-space:nowrap\">상반기 +3% · 평균</span>",
+          "<span style=\"white-space:nowrap\">하반기 +3% · 평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양음 (D-1≤0)</span>",
+            "<span style=\"white-space:nowrap\">2,304</span>",
+            "<b><span style=\"white-space:nowrap\">55.3%</span></b>",
+            "<b><span style=\"white-space:nowrap\">+0.52%</span></b>",
+            "<span style=\"white-space:nowrap\">43.6%</span>",
+            "<span style=\"white-space:nowrap\">34.4%</span>",
+            "<span style=\"white-space:nowrap\">55.5%</span> · <span style=\"white-space:nowrap\">+0.57%</span> <span style=\"white-space:nowrap\">(1,361건)</span>",
+            "<span style=\"white-space:nowrap\">54.9%</span> · <span style=\"white-space:nowrap\">+0.45%</span> <span style=\"white-space:nowrap\">(943건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음 (D-1>0)</span>",
+            "<span style=\"white-space:nowrap\">2,804</span>",
+            "<span style=\"white-space:nowrap\">53.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.24%</span>",
+            "<span style=\"white-space:nowrap\">43.3%</span>",
+            "<span style=\"white-space:nowrap\">35.0%</span>",
+            "<span style=\"white-space:nowrap\">48.1%</span> · <span style=\"white-space:nowrap\">-0.11%</span> <span style=\"white-space:nowrap\">(1,373건)</span>",
+            "<span style=\"white-space:nowrap\">57.9%</span> · <span style=\"white-space:nowrap\">+0.57%</span> <span style=\"white-space:nowrap\">(1,431건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">통합</span>",
+            "<span style=\"white-space:nowrap\">5,108</span>",
+            "<span style=\"white-space:nowrap\">54.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.37%</span>",
+            "<span style=\"white-space:nowrap\">43.4%</span>",
+            "<span style=\"white-space:nowrap\">34.7%</span>",
+            "<span style=\"white-space:nowrap\">51.8%</span> · <span style=\"white-space:nowrap\">+0.23%</span> <span style=\"white-space:nowrap\">(2,734건)</span>",
+            "<span style=\"white-space:nowrap\">56.7%</span> · <span style=\"white-space:nowrap\">+0.52%</span> <span style=\"white-space:nowrap\">(2,374건)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">일봉 보수 (5,989건)</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">1일차 +3%</span>",
+          "<span style=\"white-space:nowrap\">1일차 평균</span>",
+          "<span style=\"white-space:nowrap\">상반기 +3% · 평균</span>",
+          "<span style=\"white-space:nowrap\">하반기 +3% · 평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양음 (D-1≤0)</span>",
+            "<span style=\"white-space:nowrap\">2,682</span>",
+            "<span style=\"white-space:nowrap\">48.7%</span>",
+            "<span style=\"white-space:nowrap\">+0.03%</span>",
+            "<span style=\"white-space:nowrap\">50.4%</span> · <span style=\"white-space:nowrap\">+0.16%</span> <span style=\"white-space:nowrap\">(1,656건)</span>",
+            "<span style=\"white-space:nowrap\">46.1%</span> · <span style=\"white-space:nowrap\">-0.19%</span> <span style=\"white-space:nowrap\">(1,026건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">양양음 (D-1>0)</span>",
+            "<span style=\"white-space:nowrap\">3,307</span>",
+            "<span style=\"white-space:nowrap\">44.5%</span>",
+            "<span style=\"white-space:nowrap\">-0.37%</span>",
+            "<span style=\"white-space:nowrap\">40.3%</span> · <span style=\"white-space:nowrap\">-0.64%</span> <span style=\"white-space:nowrap\">(1,718건)</span>",
+            "<span style=\"white-space:nowrap\">49.1%</span> · <span style=\"white-space:nowrap\">-0.07%</span> <span style=\"white-space:nowrap\">(1,589건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">통합</span>",
+            "<span style=\"white-space:nowrap\">5,989</span>",
+            "<span style=\"white-space:nowrap\">46.4%</span>",
+            "<span style=\"white-space:nowrap\">-0.19%</span>",
+            "<span style=\"white-space:nowrap\">45.2%</span> · <span style=\"white-space:nowrap\">-0.25%</span> <span style=\"white-space:nowrap\">(3,374건)</span>",
+            "<span style=\"white-space:nowrap\">47.9%</span> · <span style=\"white-space:nowrap\">-0.12%</span> <span style=\"white-space:nowrap\">(2,615건)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "→ <b>양음(D-1≤0)이 우위</b>: 5분봉 +2.2%p · +0.28%p (양음 상·하반기 55.5% / 54.9% 로 일관, 양양음은 48.1% / 57.9% 로 상반기 약함) · 일봉 +4.2%p · +0.40%p (상반기 +10.1%p). D-1 세부(일봉): <b>D-1 ≤-3% 50.7%·+0.11%</b> &gt; -3~0% 46.9%·-0.06% &gt; 0~3% 45.5%·-0.19% &gt; 3~5% 41.1%·-0.52% &gt; 5~10% 45.9%·-0.41% &gt; ≥10% 44.1%·-0.56% → 전날 하락 뒤 기준봉(양음)이 가장 낫고 전날 +3~5% 급등 뒤 기준봉이 가장 나쁩니다. 이평선 문턱은 close≥ma5(5,989건 · 46.4%) 유지 · 3일선 위 47.4% vs 3~5일선 사이 42.6% → ma3는 문턱이 아닌 가점 (예외: close&lt;ma10 역배열 반등 56.8%·+0.58% · n=1,095 → 별도 태그)."
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "2) 핵심 변수 — 눌림일(D+1) 지수 -1.5~0%",
+       "tag": "60.1% · +0.87% (n=1,327)",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "D+1 그날의 <b>코스피·코스닥 지수 등락</b>이 이번 1년치에서 가장 강한 단일 축입니다(통합 5,989건 · 1일차 +3%/-4%)."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">눌림일(D+1) 지수</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">+3%</span>",
+          "<span style=\"white-space:nowrap\">평균</span>",
+          "<span style=\"white-space:nowrap\">양음</span>",
+          "<span style=\"white-space:nowrap\">양양음</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">1,327</span>",
+            "<b><span style=\"white-space:nowrap\">60.1%</span></b>",
+            "<b><span style=\"white-space:nowrap\">+0.87%</span></b>",
+            "<span style=\"white-space:nowrap\">63.1% · +1.20% (613건)</span>",
+            "<span style=\"white-space:nowrap\">57.6% · +0.59% (714건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">지수 >-1.5% (기존 §10 필터)</span>",
+            "<span style=\"white-space:nowrap\">4,088</span>",
+            "<span style=\"white-space:nowrap\">48.0%</span>",
+            "<span style=\"white-space:nowrap\">-0.03%</span>",
+            "<span style=\"white-space:nowrap\">49.1% · +0.07% (1,889건)</span>",
+            "<span style=\"white-space:nowrap\">47.1% · -0.12% (2,199건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">지수 0%↑</span>",
+            "<span style=\"white-space:nowrap\">2,761</span>",
+            "<span style=\"white-space:nowrap\">42.2%</span>",
+            "<span style=\"white-space:nowrap\">-0.47%</span>",
+            "<span style=\"white-space:nowrap\">42.4% · -0.47% (1,276건)</span>",
+            "<span style=\"white-space:nowrap\">42.1% · -0.47% (1,485건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">지수 ≤-1.5% 급락</span>",
+            "<span style=\"white-space:nowrap\">1,901</span>",
+            "<span style=\"white-space:nowrap\">42.9%</span>",
+            "<span style=\"white-space:nowrap\">-0.53%</span>",
+            "<span style=\"white-space:nowrap\">47.8% · -0.09% (793건)</span>",
+            "<span style=\"white-space:nowrap\">39.4% · -0.85% (1,108건)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "→ 0%를 넘으면 바로 40%대로 떨어집니다(-1.5~-1% 62.2% · -1~-0.5% 59.2% · -0.5~0% 58.7% · 0~0.5% 40.4%). 2026년 지수 분포: 코스피 -1.5~0% 34일 · 0%↑ 145일 · ≤-1.5% 62일 / 코스닥 41일 · 126일 · 74일(241거래일) → <b>지수 -1.5~0% 게이트는 시장이 눌린 날(연 40일 안팎)에만 켜지는 시장 타이밍 필터</b>입니다. 양양음은 같은 구간에서도 상반기 43.8%·-0.28% / 하반기 70.1%·+1.38% → 양양음 단독으로는 지수 필터만 걸지 말고 다른 조건과 함께 씁니다."
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>다른 단일 축(일봉)</b>: D 7~15% 45~48% &gt; D 15%↑ 45.2%(상한가권 39.7%) · 윗꼬리&lt;20 49.7% vs ≥50 42.4% · 대금비 50~80% 50.1% vs ≥100% 44.1% · 눌림 -5~0% 47~48% vs -8%↓ 42.1% · <b>D 거래대금 &lt;300억 49.3% vs 500~1,500억 42.9%(작을수록 우위 — 기존 배점과 반대)</b> · D+1 외인+기관&gt;0(눌림일 수급유지) 46.1% → <b>효과 없음</b>(기존 §10 필터 근거 약화)."
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "3) Track 1 · Track 2 — 통합 실전 조합 (일봉 보수 · 1일차 D+2)",
+       "tag": "T1 535건 (하루 2.22건) · T2 305건 (하루 1.27건)",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>Track 1 (하루 ~2.2건형)</b> = 3일선 위 + 대금비 50~100% + 지수 -1.5~0% · <b>Track 2 (하루 ~1.3건 정예형)</b> = 위 3조건 + D 7~15% + 윗꼬리&lt;20. 두 트랙 모두 <b>양음·양양음 통합(패턴 무관)</b>입니다. 아래 수치는 D+1 종가 매수 · 1일차(D+2) +3%/-4% · <b>일봉 보수 판정</b>입니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">트랙</span>",
+          "<span style=\"white-space:nowrap\">조합 조건 (D+1 종가 매수)</span>",
+          "<span style=\"white-space:nowrap\">표본 (하루 평균)</span>",
+          "<span style=\"white-space:nowrap\">+3%</span>",
+          "<span style=\"white-space:nowrap\">+4%</span>",
+          "<span style=\"white-space:nowrap\">+5%</span>",
+          "<span style=\"white-space:nowrap\">평균</span>",
+          "<span style=\"white-space:nowrap\">상반기 +3% · 평균</span>",
+          "<span style=\"white-space:nowrap\">하반기 +3% · 평균</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T1</span>",
+            "<span style=\"white-space:nowrap\">3일선 위</span> · <span style=\"white-space:nowrap\">대금비 50~100%</span> · <span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">535 (2.22건/일)</span>",
+            "<b><span style=\"white-space:nowrap\">68.8%</span></b>",
+            "<span style=\"white-space:nowrap\">58.3%</span>",
+            "<span style=\"white-space:nowrap\">47.3%</span>",
+            "<b><span style=\"white-space:nowrap\">+1.56%</span></b>",
+            "<span style=\"white-space:nowrap\">64.1% · +1.37% (323건)</span>",
+            "<span style=\"white-space:nowrap\">75.9% · +1.86% (212건)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T2</span>",
+            "<span style=\"white-space:nowrap\">D 7~15%</span> · <span style=\"white-space:nowrap\">윗꼬리&lt;20</span> · <span style=\"white-space:nowrap\">3일선 위</span> · <span style=\"white-space:nowrap\">대금비 50~100%</span> · <span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">305 (1.27건/일)</span>",
+            "<b><span style=\"white-space:nowrap\">70.5%</span></b>",
+            "<span style=\"white-space:nowrap\">58.4%</span>",
+            "<span style=\"white-space:nowrap\">46.9%</span>",
+            "<b><span style=\"white-space:nowrap\">+1.85%</span></b>",
+            "<span style=\"white-space:nowrap\">65.9% · +1.76% (182건)</span>",
+            "<span style=\"white-space:nowrap\">77.2% · +1.99% (123건)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "2일차(D+3) +3%는 T1 72.1%·+1.38% · T2 74.8%·+1.62%로 평균이 1일차보다 낮아 <b>1일차(D+2) 청산 원칙</b>을 유지합니다. 반기 교차검증(한 반기에서 고른 상위 20조합 → 반대 반기 검증): T1 +0.31%·52.8%(16/20 플러스) · +1.29%·61.9%(20/20) / T2 +1.01%·63.8%(20/20) · +1.76%·67.4%(20/20) → 기존 양양음 단독(§10, 51.3%·-0.17%)보다 과적합 내성이 큽니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">트랙</span>",
+          "<span style=\"white-space:nowrap\">거래일 수</span>",
+          "<span style=\"white-space:nowrap\">최다일 비중</span>",
+          "<span style=\"white-space:nowrap\">상위 3일 비중</span>",
+          "<span style=\"white-space:nowrap\">상위 3일 제외</span>",
+          "<span style=\"white-space:nowrap\">5분봉 clean · 종가</span>",
+          "<span style=\"white-space:nowrap\">5분봉 clean · 오전 3·5일선 터치</span>",
+          "<span style=\"white-space:nowrap\">5분봉 clean · 09:00 시초</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T1</span>",
+            "<span style=\"white-space:nowrap\">55일 (발생일 평균 9.7건)</span>",
+            "<span style=\"white-space:nowrap\">21.1% (06-30 113건)</span>",
+            "<span style=\"white-space:nowrap\">48.8%</span>",
+            "<span style=\"white-space:nowrap\">58.8% · +0.86% (274건)</span>",
+            "<span style=\"white-space:nowrap\">72.8% · +1.84% (456건)</span>",
+            "<b><span style=\"white-space:nowrap\">90.5% · +2.73% (168건)</span></b>",
+            "<span style=\"white-space:nowrap\">44.5% · -0.60%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T2</span>",
+            "<span style=\"white-space:nowrap\">44일 (발생일 평균 6.9건)</span>",
+            "<span style=\"white-space:nowrap\">22.6% (06-30 69건)</span>",
+            "<span style=\"white-space:nowrap\">53.8%</span>",
+            "<span style=\"white-space:nowrap\">58.9% · +1.03% (141건)</span>",
+            "<span style=\"white-space:nowrap\">72.8% · +2.03% (257건)</span>",
+            "<b><span style=\"white-space:nowrap\">90.1% · +2.83% (101건)</span></b>",
+            "<span style=\"white-space:nowrap\">43.6% · -0.50%</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>솔직한 한계</b> — ① 지수 -1.5~0% 게이트가 <b>연 40일 안팎</b>의 조정일에만 켜지므로 후보가 44~55거래일에만 나오고, 거래의 48.8~53.8%가 <b>2026-06-30 · 04-09 · 11-12</b>(직전일 시장 급등 → 다음 날 전면 조정일 · 통합 사건 5,989건의 11.4%)에 몰립니다. 이 3일을 빼면 T1 58.8%·+0.86% / T2 58.9%·+1.03%로 60% 아래로 내려오지만 기준선(46.4%·-0.19%) 대비 우위는 남습니다 — <b>'매일 70%'로 기대하면 안 됩니다</b>. ② 14축 157,689조합 중 고른 선택 편향 → 절대 수치는 2~5%p 보수적으로 읽고 2027년 데이터로 재검증이 필요합니다. 2026 단일 연도(5월 -2.1% · 7월 -1.4~-1.7% 약세월은 어떤 조합도 대체로 마이너스) · 수수료·세금·슬리피지 미반영. ③ 종목은 코스닥 소형 위주(T1 코스피 79/코스닥 456 · 중위 D 129억 · D+1 87억 / T2 48/257 · 중위 D 85억 · D+1 58억) → 눌림일 거래대금 100억 하한을 걸면 T1은 57.2%·+0.52%(아래 유동성형)로 내려옵니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">구분</span>",
+          "<span style=\"white-space:nowrap\">조건 (D+1 종가 매수)</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">+3% · 평균</span>",
+          "<span style=\"white-space:nowrap\">상반기</span>",
+          "<span style=\"white-space:nowrap\">하반기</span>",
+          "<span style=\"white-space:nowrap\">거래일 분산</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T1 분산형</span>",
+            "<span style=\"white-space:nowrap\">D 7~15%</span> · <span style=\"white-space:nowrap\">윗꼬리&lt;20</span> · <span style=\"white-space:nowrap\">D 외인+기관>0</span> · <span style=\"white-space:nowrap\">지수 >-1.5%</span> · <span style=\"white-space:nowrap\">갭 0~1%</span>",
+            "<span style=\"white-space:nowrap\">525</span>",
+            "<span style=\"white-space:nowrap\">55.2% · +0.78%</span>",
+            "<span style=\"white-space:nowrap\">54.2% · +0.78%</span>",
+            "<span style=\"white-space:nowrap\">57.1% · +0.79%</span>",
+            "<b><span style=\"white-space:nowrap\">112일</span></b> · <span style=\"white-space:nowrap\">top3 25.7%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T1 유동성형</span>",
+            "<span style=\"white-space:nowrap\">눌림 -5~0%</span> · <span style=\"white-space:nowrap\">D+1≥100억</span> · <span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">509</span>",
+            "<span style=\"white-space:nowrap\">57.2% · +0.52%</span>",
+            "<span style=\"white-space:nowrap\">52.4% · +0.23%</span>",
+            "<span style=\"white-space:nowrap\">64.6% · +0.96%</span>",
+            "<span style=\"white-space:nowrap\">60일 · top3 22.8% · 중위 D 662억</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T2 단순 4조건</span>",
+            "<span style=\"white-space:nowrap\">D 7~15%</span> · <span style=\"white-space:nowrap\">윗꼬리&lt;20</span> · <span style=\"white-space:nowrap\">대금비 50~100%</span> · <span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">370</span>",
+            "<span style=\"white-space:nowrap\">69.7% · +1.75%</span>",
+            "<span style=\"white-space:nowrap\">66.2% · +1.69%</span>",
+            "<span style=\"white-space:nowrap\">74.5% · +1.83%</span>",
+            "<span style=\"white-space:nowrap\">46일 · top3 51.6%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T2 양음 전용</span>",
+            "<span style=\"white-space:nowrap\">양음(D-1≤0)</span> · <span style=\"white-space:nowrap\">D 7~10%</span> · <span style=\"white-space:nowrap\">지수 -1.5~0%</span>",
+            "<span style=\"white-space:nowrap\">279</span>",
+            "<span style=\"white-space:nowrap\">63.4% · +1.33%</span>",
+            "<span style=\"white-space:nowrap\">62.6% · +1.36%</span>",
+            "<span style=\"white-space:nowrap\">65.8% · +1.22%</span>",
+            "<span style=\"white-space:nowrap\">44일 · top3 43.7% · ex-top3 59.9%·+0.86%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">T2 분산형</span>",
+            "<span style=\"white-space:nowrap\">D 7~15%</span> · <span style=\"white-space:nowrap\">눌림 -5~-2%</span> · <span style=\"white-space:nowrap\">D+1&lt;100억</span> · <span style=\"white-space:nowrap\">지수 >-1.5%</span> · <span style=\"white-space:nowrap\">시총&lt;3,000억</span>",
+            "<span style=\"white-space:nowrap\">313</span>",
+            "<span style=\"white-space:nowrap\">59.4% · +1.07%</span>",
+            "<span style=\"white-space:nowrap\">59.5% · +1.19%</span>",
+            "<span style=\"white-space:nowrap\">59.3% · +0.93%</span>",
+            "<b><span style=\"white-space:nowrap\">106일</span></b> · <span style=\"white-space:nowrap\">top3 30.0% · 초소형</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>분산형은 112거래일 · 106거래일에 걸쳐 고르게 55~59%대</b>(T1 분산형 112일 55.2% · T2 분산형 106일 59.4%) — 상위 3일을 빼도 T1 47.2%·+0.21% / T2 49.8%·+0.42%로 방어됩니다. 다만 70%대는 아닙니다. <b>'하루 2.2건·1.3건형(70%대 · 조정일 몰림)'과 '매일 고르게 55~59%대' 중 어느 쪽을 실전 기본으로 할지는 정해야 할 사항</b>입니다."
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "4) Track 3 — 진입 타점 공식 (5분봉 clean 5,108건)",
+       "tag": "오전 터치 64.9% · 5일선 82.5% · 종가 54.1% · 시초 33.2%",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "D+1 <b>어느 시점에 사는가</b>의 결론입니다(5분봉 clean 5,108건 · 1일차 D+2 +3%/-4%). 오전 터치 = 09:00~11:30에 실시간 3일선 (C[D-1]+C[D])/2 · 5일선 (C[D-3]+C[D-2]+C[D-1]+C[D])/4을 <b>위에서 아래로 처음 닿은 그 가격</b>에 매수(지정가 터치 체결 가정 · 다음 봉부터 판정)."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">진입 방식 (D+1)</span>",
+          "<span style=\"white-space:nowrap\">표본</span>",
+          "<span style=\"white-space:nowrap\">1일차 +3%</span>",
+          "<span style=\"white-space:nowrap\">1일차 평균</span>",
+          "<span style=\"white-space:nowrap\">메모</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">오전 3·5일선 첫 터치 (09:00~11:30)</span>",
+            "<span style=\"white-space:nowrap\">2,219 (43.4%)</span>",
+            "<b><span style=\"white-space:nowrap\">64.9%</span></b>",
+            "<b><span style=\"white-space:nowrap\">+0.84%</span></b>",
+            "<span style=\"white-space:nowrap\">3일선·5일선 중 먼저 닿는 선</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">├ 3일선 터치</span>",
+            "<span style=\"white-space:nowrap\">2,066 (40.4%)</span>",
+            "<span style=\"white-space:nowrap\">64.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.78%</span>",
+            "<span style=\"white-space:nowrap\">진입가 종가 대비 -0.30%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">└ 5일선 터치</span>",
+            "<span style=\"white-space:nowrap\">661 (12.9%)</span>",
+            "<b><span style=\"white-space:nowrap\">82.5%</span></b>",
+            "<b><span style=\"white-space:nowrap\">+2.15%</span></b>",
+            "<span style=\"white-space:nowrap\">진입가 종가 대비 -2.19% · +5% 64.4%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">1/2 오전 터치 + 1/2 D+1 종가</span>",
+            "<span style=\"white-space:nowrap\">2,219</span>",
+            "<span style=\"white-space:nowrap\">63.5%</span>",
+            "<span style=\"white-space:nowrap\">+0.84%</span>",
+            "<span style=\"white-space:nowrap\">터치일 때만</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">D+1 최종 종가 (터치 없으면)</span>",
+            "<span style=\"white-space:nowrap\">5,108</span>",
+            "<span style=\"white-space:nowrap\">54.1%</span>",
+            "<span style=\"white-space:nowrap\">+0.37%</span>",
+            "<span style=\"white-space:nowrap\">애프터 포함 마지막 5분봉 종가</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">D+1 정규장 15:30 종가</span>",
+            "<span style=\"white-space:nowrap\">5,108</span>",
+            "<span style=\"white-space:nowrap\">54.5%</span>",
+            "<span style=\"white-space:nowrap\">+0.34%</span>",
+            "<span style=\"white-space:nowrap\">최종 종가와 사실상 동일</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">1/3 시초 + 1/3 3일선 + 1/3 5일선</span>",
+            "<span style=\"white-space:nowrap\">5,108</span>",
+            "<span style=\"white-space:nowrap\">41.7%</span>",
+            "<span style=\"white-space:nowrap\">-0.65%</span>",
+            "<span style=\"white-space:nowrap\">시초 물량이 발목</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">09:00 시초 무조건 매수</span>",
+            "<span style=\"white-space:nowrap\">5,108</span>",
+            "<b><span style=\"white-space:nowrap\">33.2%</span></b>",
+            "<b><span style=\"white-space:nowrap\">-1.51%</span></b>",
+            "<span style=\"white-space:nowrap\">갭 ≤-2%만 54.6% · 갭업 ≥1% 22.8%·-2.43%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">시초 후 +2% 돌파 추격 매수</span>",
+            "<span style=\"white-space:nowrap\">1,895 (37.1%)</span>",
+            "<b><span style=\"white-space:nowrap\">32.5%</span></b>",
+            "<b><span style=\"white-space:nowrap\">-1.64%</span></b>",
+            "<span style=\"white-space:nowrap\">09:00~09:30 시초가×1.02 도달 봉</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">09:00~09:30 저점 매수 (사후 최저가)</span>",
+            "<span style=\"white-space:nowrap\">5,083</span>",
+            "<span style=\"white-space:nowrap\">81.3%</span>",
+            "<span style=\"white-space:nowrap\">+2.19%</span>",
+            "<span style=\"white-space:nowrap\">실현 불가 상한선 (참고)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>오전 반등 익절</b>: 터치 매수 후 그날 11:30까지 +1% 익절 74.5%·+0.53% (+2% 53.7%·+0.61% · +3% 37.5%·+0.65%) vs D+2 +3%/-4% 보유 64.9%·+0.84% → <b>절반은 +1~2% 회전 익절, 잔량은 D+2 보유</b>가 데이터상 균형점입니다. Track 1·2 대표 조합에 오전 터치를 얹으면 <b>T1 90.5%·+2.73%(168건) · T2 90.1%·+2.83%(101건)</b> — 5일선까지 오면 T1 94.4%·+2.96%(72건) · T2 92.0%·+2.83%(50건)."
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "<b>진입 타점 공식 요약</b>: ① 09:00 시초(33.2%) · 시초 후 +2% 돌파 추격(32.5%) <b>금지</b> → ② 오전(09:00~11:30) 3·5일선 <b>첫 터치에서만 분할</b>(64.9% · 5일선 82.5%) → ③ 터치가 없으면 D+1 <b>최종 종가</b>(54.1%) → ④ <b>1일차(D+2) 청산</b>(같은 날 +1~2% 반등 절반 익절, 잔량 D+2 +3%/-4%)."
+        }
+       ]
+      },
+      {
+       "t": "subbox",
+       "title": "5) 배점·필터 반영 요약 — 🔥 장대양봉 100점 · 📌 눌림목 매수확정",
+       "tag": "2026-12-27 반영 방향",
+       "blocks": [
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "§11 통합 기준을 기존 <b>🔥 장대양봉 100점 배점</b> · <b>📌 눌림목 매수확정 점수</b> · <b>⏱️ 타점</b>에 반영할 방향입니다. ※ 이번 작업에서는 Stock Board 카드 반영만 했고, 실전 감시 스크립트(<code>morning_pullback_watcher.py</code> 등)와 기존 100점 배점표 · 5항목 점수표는 수정하지 않았습니다."
+        },
+        {
+         "t": "table",
+         "cls": "fac-table",
+         "head": [
+          "<span style=\"white-space:nowrap\">반영 항목</span>",
+          "<span style=\"white-space:nowrap\">변경 · 추가 내용</span>",
+          "<span style=\"white-space:nowrap\">근거 수치</span>"
+         ],
+         "rows": [
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">🔥 장대양봉 100점 · 패턴 유형 (신설)</span>",
+            "<span style=\"white-space:nowrap\">D-1 ≤ 0%(양음) 가점</span> · <span style=\"white-space:nowrap\">D-1 +3~5% 뒤 기준봉 감점</span> · <span style=\"white-space:nowrap\">양양음도 통합 대상</span>",
+            "<span style=\"white-space:nowrap\">양음 55.3%·+0.52%</span> vs <span style=\"white-space:nowrap\">양양음 53.1%·+0.24%</span> (<span style=\"white-space:nowrap\">5분봉</span>) · <span style=\"white-space:nowrap\">일봉 +4.2%p</span> · <span style=\"white-space:nowrap\">상반기 +10.1%p</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">🔥 장대양봉 100점 · 기준봉 · 거래대금</span>",
+            "<span style=\"white-space:nowrap\">기준봉 +7~15%</span> · <span style=\"white-space:nowrap\">윗꼬리&lt;20 가점</span> (<span style=\"white-space:nowrap\">+15%↑</span> · <span style=\"white-space:nowrap\">상한가권 감점</span>) · <span style=\"white-space:nowrap\">거래대금 배점 중립화</span> (<span style=\"white-space:nowrap\">최소 유동성 하한만</span>)",
+            "<span style=\"white-space:nowrap\">윗꼬리&lt;20 49.7% vs ≥50 42.4%</span> · <span style=\"white-space:nowrap\">D 7~15% 45~48% vs 상한가권 39.7%</span> · <span style=\"white-space:nowrap\">D&lt;300억 49.3% vs 500~1,500억 42.9%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">📌 눌림목 매수확정 · 필수 관문</span>",
+            "<span style=\"white-space:nowrap\">눌림일(D+1) 지수 등락 -1.5~0% 추가</span> — <span style=\"white-space:nowrap\">0%↑ · ≤-1.5% 급락일은 그날 후보 전체 보류·관망</span> <span style=\"white-space:nowrap\">(기존 지수 >-1.5% 필터 교체)</span>",
+            "<span style=\"white-space:nowrap\">지수 -1.5~0% 60.1%·+0.87%</span> vs <span style=\"white-space:nowrap\">0%↑ 42.2%</span> vs <span style=\"white-space:nowrap\">≤-1.5% 42.9%</span> vs <span style=\"white-space:nowrap\">기존 >-1.5% 48.0%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">📌 눌림목 매수확정 · 가점 / 제외</span>",
+            "<span style=\"white-space:nowrap\">3일선 위</span> · <span style=\"white-space:nowrap\">대금비 50~100%</span> · <span style=\"white-space:nowrap\">눌림 -5~0% 가점</span> · <span style=\"white-space:nowrap\">눌림일 외인+기관 순매수 유지(>0)</span> 는 필수 필터에서 제외",
+            "<span style=\"white-space:nowrap\">3일선 위 47.4% vs 3~5일선 사이 42.6%</span> · <span style=\"white-space:nowrap\">대금비 50~80% 50.1% vs ≥100% 44.1%</span> · <span style=\"white-space:nowrap\">수급유지 46.1%(효과 없음)</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">⏱️ 타점 — 09:00 시초 · 추격 금지</span>",
+            "<span style=\"white-space:nowrap\">09:00~11:30 3·5일선 터치에서만 분할</span> · <span style=\"white-space:nowrap\">터치 없으면 19:30 이후 최종 종가</span> · <span style=\"white-space:nowrap\">시초 매수 · +2% 돌파 추격 금지</span>",
+            "<span style=\"white-space:nowrap\">시초 33.2%·-1.51%</span> · <span style=\"white-space:nowrap\">+2% 추격 32.5%·-1.64%</span> vs <span style=\"white-space:nowrap\">오전 터치 64.9%·+0.84%</span> · <span style=\"white-space:nowrap\">5일선 82.5%·+2.15%</span> · <span style=\"white-space:nowrap\">종가 54.1%·+0.37%</span>"
+           ]
+          },
+          {
+           "cells": [
+            "<span style=\"white-space:nowrap\">🎯 청산 — 1일차(D+2) 원칙</span>",
+            "<span style=\"white-space:nowrap\">같은 날 +1~2% 반등에 절반 회전 익절</span> · <span style=\"white-space:nowrap\">잔량 D+2 +3%/-4% 보유</span> · <span style=\"white-space:nowrap\">2일차(D+3)까지 끌지 않음</span>",
+            "<span style=\"white-space:nowrap\">+1% 익절 74.5%·+0.53%</span> vs <span style=\"white-space:nowrap\">D+2 보유 64.9%·+0.84%</span> · <span style=\"white-space:nowrap\">T1 2일차 72.1%·+1.38%(1일차보다 낮음)</span>"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "p",
+         "cls": "card-sub",
+         "html": "※ 기존 🔥 장대양봉 100점 배점표 · 🎯 눌림목 매수확정 5항목 점수표는 별도 개정 전까지 현행 유지입니다. 위 6줄은 v2 통합 기준을 배점·필터에 옮길 때의 반영 방향입니다."
+        }
+       ]
+      },
+      {
+       "t": "analysis",
+       "groups": [
+        {
+         "kind": "good",
+         "label": "통합 체크리스트 (매수 확정 전)",
+         "items": [
+          "① 눌림일(D+1) 해당 시장지수 -1.5~0% — 0%↑·≤-1.5% 급락일은 그날 후보 전체 보류·관망",
+          "② D+1 close≥ma5 + 3일선 위 · 대금비 50~100% · 눌림 -5~0%",
+          "③ Track 2 정예: D 7~15% · 윗꼬리<20 · 양음(D-1≤0) 가점",
+          "④ 진입: 09:00~11:30 3일선·5일선 첫 터치에서만 분할(64.9% · 5일선 82.5%) — 터치 없으면 19:30 이후 최종 종가(54.1%) · 09:00 시초·+2% 돌파 추격 금지",
+          "⑤ 청산: 같은 날 +1~2% 반등 절반 회전 익절 + 잔량 D+2 +3%/-4% 1일차 청산",
+          "⑥ Track 1·2 대표 조합 + 오전 터치 = 90%대 (5분봉 clean 표본 · 터치한 날에만): T1 90.5%·+2.73% · T2 90.1%·+2.83%"
+         ]
+        },
+        {
+         "kind": "gap",
+         "label": "피해야 할 함정",
+         "items": [
+          "09:00 시초 무조건 매수 33.2%·-1.51% · 시초 후 +2% 돌파 추격 32.5%·-1.64% · 1/3 시초+3일선+5일선 41.7%·-0.65%",
+          "지수 0%↑ 42.2%·-0.47% · ≤-1.5% 급락 42.9%·-0.53% — 기존 지수 >-1.5%(48.0%·-0.03%)로는 부족",
+          "양양음 단독 + 지수 -1.5~0%만: 상반기 43.8%·-0.28% (하반기만 70.1%)",
+          "소수 조정일 쏠림: T1 48.8% · T2 53.8%가 2026-06-30·04-09·11-12에 몰림 — 3일 제외 시 58~59%·+0.9~1.0%",
+          "눌림일 수급유지(외인+기관>0) 46.1% 효과 없음 · D 15%↑ 45.2% · 상한가권 39.7% · 윗꼬리≥50 42.4% · 대금비 ≥100% 44.1%",
+          "약세월 2026-05(-2.1%) · 07월(-1.4~-1.7%)은 어떤 조합도 대체로 마이너스 · D+1 거래대금 100억 하한을 걸면 T1 57.2%·+0.52%로 하락"
+         ]
+        },
+        {
+         "kind": "plan",
+         "label": "표본 · 검증 기준",
+         "items": [
+          "2026-01-02 ~ 12-24(241거래일 · 풀 1,077종목) · D(+7%↑ & close≥open) 15,366건 → D+1(ret<0 & close≥ma5) 5,989건(양음 2,682 · 양양음 3,307 · 937종목)",
+          "5분봉: 기존 + 추가 수집 9,997 code-date(887종목 · 3,100콜 · 실패 0) → 보유 5,979건(99.8%) · clean 5,108건(85.3%)",
+          "시뮬: 매수 D+1 종가 · +3%/+4%/+5% 익절 vs -4% 손절 · 1일차=D+2(2일차=D+3) · 일봉 동시터치=보수 손절 / 5분봉 봉 순서 판정",
+          "14축 157,689조합 탐색(필수: 상·하반기 평균>0 · 반기 n≥30 · 최다일 쏠림≤25%) → 반기 교차검증: T1 16~20/20 · T2 20/20 플러스",
+          "산출물: step14_base_stats.json · step17_5m_track3.json · step18_track_eval.json · 원문 work/backtest_2026_v2_report.md · work/swing-playbook.md §11",
+          "한계: 2026 단일 연도 · 다중 비교 선택 편향 · 수수료/세금/슬리피지 미반영 · 오전 터치 지정가 체결 가정"
          ]
         }
        ]
