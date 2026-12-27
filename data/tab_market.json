@@ -1,36 +1,17 @@
 {
  "id": "market",
- "panelId": "panelMarket",
- "ariaLabel": "경제지표",
- "subbar": {
-  "aria": "경제지표 보기",
-  "items": [
-   {
-    "id": "summary",
-    "label": "시황/야선·미선"
-   },
-   {
-    "id": "telegram",
-    "label": "텔레그램/테마"
-   },
-   {
-    "id": "macro",
-    "label": "대형지표/일정"
-   }
-  ]
- },
  "views": {
-  "summary": {
-   "title": "시황/야선·미선",
-   "sub": "2026-12-25 00:27 KST 기준 (기존 경제지표 보드 전체 항목 동기화)",
+  "macro": {
+   "sub": "채권 금리 · 금 · 은 · 원유 · 환율 · 변동성 · 비트코인 (2026-12-28 08:37 KST 기준)",
+   "title": "대형지표/일정",
    "blocks": [
     {
      "head": {
-      "title": "한국 증시 · 선물 (야선 · 미선)",
       "tag": {
-       "kind": "count",
-       "html": "12/25 00:27 기준"
-      }
+       "html": "2026-12-28 08:37 KST 기준",
+       "kind": "count"
+      },
+      "title": "채권 · 금 · 은 · 원유 · 환율 · 변동성 (14개 거시지표)"
      },
      "blocks": [
       {
@@ -38,28 +19,28 @@
        "cls": "boxed",
        "items": [
         [
-         "코스피 (12/24) <span class=\"mkt-badge closed\">장 마감</span>",
-         "5,246.43 (+22.99 · +0.44%) · 개인 −1조1,889억 · 외인 −3,987억 · 기관 +1조5,421억"
+         "미국 10년 / 2년 금리 <span class=\"mkt-badge closed\">장 마감</span>",
+         "10년 5.028% (+0.34%) · 2년 4.856% (−0.20%)"
         ],
         [
-         "코스닥 (12/24) <span class=\"mkt-badge closed\">장 마감</span>",
-         "737.23 (−3.30 · −0.45%) · 개인 +529억 · 외인 +388억 · 기관 −494억"
+         "한국 10년 / 2년 금리 <span class=\"mkt-badge closed\">장 마감</span>",
+         "10년 3.644% (+0.14%) · 2년 3.557% (0.00%)"
         ],
         [
-         "NXT 애프터마켓 <span class=\"mkt-badge closed\">장 마감</span>",
-         "−0.05% (8,363억) · 삼성전자 +1.66% · 제논 +6.13% · 삼천당제약 +5.09%"
+         "미국 VIX <span class=\"mkt-badge closed\">장 마감</span> / 한국 VKOSPI <span class=\"mkt-badge closed\">장 마감</span>",
+         "VIX 14.82 (−5.48%) · VKOSPI 41.00 (−1.42%)"
         ],
         [
-         "한국 야간선물 (야선) <span class=\"mkt-badge open\">개장 중</span>",
-         "802.05 (+0.67%) · 실시간 야간장 (18:00~05:00)"
+         "달러지수 · 달러/원 <span class=\"mkt-badge open\">개장 중</span>",
+         "달러지수(DXY) 106.165 (+0.10%) · 달러/원 1,333.14 (−0.23%)"
         ],
         [
-         "나스닥100 선물 (미선) <span class=\"mkt-badge open\">개장 중</span>",
-         "28,357.75 (+0.76%) · CNBC 약 10분 지연"
+         "엔/원 · 달러/엔 <span class=\"mkt-badge open\">개장 중</span>",
+         "엔/원 8.2338 (−0.30%) · 달러/엔 161.91 (+0.06%)"
         ],
         [
-         "S&P500 · 다우 선물 <span class=\"mkt-badge open\">개장 중</span>",
-         "S&P500 7,492.50 (+0.69%) · 다우 50,846.00 (+0.72%)"
+         "WTI유 · 금 · 은 · 비트코인 <span class=\"mkt-badge open\">개장 중</span>",
+         "WTI 80.43(−0.62%) · 금 3,643.90(−0.08%) · 은 42.820(+0.93%) · BTC 49,092.86(−0.42%)"
         ]
        ]
       }
@@ -67,11 +48,91 @@
     },
     {
      "head": {
-      "title": "미국 증시 · 핵심 종목 (12/25 00:27 실시간)",
       "tag": {
-       "kind": "count",
-       "html": "CNBC 기준 12항목"
+       "html": "일정 체크",
+       "kind": "count"
+      },
+      "title": "주요 거시경제 일정 · 대응 원칙"
+     },
+     "blocks": [
+      {
+       "t": "stats",
+       "cls": "boxed",
+       "items": [
+        [
+         "오늘의 일정",
+         "12/28(월) 12월 결산 배당 마지막 매수일 · 대주주(50억 초과) 양도세 회피 마지막 매도일"
+        ],
+        [
+         "연말 휴장 일정",
+         "12/29(화) 배당락 · 12/30(수) 한국 증시 폐장(올해 마지막 거래일) · 12/31(목) 휴장 · 1/1(금) 신정 휴장(한·미)"
+        ],
+        [
+         "미국 주요 일정",
+         "12/31(목) 새벽 04:00 KST FOMC 의사록 · 1/1(금) 신정 휴장"
+        ],
+        [
+         "1/1 칩법안 변수",
+         "미국 반도체 수출통제 강화 법안 서명·거부권 시한 1/1 — 반도체 업종 영향 주시"
+        ]
+       ]
       }
+     ]
+    }
+   ]
+  },
+  "summary": {
+   "sub": "2026-12-28 08:37 KST 기준 · 출처: PC 키움 API + 야간선물(한국투자증권 시세) + 해외 공개 시세",
+   "title": "시황/야선·미선",
+   "blocks": [
+    {
+     "head": {
+      "tag": {
+       "html": "12/28 장전 (09:00 개장)",
+       "kind": "count"
+      },
+      "title": "한국 증시 · 선물 (야선 · 미선)"
+     },
+     "blocks": [
+      {
+       "t": "stats",
+       "cls": "boxed",
+       "items": [
+        [
+         "코스피 (12/28) <span class=\"mkt-badge closed\">장 마감</span>",
+         "5,246.43 (0.00 · 0.00%) · 개인 +1,086억 · 외인 −757억 · 기관 −347억"
+        ],
+        [
+         "코스닥 (12/28) <span class=\"mkt-badge closed\">장 마감</span>",
+         "737.23 (0.00 · 0.00%) · 개인 +116억 · 외인 −111억 · 기관 −2억"
+        ],
+        [
+         "NXT 애프터마켓 (12/24 기준) <span class=\"mkt-badge closed\">장 마감</span>",
+         "−0.05% (8,363억) · 삼성전자 +1.66% · 제논 +6.13% · 삼천당제약 +5.09%"
+        ],
+        [
+         "한국 야간선물 (야선) <span class=\"mkt-badge closed\">장 마감</span>",
+         "795.00 (−1.75 · −0.22%) · 직전 야간장 마감 (거래시간 18:00~05:00)"
+        ],
+        [
+         "나스닥100 선물 (미선) <span class=\"mkt-badge open\">개장 중</span>",
+         "28,149.25 (−123.25 · −0.44%) · CME 최근월물 (NQ=F)"
+        ],
+        [
+         "S&P500 · 다우 선물 <span class=\"mkt-badge open\">개장 중</span>",
+         "S&P500 7,473.50 (−0.28%) · 다우 50,784.00 (−0.19%)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "head": {
+      "tag": {
+       "html": "최근 거래 12/24 13:50 ET",
+       "kind": "count"
+      },
+      "title": "미국 증시 · 핵심 종목 (12/24 마감 기준)"
      },
      "blocks": [
       {
@@ -87,89 +148,89 @@
         {
          "cells": [
           "다우존스",
-          "50,456.77",
-          "+350.31 (+0.70%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "50,539.15",
+          "+432.69 (+0.86%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "S&P 500",
-          "7,428.11",
-          "+49.67 (+0.67%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "7,430.93",
+          "+52.49 (+0.71%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "나스닥 종합",
-          "25,226.71",
-          "+197.75 (+0.79%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "25,187.15",
+          "+158.19 (+0.63%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "필라델피아 반도체",
-          "9,846.18",
-          "+14.92 (+0.15%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "9,743.25",
+          "−88.01 (−0.90%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "러셀 2000",
-          "2,705.62",
-          "+16.84 (+0.63%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "2,701.40",
+          "+12.62 (+0.47%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "MSCI 한국 (EWY)",
-          "127.49",
-          "+0.15 (+0.12%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "126.69",
+          "−0.65 (−0.51%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "엔비디아 (NVDA)",
-          "142.84",
-          "+2.03 (+1.44%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "141.83",
+          "+1.02 (+0.72%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "마이크론 (MU)",
-          "774.62",
-          "+3.59 (+0.47%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "760.19",
+          "−10.84 (−1.41%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "테슬라 (TSLA)",
-          "395.34",
-          "+1.31 (+0.33%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "393.52",
+          "−0.50 (−0.13%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "AMD",
-          "489.64",
-          "+2.02 (+0.41%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "481.10",
+          "−6.52 (−1.34%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
          "cells": [
           "앤트로픽 (ANT)",
-          "159.86",
-          "+6.95 (+4.54%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "157.05",
+          "+4.14 (+2.71%)",
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         },
         {
@@ -177,7 +238,7 @@
           "코어위브 (CRWV)",
           "57.05",
           "+1.31 (+2.35%)",
-          "<span class=\"mkt-badge open\">개장 중</span>"
+          "<span class=\"mkt-badge closed\">장 마감</span>"
          ]
         }
        ]
@@ -187,16 +248,16 @@
    ]
   },
   "telegram": {
-   "title": "텔레그램/테마",
    "sub": "주덕 및 4개 공개 채널 요약 (갱신: 2026-12-24 16:36 KST)",
+   "title": "텔레그램/테마",
    "blocks": [
     {
      "head": {
-      "title": "텔레그램 4채널 시황 · 테마 동향",
       "tag": {
-       "kind": "count",
-       "html": "4채널 연동"
-      }
+       "html": "4채널 연동",
+       "kind": "count"
+      },
+      "title": "텔레그램 4채널 시황 · 테마 동향"
      },
      "blocks": [
       {
@@ -302,82 +363,25 @@
      ]
     }
    ]
-  },
-  "macro": {
-   "title": "대형지표/일정",
-   "sub": "채권 금리 · 금 · 은 · 원유 · 환율 · 변동성 · 비트코인 (12/25 00:27 기준)",
-   "blocks": [
-    {
-     "head": {
-      "title": "채권 · 금 · 은 · 원유 · 환율 · 변동성 (14개 거시지표)",
-      "tag": {
-       "kind": "count",
-       "html": "CNBC 12/25 00:27"
-      }
-     },
-     "blocks": [
-      {
-       "t": "stats",
-       "cls": "boxed",
-       "items": [
-        [
-         "미국 10년 / 2년 금리 <span class=\"mkt-badge open\">개장 중</span>",
-         "10년 5.024% (−0.08%) · 2년 4.855% (+0.02%)"
-        ],
-        [
-         "한국 10년 / 2년 금리 <span class=\"mkt-badge closed\">장 마감</span>",
-         "10년 3.644% (0.00%) · 2년 3.557% (0.00%)"
-        ],
-        [
-         "미국 VIX <span class=\"mkt-badge open\">개장 중</span> / 한국 VKOSPI <span class=\"mkt-badge closed\">장 마감</span>",
-         "VIX 15.14 (−3.44%) · VKOSPI 41.00 (−1.42%)"
-        ],
-        [
-         "달러지수 · 달러/원 <span class=\"mkt-badge open\">개장 중</span>",
-         "달러지수(DXY) 106.033 (−0.31%) · 달러/원 1,333.46 (−0.31%)"
-        ],
-        [
-         "엔/원 · 달러/엔 <span class=\"mkt-badge open\">개장 중</span>",
-         "엔/원 8.2333 (−0.37%) · 달러/엔 161.91 (+0.05%)"
-        ],
-        [
-         "WTI유 · 금 · 은 · 비트코인 <span class=\"mkt-badge open\">개장 중</span>",
-         "WTI 80.64(−0.80%) · 금 3,661.60(+1.19%) · 은 42.965(+2.77%) · BTC 49,524.50(+5.06%)"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "head": {
-      "title": "주요 거시경제 일정 · 대응 원칙",
-      "tag": {
-       "kind": "count",
-       "html": "일정 체크"
-      }
-     },
-     "blocks": [
-      {
-       "t": "stats",
-       "cls": "boxed",
-       "items": [
-        [
-         "성탄절 휴장",
-         "2026-12-25(금) 한국·미국 증시 동시 휴장"
-        ],
-        [
-         "차기 개장일",
-         "2026-12-28(월) 한국 정규장·프리마켓 정상 개장"
-        ],
-        [
-         "1/1 칩법안 변수",
-         "미국 칩법안 관련 일정 및 반도체(SK하이닉스 13.4조 등) 영향 주시"
-        ]
-       ]
-      }
-     ]
-    }
-   ]
   }
- }
+ },
+ "subbar": {
+  "aria": "경제지표 보기",
+  "items": [
+   {
+    "id": "summary",
+    "label": "시황/야선·미선"
+   },
+   {
+    "id": "telegram",
+    "label": "텔레그램/테마"
+   },
+   {
+    "id": "macro",
+    "label": "대형지표/일정"
+   }
+  ]
+ },
+ "panelId": "panelMarket",
+ "ariaLabel": "경제지표"
 }
