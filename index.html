@@ -946,7 +946,7 @@ main { min-width: 0; }
 }
 .cand-score-table col.col-stock { width: 34%; }
 .cand-score-table col.col-price { width: 26%; }
-.cand-score-table col.col-sc { width: 4.5%; }
+.cand-score-table col.col-sc { width: 5.2%; }
 .cand-score-table col.col-mkt { width: 3.5%; }
 .cand-score-table col.col-sum { width: 5.5%; }
 .cand-score-table col.col-judge { width: 8.5%; }
@@ -981,11 +981,11 @@ main { min-width: 0; }
   border-left: 1.5px solid rgba(15, 23, 42, .14);
   border-top-left-radius: 16px;
 }
-.cand-score-table tbody tr.cand-main-row td:nth-child(9) {
+.cand-score-table tbody tr.cand-main-row td:nth-child(8) {
   font-weight: 800;
   color: var(--text);
 }
-.cand-score-table tbody tr.cand-main-row td:nth-child(10) {
+.cand-score-table tbody tr.cand-main-row td:nth-child(9) {
   padding-right: 12px;
   border-right: 1.5px solid rgba(15, 23, 42, .14);
   border-top-right-radius: 16px;
@@ -2342,6 +2342,8 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   .fac-table td:nth-child(3)::before { content: "주 분야 · "; }
   .fac-table td:nth-child(4)::before { content: "미국 네트워크 · "; }
   .fac-table td:nth-child(5)::before { content: "추천 · "; }
+  /* 주식 보드(눌림목) 탭 표에는 바이오용 라벨(랩·주 분야…)을 붙이지 않는다 (2026-12-27) */
+  #panelSwing .fac-table td:nth-child(n+2)::before { content: none; }
 }
 .fac-combos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 @media (min-width: 680px) { .fac-combos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -3105,8 +3107,8 @@ body.auth-locked #adminPageSection { display: none !important; }
   function tableInner(b) {
     var h = '<table class="' + attr(b.cls) + '"' + (b.aria ? ' aria-label="' + attr(b.aria) + '"' : '') + '>';
     if (b.head && b.head.length) {
-      if (b.cls && b.cls.indexOf("cand-score-table") >= 0 && b.head.length === 10) {
-        h += '<colgroup><col class="col-stock"><col class="col-price"><col class="col-sc"><col class="col-sc"><col class="col-sc"><col class="col-mkt"><col class="col-sc"><col class="col-sc"><col class="col-sum"><col class="col-judge"></colgroup>';
+      if (b.cls && b.cls.indexOf("cand-score-table") >= 0 && b.head.length === 9) {
+        h += '<colgroup><col class="col-stock"><col class="col-price"><col class="col-sc"><col class="col-sc"><col class="col-sc"><col class="col-sc"><col class="col-sc"><col class="col-sum"><col class="col-judge"></colgroup>';
       }
       h += '<thead><tr>' + b.head.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join("") + '</tr></thead>';
     }
@@ -5118,31 +5120,24 @@ body.auth-locked #adminPageSection { display: none !important; }
       var n = Number(val);
       return (!isNaN(n) && n > 0) ? (n + "/" + maxVal) : "—";
     }
-    var unifiedHead = ["종목(코드)", "등락 · 거래대금", "기준봉", "수급", "테마·주덕", "시황", "거래대금", "이평선", "합계", "판정"];
+    var unifiedHead = ["종목(코드)", "등락 · 거래대금", "이평선", "기준봉", "거래대금", "수급·테마", "시황", "합계", "판정"];
     var cards = dates.slice(0, 10).map(function (dt) {
       var g = byDate[dt];
       var pullRows = g.pullback.map(function (r) {
         var sc = scoreMap[dt + "|" + (r.stock_code || "")] || scoreMap[dt + "|" + (r.stock_name || "")];
+        // 📌 눌림목 100점 배점 (2026-12-27): 이평선·시간대 타점(30) · 기준봉 구조·체력(25) · 거래대금 감소율(15) · 수급·테마 유지(15) · 매수일(D+1) 시황(15)
         var c = Number(r.pre_score_candle || 0);
-        var f = Number(r.pre_score_flow || 0);
-        var th = Number(r.pre_score_theme || 0);
-        var preSum = c + f + th;
-        var mktCell = "—", turnCell = "—", maCell = "—", sumCell = preSum > 0 ? (preSum + "/55") : "—";
+        var turnCell = "—", maCell = "—", flowCell = "—", mktCell = "—";
+        var sumCell = c > 0 ? (c + "/25") : "—";
         var judgeCell = r.action_tag || "—";
         var reasonTxt = r.reason || "";
         if (sc) {
           c = Number(sc.score_candle || 0);
-          f = Number(sc.score_flow || 0);
-          var jm = Number(sc.score_joodeok_mkt || 0);
-          if (th > 0 && jm >= th) {
-            mktCell = scoreCell(jm - th, 5);
-          } else {
-            th = jm;
-            mktCell = "포함";
-          }
-          turnCell = sc.score_turnover + "/20";
-          maCell = sc.score_ma + "/20";
-          sumCell = sc.total_score + "/100";
+          flowCell = scoreCell(sc.score_flow, 15);
+          mktCell = scoreCell(sc.score_joodeok_mkt, 15);
+          turnCell = scoreCell(sc.score_turnover, 15);
+          maCell = scoreCell(sc.score_ma, 30);
+          sumCell = (sc.total_score !== null && sc.total_score !== undefined) ? (sc.total_score + "/100") : "—";
           judgeCell = (sc.buy_decision || r.action_tag || "—") + (sc.buy_ratio ? (" " + sc.buy_ratio) : "");
           if (sc.macro_dip_ok === 1) reasonTxt = "[macro_dip_ok=1 · 매크로이탈] " + reasonTxt;
           else if (sc.macro_dip_ok === 0) reasonTxt = "[macro_dip_ok=0 · 단독이탈] " + reasonTxt;
@@ -5151,12 +5146,11 @@ body.auth-locked #adminPageSection { display: none !important; }
           cells: [
             fmtStock(r),
             fmtPriceInfo(r),
-            scoreCell(c, 20),
-            scoreCell(f, 20),
-            scoreCell(th, 15),
-            mktCell,
-            turnCell,
             maCell,
+            scoreCell(c, 25),
+            turnCell,
+            flowCell,
+            mktCell,
             sumCell,
             judgeCell
           ],
@@ -5195,7 +5189,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       var surgeTag = surgeCards.length ? (surgeCards.length + "종목") : "20:15 집계 예정";
       var surgeBlocks = surgeCards.length
         ? [
-            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · 100점 배점: 테마·연속성 35 · 수급 25 · 기준봉 15 · 거래대금 15 · 주덕·시황 10 (시황 가중치 별도) · 50점↑ 선정" },
+            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · v2 100점 배점(최대 110점): 테마·연속성 35 · 수급 30(기관핵심 20 + 당일유지 10) · 거래대금 20 · 기준봉 15 + 주덕 +10 (시황 가중치 별도) · 최종 50점↑ 선정" },
             { t: "surge_cards", items: surgeCards }
           ]
         : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
