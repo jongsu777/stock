@@ -655,7 +655,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">1</span>",
           "<span style=\"white-space:nowrap\">시장 레짐</span>",
-          "<span style=\"white-space:nowrap\">25</span>",
+          "<span style=\"white-space:nowrap\">25점</span>",
           "코스피 <b>15</b> · 코스닥 <b>10</b> — 등락률 등급표(아래). 차단선 도달 시 0점(하드 게이트)"
          ]
         },
@@ -663,7 +663,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">2</span>",
           "<span style=\"white-space:nowrap\">유동성 (거래대금)</span>",
-          "<span style=\"white-space:nowrap\">10</span>",
+          "<span style=\"white-space:nowrap\">10점</span>",
           "≥1,000억 10 · 600↑ 8 · 400↑ 6 · 250↑ 4 · 150↑ 2"
          ]
         },
@@ -671,7 +671,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">3</span>",
           "<span style=\"white-space:nowrap\">눌림 구조</span>",
-          "<span style=\"white-space:nowrap\">20</span>",
+          "<span style=\"white-space:nowrap\">20점</span>",
           "깊이 6 (0.4~1.2% 만점) · 눌림 봉수 4 (1~2봉 만점) · 거래량비 4 (≤0.30 만점) · 3분봉 재지지 6 (≥+1.2% 만점)"
          ]
         },
@@ -679,7 +679,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">4</span>",
           "<span style=\"white-space:nowrap\">1파 탄력</span>",
-          "<span style=\"white-space:nowrap\">15</span>",
+          "<span style=\"white-space:nowrap\">15점</span>",
           "1파 상승폭 8 (3~4% 만점) · 당일 등락률 7 (4~8% 만점)"
          ]
         },
@@ -687,7 +687,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">5</span>",
           "<span style=\"white-space:nowrap\">시간대</span>",
-          "<span style=\"white-space:nowrap\">15</span>",
+          "<span style=\"white-space:nowrap\">15점</span>",
           "09:15~10:00 15 · 10:00~10:20 10 · 10:20~10:30 5 · 13:40~14:30 8 · 프리 6 · 09:00~09:15 / 13:30~13:40 / 14:30~ = 0(하드 금지)"
          ]
         },
@@ -695,7 +695,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\">6</span>",
           "<span style=\"white-space:nowrap\">추세·틱</span>",
-          "<span style=\"white-space:nowrap\">15</span>",
+          "<span style=\"white-space:nowrap\">15점</span>",
           "당일 VWAP 위 5 · 직전 확정 5분봉 저점 유지 5 · 최근 60초 틱 상승체결 비중 5 (≥55% 5 · 50~55 4 · 45~50 3 · 40~45 2 · 30~40 1 · 실패 시 최근 5개 1분봉 양봉 비중으로 대체)"
          ]
         },
@@ -703,7 +703,7 @@
          "cells": [
           "<span style=\"white-space:nowrap\"><b>합계</b></span>",
           "<span style=\"white-space:nowrap\"><b>—</b></span>",
-          "<span style=\"white-space:nowrap\"><b>100</b></span>",
+          "<span style=\"white-space:nowrap\"><b>100점</b></span>",
           "<b>🟢 70점 이상 진입 / 🟡 55~69 관찰 / 🔴 <55 제외</b>"
          ]
         }
@@ -758,92 +758,92 @@
         {
          "cells": [
           "<span style=\"white-space:nowrap\">≥ +0.5%</span>",
-          "<span style=\"white-space:nowrap\">15</span>",
-          "<span style=\"white-space:nowrap\">10</span>"
+          "<span style=\"white-space:nowrap\">코스피 15</span>",
+          "<span style=\"white-space:nowrap\">코스닥 10</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">+0.3~+0.5%</span>",
-          "<span style=\"white-space:nowrap\">14</span>",
+          "<span style=\"white-space:nowrap\">코스피 14</span>",
           "<span style=\"white-space:nowrap\">—</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">+0.2~+0.3%</span>",
-          "<span style=\"white-space:nowrap\">13</span>",
-          "<span style=\"white-space:nowrap\">9</span>"
+          "<span style=\"white-space:nowrap\">코스피 13</span>",
+          "<span style=\"white-space:nowrap\">코스닥 9</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">0.0~+0.2%</span>",
-          "<span style=\"white-space:nowrap\">12</span>",
-          "<span style=\"white-space:nowrap\">8</span>"
+          "<span style=\"white-space:nowrap\">코스피 12</span>",
+          "<span style=\"white-space:nowrap\">코스닥 8</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−0.2~0.0%</span>",
-          "<span style=\"white-space:nowrap\">10</span>",
+          "<span style=\"white-space:nowrap\">코스피 10</span>",
           "<span style=\"white-space:nowrap\">—</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−0.3~−0.2%</span>",
-          "<span style=\"white-space:nowrap\">8</span>",
-          "<span style=\"white-space:nowrap\">6</span>"
+          "<span style=\"white-space:nowrap\">코스피 8</span>",
+          "<span style=\"white-space:nowrap\">코스닥 6</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−0.4~−0.3%</span>",
-          "<span style=\"white-space:nowrap\">6</span>",
+          "<span style=\"white-space:nowrap\">코스피 6</span>",
           "<span style=\"white-space:nowrap\">—</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−0.6~−0.4%</span>",
-          "<span style=\"white-space:nowrap\">6</span>",
-          "<span style=\"white-space:nowrap\">4</span>"
+          "<span style=\"white-space:nowrap\">코스피 6</span>",
+          "<span style=\"white-space:nowrap\">코스닥 4</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−0.8~−0.6%</span>",
-          "<span style=\"white-space:nowrap\">4</span>",
+          "<span style=\"white-space:nowrap\">코스피 4</span>",
           "<span style=\"white-space:nowrap\">—</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−1.0~−0.8%</span>",
-          "<span style=\"white-space:nowrap\">2</span>",
-          "<span style=\"white-space:nowrap\">2</span>"
+          "<span style=\"white-space:nowrap\">코스피 2</span>",
+          "<span style=\"white-space:nowrap\">코스닥 2</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−1.2~−1.0%</span>",
-          "<span style=\"white-space:nowrap\">1</span>",
+          "<span style=\"white-space:nowrap\">코스피 1</span>",
           "<span style=\"white-space:nowrap\">—</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">−1.5~−1.2%</span>",
-          "<span style=\"white-space:nowrap\">0 (하드 차단)</span>",
-          "<span style=\"white-space:nowrap\">1</span>"
+          "<span style=\"white-space:nowrap\">코스피 0 (하드 차단)</span>",
+          "<span style=\"white-space:nowrap\">코스닥 1</span>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">≤ −1.5%</span>",
-          "<span style=\"white-space:nowrap\">차단</span>",
-          "<span style=\"white-space:nowrap\">0 (하드 차단)</span>"
+          "<span style=\"white-space:nowrap\">코스피 차단</span>",
+          "<span style=\"white-space:nowrap\">코스닥 0 (하드 차단)</span>"
          ]
         }
        ]
@@ -881,50 +881,50 @@
         {
          "cells": [
           "<span style=\"white-space:nowrap\">목표 익절</span>",
-          "<span style=\"white-space:nowrap\">+1.73% gross (순 +1.50%)</span>",
-          "<b>+1.20% gross (순 +0.97%)</b>"
+          "2단계: +1.73% gross (순 +1.50%)",
+          "<b>3단계: +1.20% gross (순 +0.97%)</b>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">손절</span>",
-          "<span style=\"white-space:nowrap\">−0.77% gross (순 −1.00%)</span>",
-          "−0.77% gross 유지 (넓히면 손실만 커져 기각)"
+          "2단계: −0.77% gross (순 −1.00%)",
+          "3단계: <b>−0.77% gross 유지</b> (넓히면 손실만 커져 기각)"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">부분익절</span>",
-          "<span style=\"white-space:nowrap\">없음</span>",
-          "<b>+0.80% 도달 시 50% 분할 익절 → 잔량 손절선 +0.25% gross로 상향</b>"
+          "2단계: 없음",
+          "3단계: <b>+0.80% 도달 시 50% 분할 익절 → 잔량 손절선 +0.25% gross로 상향</b>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">본전 스톱 arming</span>",
-          "<span style=\"white-space:nowrap\">+0.8% gross</span>",
-          "<b>+0.60% gross</b>"
+          "2단계: +0.8% gross",
+          "3단계: <b>+0.60% gross</b>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">트레일링</span>",
-          "<span style=\"white-space:nowrap\">없음</span>",
-          "<b>최고가 ≥ +0.80% gross 이면 손절선 = 최고가 × (1 − 0.40%)</b>"
+          "2단계: 없음",
+          "3단계: <b>최고가 ≥ +0.80% gross 이면 손절선 = 최고가 × (1 − 0.40%)</b>"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">시간 청산</span>",
-          "<span style=\"white-space:nowrap\">20분</span>",
-          "<b>10분</b> (21건 중 17건이 10분 내 종료)"
+          "2단계: 20분",
+          "3단계: <b>10분</b> (21건 중 17건이 10분 내 종료)"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">동시 터치 처리</span>",
-          "<span style=\"white-space:nowrap\">손절 우선(보수적)</span>",
-          "동일 — 분할익절가·손절선 같은 봉 동시 터치도 손절 우선"
+          "2단계: 손절 우선(보수적)",
+          "3단계: 동일 — 분할익절가·손절선 같은 봉 동시 터치도 손절 우선"
          ]
         }
        ]
@@ -964,54 +964,54 @@
         {
          "cells": [
           "<span style=\"white-space:nowrap\">OCI홀딩스 09:13</span>",
-          "<span style=\"white-space:nowrap\">59.5%</span>",
-          "<span style=\"white-space:nowrap\">+0.26%</span>",
-          "<span style=\"white-space:nowrap\">+0.21%</span>",
+          "<span style=\"white-space:nowrap\">상승체결 59.5%</span>",
+          "<span style=\"white-space:nowrap\">30초 최고 +0.26%</span>",
+          "<span style=\"white-space:nowrap\">MFE +0.21%</span>",
           "STOP −1.00%p"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">삼천당제약 09:31</span>",
-          "<span style=\"white-space:nowrap\">47.5%</span>",
-          "<span style=\"white-space:nowrap\">+0.74%</span>",
-          "<span style=\"white-space:nowrap\">+0.74%</span>",
+          "<span style=\"white-space:nowrap\">상승체결 47.5%</span>",
+          "<span style=\"white-space:nowrap\">30초 최고 +0.74%</span>",
+          "<span style=\"white-space:nowrap\">MFE +0.74%</span>",
           "STOP −0.97%p"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">에스피지 09:35</span>",
-          "<span style=\"white-space:nowrap\">41.4%</span>",
-          "<span style=\"white-space:nowrap\">0.00%</span>",
-          "<span style=\"white-space:nowrap\">+0.82%</span>",
+          "<span style=\"white-space:nowrap\">상승체결 41.4%</span>",
+          "<span style=\"white-space:nowrap\">30초 최고 0.00%</span>",
+          "<span style=\"white-space:nowrap\">MFE +0.82%</span>",
           "STOP(본전) −0.23%p"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">로보티즈 09:41</span>",
-          "<span style=\"white-space:nowrap\">45.4%</span>",
-          "<span style=\"white-space:nowrap\">+0.35%</span>",
-          "<span style=\"white-space:nowrap\"><b>+1.04%</b></span>",
+          "<span style=\"white-space:nowrap\">상승체결 45.4%</span>",
+          "<span style=\"white-space:nowrap\">30초 최고 +0.35%</span>",
+          "<span style=\"white-space:nowrap\">MFE <b>+1.04%</b></span>",
           "STOP(본전) −0.23%p"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">한라캐스트 09:41</span>",
-          "<span style=\"white-space:nowrap\">41.7%</span>",
-          "<span style=\"white-space:nowrap\">+0.69%</span>",
-          "<span style=\"white-space:nowrap\">+0.76%</span>",
+          "<span style=\"white-space:nowrap\">상승체결 41.7%</span>",
+          "<span style=\"white-space:nowrap\">30초 최고 +0.69%</span>",
+          "<span style=\"white-space:nowrap\">MFE +0.76%</span>",
           "STOP −0.99%p"
          ]
         },
         {
          "cells": [
           "<span style=\"white-space:nowrap\">엘티씨 10:00</span>",
-          "<span style=\"white-space:nowrap\"><b>7.8%</b></span>",
-          "<span style=\"white-space:nowrap\">0.00%</span>",
-          "<span style=\"white-space:nowrap\">0.00%</span>",
+          "<span style=\"white-space:nowrap\">상승체결 <b>7.8%</b></span>",
+          "<span style=\"white-space:nowrap\">30초 최고 0.00%</span>",
+          "<span style=\"white-space:nowrap\">MFE 0.00%</span>",
           "STOP −0.97%p"
          ]
         }
@@ -1036,46 +1036,46 @@
         {
          "cells": [
           "전: 1~2단계 실측 21건 (기존 청산)",
-          "<span style=\"white-space:nowrap\">21</span>",
-          "<span style=\"white-space:nowrap\">9.5%</span>",
-          "<span style=\"white-space:nowrap\"><b>−12.27%p</b></span>",
-          "<span style=\"white-space:nowrap\">−0.58%p</span>"
+          "<span style=\"white-space:nowrap\">21건</span>",
+          "<span style=\"white-space:nowrap\">승률 9.5%</span>",
+          "<span style=\"white-space:nowrap\">합계 <b>−12.27%p</b></span>",
+          "<span style=\"white-space:nowrap\">평균 −0.58%p</span>"
          ]
         },
         {
          "cells": [
           "1) 2단계 하드필터 A+B+C 소급",
-          "<span style=\"white-space:nowrap\">9</span>",
-          "<span style=\"white-space:nowrap\">22.2%</span>",
-          "<span style=\"white-space:nowrap\">−2.37%p</span>",
-          "<span style=\"white-space:nowrap\">−0.26%p</span>"
+          "<span style=\"white-space:nowrap\">9건</span>",
+          "<span style=\"white-space:nowrap\">승률 22.2%</span>",
+          "<span style=\"white-space:nowrap\">합계 −2.37%p</span>",
+          "<span style=\"white-space:nowrap\">평균 −0.26%p</span>"
          ]
         },
         {
          "cells": [
           "2) + 3단계 진입 게이트 (레짐·시간·배점≥70)",
-          "<span style=\"white-space:nowrap\">6</span>",
-          "<span style=\"white-space:nowrap\">33.3%</span>",
-          "<span style=\"white-space:nowrap\">+0.60%p</span>",
-          "<span style=\"white-space:nowrap\">+0.10%p</span>"
+          "<span style=\"white-space:nowrap\">6건</span>",
+          "<span style=\"white-space:nowrap\">승률 33.3%</span>",
+          "<span style=\"white-space:nowrap\">합계 +0.60%p</span>",
+          "<span style=\"white-space:nowrap\">평균 +0.10%p</span>"
          ]
         },
         {
          "cells": [
           "<b>3) + 3단계 청산 규칙 (최종안 v3)</b>",
-          "<span style=\"white-space:nowrap\"><b>6</b></span>",
-          "<span style=\"white-space:nowrap\"><b>33.3%</b></span>",
-          "<span style=\"white-space:nowrap\"><b>+2.56%p</b></span>",
-          "<span style=\"white-space:nowrap\"><b>+0.43%p</b></span>"
+          "<span style=\"white-space:nowrap\"><b>6건</b></span>",
+          "<span style=\"white-space:nowrap\">승률 <b>33.3%</b></span>",
+          "<span style=\"white-space:nowrap\">합계 <b>+2.56%p</b></span>",
+          "<span style=\"white-space:nowrap\">평균 <b>+0.43%p</b></span>"
          ]
         },
         {
          "cells": [
           "[참고] 청산 규칙만 21건 전체에",
-          "<span style=\"white-space:nowrap\">21</span>",
-          "<span style=\"white-space:nowrap\">14.3%</span>",
-          "<span style=\"white-space:nowrap\">−2.82%p</span>",
-          "<span style=\"white-space:nowrap\">−0.13%p</span>"
+          "<span style=\"white-space:nowrap\">21건</span>",
+          "<span style=\"white-space:nowrap\">승률 14.3%</span>",
+          "<span style=\"white-space:nowrap\">합계 −2.82%p</span>",
+          "<span style=\"white-space:nowrap\">평균 −0.13%p</span>"
          ]
         }
        ]
