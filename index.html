@@ -924,6 +924,10 @@ main { min-width: 0; }
   background: #f5f3ff;
   border-color: #ddd6fe;
 }
+.cand-subbox.teal {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+}
 [data-theme="dark"] .cand-subbox.pull {
   background: rgba(37, 99, 235, 0.10);
   border-color: rgba(96, 165, 250, 0.35);
@@ -935,6 +939,10 @@ main { min-width: 0; }
 [data-theme="dark"] .cand-subbox.close {
   background: rgba(124, 58, 237, 0.12);
   border-color: rgba(167, 139, 250, 0.38);
+}
+[data-theme="dark"] .cand-subbox.teal {
+  background: rgba(8, 145, 178, 0.10);
+  border-color: rgba(34, 211, 238, 0.35);
 }
 .cand-subbox-head {
   display: flex;
@@ -4305,6 +4313,16 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (curTab === "schedule" && curSub === "pickle") {
         return { title: p.l2 || tabLbl, sub: "하루 자동 루틴 · 보고 시간표 (18개 루틴)" };
       }
+      // 4-2) 일정 > 연간·월간·주간·오늘: 상단 제목 아래 기준 기간 부제
+      if (curTab === "schedule") {
+        var SCHED_SUB = {
+          year: "2027년 · FOMC·금통위·한미 휴장일·PCE·실적시즌 (공식 캘린더)",
+          month: "2026-12-29 ~ 2027-01-31 · 공식 캘린더 기준 (KST)",
+          week: "2026-12-28 ~ 2027-01-03 · 연말 마지막 주 (KST)",
+          today: "2026-12-29(화) · 배당락일 체크리스트 (KST)"
+        };
+        if (SCHED_SUB[curSub]) return { title: p.l2 || tabLbl, sub: SCHED_SUB[curSub] };
+      }
       // 4) 2차 뷰 등
       return { title: p.l3 || p.l2 || tabLbl, sub: "" };
     }
@@ -6206,7 +6224,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     // 일정 탭: DB(board_sections.tab_schedule) 우선, 없으면(RLS 미반영 등) 정적 data/tab_schedule.json 폴백.
     // 일정 권한(특별회원 전용)이 있을 때만 요청한다.
     if (allowed.indexOf("schedule") !== -1) {
-      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261228sched", {}).catch(function () { return null; }));
+      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261229sched", {}).catch(function () { return null; }));
     } else {
       jobs.push(Promise.resolve(null));
     }
