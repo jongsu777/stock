@@ -1166,6 +1166,35 @@ main { min-width: 0; }
   color: var(--quiet);
   line-height: 1.45;
 }
+/* 📌 눌림목 · ⚡ 종가매수 카드의 조건별 칩 — 🔥 장대양봉 카드와 같은 칩(surge-score-cell) 스타일에
+   조건 개수에 맞춰 열을 자동 배치한다 (데스크톱 4열 · 모바일 2열) */
+.surge-score-grid.is-chips {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.surge-score-grid.is-chips .surge-score-cell {
+  min-width: 0;
+}
+.surge-score-grid.is-chips .surge-score-top {
+  gap: 1px 6px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+.surge-score-grid.is-chips .surge-score-top > span:first-child {
+  font-weight: 700;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.surge-score-grid.is-chips .surge-score-val {
+  white-space: nowrap;
+}
+.surge-score-grid.is-chips .surge-score-reason {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .surge-score-grid.is-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 [data-theme="dark"] .surge-item-card {
   background: rgba(255, 255, 255, .04);
   border-color: rgba(255, 255, 255, .12);
@@ -3449,11 +3478,17 @@ body.auth-locked #adminPageSection { display: none !important; }
           '</div>' +
         '</div>';
         var bodyHtml = "";
-        if (it.scores && it.scores.length) {
-          bodyHtml = '<div class="surge-score-grid">' + it.scores.map(function (sc) {
+        var chipItems = (it.chips && it.chips.length) ? it.chips : null;
+        var gridItems = chipItems || it.scores || [];
+        if (gridItems.length) {
+          bodyHtml = '<div class="surge-score-grid' + (chipItems ? ' is-chips' : '') + '">' + gridItems.map(function (sc) {
+            var rightTxt = "";
+            if (sc.val !== undefined && sc.val !== null && sc.val !== "") rightTxt = String(sc.val);
+            else if (sc.s !== undefined && sc.m !== undefined) rightTxt = sc.s + "/" + sc.m;
+            var bodyTxt = (sc.v !== undefined && sc.v !== null && sc.v !== "") ? sc.v : (sc.r || "—");
             return '<div class="surge-score-cell">' +
-              '<div class="surge-score-top"><span>' + esc(sc.k) + '</span><span class="surge-score-val">' + esc(sc.s + "/" + sc.m) + '</span></div>' +
-              '<div class="surge-score-reason">' + esc(sc.r || "—") + '</div>' +
+              '<div class="surge-score-top"><span>' + esc(sc.k) + '</span>' + (rightTxt ? '<span class="surge-score-val">' + esc(rightTxt) + '</span>' : '') + '</div>' +
+              '<div class="surge-score-reason">' + esc(bodyTxt) + '</div>' +
             '</div>';
           }).join("") + '</div>';
         }
@@ -5442,7 +5477,237 @@ body.auth-locked #adminPageSection { display: none !important; }
     return h;
   }
 
-  /* 📌 눌림목 매수후보 카드 — 🔥 장대양봉 카드와 같은 형식(이름·가격·배지 + 아래줄 눌림목 선정 이유) */
+  /* ===== 매매후보 카드: reason 문자열 → 조건별 칩 파서 (2026-12-28) =====
+     📌 눌림목·⚡ 종가매수 행의 reason을 ' · ' 구분자로 나눠
+     🔥 장대양봉 카드와 같은 칩 격자(surge-score-grid)에 넣을 { k, v, val } 배열로 만든다.
+     · k = 항목명, v = 본문, val = 칩 오른쪽 강조값(없으면 생략)
+     · 사전점수·눌림목 점수는 상단 배지로 따로 뺀다 (out.preScore / out.score) */
+  function candCleanDots(s) {
+    return String(s || "").replace(/\s*·\s*/g, " · ").trim();
+  }
+  function candChip(k, v, val) {
+    return {
+      k: k,
+      v: String(v === null || v === undefined ? "" : v).trim(),
+      val: (val === null || val === undefined) ? "" : String(val).trim()
+    };
+  }
+  function candStripReasonHeader(raw) {
+    var s = String(raw || "").trim();
+    var re = /^(?:📌\s*눌림목 선정 이유|⚡\s*종가매수 선정 이유|✅\s*매수완료(?:\(종료\))?|✅\s*종가매수 체결(?:\(종료\))?)\s*(?:·\s*)?/;
+    if (re.test(s)) return s.replace(re, "");
+    if (/^(?:📌|⚡|✅)/.test(s)) {
+      var m = s.match(/^[📌⚡✅]\s*[^·]{0,28}?·\s*/);
+      if (m) return s.slice(m[0].length);
+    }
+    return s;
+  }
+  /* 윗꼬리 · 야선/미선 · 익일 눌림 타점이 한 조각에 붙어 있는 경우 분해 */
+  function candParseTailGroup(seg, out) {
+    var s = String(seg || "").trim();
+    var im = s.match(/^(.*?),\s*익일\s*눌림\s*타점\s*(.+)$/);
+    if (!im) im = s.match(/^(.*?)\s+익일\s*눌림\s*타점\s*(.+)$/);
+    var tailTarget = "";
+    if (im) { s = im[1].trim(); tailTarget = im[2].trim(); }
+    if (/야선/.test(s)) {
+      var ym = s.match(/^(.*?)(?:(\d{1,2}:\d{2})\s*)?야선\s*(.+)$/);
+      if (ym) {
+        var before = ym[1].replace(/[·\s]+$/, "").trim();
+        var yTime = ym[2] || "";
+        var yRest = ym[3].trim();
+        if (before) candParseTailGroup(before, out);
+        var val = "", txt = "";
+        var am = yRest.match(/^([+\-−]?\d+(?:\.\d+)?%)\s*·\s*미선\s*([+\-−]?\d+(?:\.\d+)?%)\s*(.*)$/);
+        if (am) { val = am[1] + " / " + am[2]; txt = am[3].trim(); }
+        else txt = yRest;
+        out.chips.push(candChip("야선·미선", (yTime ? yTime + " " : "") + candCleanDots(txt), val));
+      }
+    } else if (/^윗꼬리/.test(s)) {
+      out.chips.push(candChip("윗꼬리", candCleanDots(s.replace(/^윗꼬리\s*/, ""))));
+    }
+    if (tailTarget) out.chips.push(candChip("익일 타점", candCleanDots(tailTarget)));
+  }
+  /* 구형(12/22~24 이전) ' + ' 조각 · 접두 라벨이 없는 조각의 키워드 분류 */
+  function candParseLooseSegment(seg, out) {
+    var s = String(seg || "").trim();
+    if (!s) return;
+    var rm = s.match(/^(.*?)\s*\(\s*결과\s*[:：]\s*(.+)\)\s*$/);
+    if (rm) {
+      if (rm[1].trim()) candParseLooseSegment(rm[1].trim(), out);
+      out.chips.push(candChip("결과", rm[2].trim()));
+      return;
+    }
+    var am = s.match(/^(.+?)\s*→\s*(.+)$/);
+    if (am) {
+      candParseLooseSegment(am[1].trim(), out);
+      var right = am[2].trim();
+      if (/감시|타점|진입/.test(right)) out.chips.push(candChip("익일 타점", candCleanDots(right)));
+      else out.extras.push(right);
+      return;
+    }
+    var k = "", v = s;
+    if (/^주덕\s*/.test(s)) { k = "주덕"; v = s.replace(/^주덕\s*/, ""); }
+    else if (/기준봉/.test(s) && /거래대금/.test(s)) k = "기준봉·거래대금";
+    else if (/거래대금/.test(s)) k = "거래대금";
+    else if (/기준봉/.test(s) || /양봉/.test(s)) k = "기준봉";
+    else if (/순매수/.test(s)) k = "수급";
+    else if (/3일선|5일선|10일선|이평선|지지|안착/.test(s)) k = "타점";
+    else if (/악재|경보|리스크/.test(s)) k = "리스크";
+    else if (/테마|기대감|부품|모멘텀|이슈/.test(s)) k = "테마";
+    if (!k) { out.extras.push(s); return; }
+    out.chips.push(candChip(k, candCleanDots(v)));
+  }
+  /* reason 한 조각을 해석해 out에 칩/추가메모로 넣는다 */
+  function candParseReasonSegment(seg, out) {
+    var m;
+    seg = String(seg || "").trim();
+    if (!seg) return;
+    // 1) 상단 배지로 빠지는 점수
+    if ((m = seg.match(/^📌?\s*(눌림목|종가매수)\s*(\d+(?:\.\d+)?)\s*점\s*(?:\(([^)]*)\))?/))) {
+      out.score = m[2];
+      out.scoreName = m[1];
+      out.scoreHint = m[3] || "";
+      return;
+    }
+    if ((m = seg.match(/^사전\s*점수\s*(\d+\s*\/\s*\d+)/))) { out.preScore = m[1].replace(/\s+/g, ""); return; }
+    // 2) 매수완료 체결: "12/28 09:31 오전 3일선 10,110원 터치(BUY_SIGNAL) → 체결 10,100원(1/3 비중 1,008주)"
+    if ((m = seg.match(/^(\d{1,2}\/\d{1,2})\s+(\d{2}:\d{2})\s*(오전|오후)?\s*(.+?)\s*→\s*체결\s*(.+)$/))) {
+      out.chips.push(candChip("체결시각", m[1] + (m[3] ? " " + m[3] : ""), m[2]));
+      var mid = m[4].trim();
+      var pm = mid.match(/([+\-−]?[\d,]+(?:\.\d+)?원)/);
+      if (pm) out.chips.push(candChip("터치", mid.replace(pm[1], "").replace(/\s{2,}/g, " ").trim(), pm[1]));
+      else out.chips.push(candChip("터치", mid));
+      var fill = m[5].trim();
+      var pm2 = fill.match(/([+\-−]?[\d,]+(?:\.\d+)?원)\s*(.*)$/);
+      if (pm2) out.chips.push(candChip("체결가", pm2[2].trim(), pm2[1]));
+      else out.chips.push(candChip("체결가", fill));
+      return;
+    }
+    // 시간만 있는 체결 메모: "19:55 10,000원(30%)"
+    if ((m = seg.match(/^(\d{2}:\d{2})\s+(.+)$/)) && !/야선|미선/.test(seg)) {
+      out.chips.push(candChip("체결시각", m[2].trim(), m[1]));
+      return;
+    }
+    // 3) 전일 흐름
+    if ((m = seg.match(/^전일\s*흐름\s*(.+)$/))) {
+      var fv = m[1].trim(), fval = "";
+      var fm = fv.match(/^(.+?)\s*\((\d{1,2}\/\d{1,2})\s*([+\-−]?\d+(?:\.\d+)?%)\)\s*$/);
+      if (fm) { fv = fm[1].trim() + " (" + fm[2] + ")"; fval = fm[3]; }
+      else if ((fm = fv.match(/^(.+?)\s+([+\-−]?\d+(?:\.\d+)?%)\s*$/))) { fv = fm[1].trim(); fval = fm[2]; }
+      out.chips.push(candChip("전일흐름", candCleanDots(fv), fval));
+      return;
+    }
+    // 4) 기준봉/장대양봉 캔들 수치가 먼저 오는 조각 (예: "+20.22%·4,565억 장대양봉, 장대양봉 배점 96.8점 1위")
+    if ((m = seg.match(/^([+\-−]?\d+(?:\.\d+)?%)[·\s]*(.*)$/))) {
+      var tailSeg = m[2].trim(), noteTail = "";
+      var cm = tailSeg.match(/^(.+?),\s+(.+)$/);
+      if (cm) { tailSeg = cm[1].trim(); noteTail = cm[2].trim(); }
+      out.chips.push(candChip("기준봉", tailSeg.replace(/\s*·\s*/g, " · "), m[1]));
+      if (noteTail) out.extras.push(noteTail);
+      return;
+    }
+    if ((m = seg.match(/^기준봉\s*(.+)$/))) {
+      var bv = m[1].trim(), bval = "";
+      var bm = bv.match(/^([+\-−]?\d+(?:\.\d+)?%)\s*·?\s*(.*)$/);
+      if (bm) { bval = bm[1]; bv = bm[2].replace(/\s*·\s*/g, " · ").trim(); }
+      out.chips.push(candChip("기준봉", candCleanDots(bv), bval));
+      return;
+    }
+    // 5) 테마
+    if ((m = seg.match(/^테마\s*(.+)$/))) {
+      var tv = m[1].trim(), tval = "";
+      var tm = tv.match(/^(.+?)\s*\((\d+\s*\/\s*35)\)\s*$/);
+      if (tm) { tv = tm[1].trim(); tval = tm[2].replace(/\s+/g, ""); }
+      else if ((tm = tv.match(/^(.+?)\s+(\d+\s*\/\s*35)\s*(만점)?\s*(.*)$/))) {
+        tval = tm[2].replace(/\s+/g, "");
+        tv = tm[1].trim() + (tm[3] ? " 만점" : "") + (tm[4] ? " " + tm[4].trim() : "");
+      }
+      out.chips.push(candChip("테마", candCleanDots(tv), tval));
+      return;
+    }
+    // 6) 수급 ("수급 외 −39.5억·기 +168.1억 = +128.7억(...)" / "당일 수급 최강: 외국인 +105.0억 + 기관 +134.4억 = 쌍끌이 +239.4억(...)")
+    if ((m = seg.match(/^(?:당일\s*)?수급(?:\s*최강)?\s*[:：]?\s*(.+)$/))) {
+      var sv = m[1].trim(), sval = "";
+      var sm = sv.match(/^(.+?)\s*=\s*(.+)$/);
+      if (sm) {
+        var lhs = sm[1].trim(), rhs = sm[2].trim();
+        var nm = rhs.match(/([+\-−]?\d+(?:\.\d+)?억)/);
+        if (nm) {
+          sval = nm[1];
+          var rhsNo = rhs.replace(" " + nm[1], "").replace(nm[1], "").replace(/\s{2,}/g, " ").trim();
+          sv = lhs + (rhsNo ? (rhsNo.charAt(0) === "(" ? " " : " = ") + rhsNo : "");
+        }
+      }
+      out.chips.push(candChip("수급", candCleanDots(sv), sval));
+      return;
+    }
+    // 7) 주덕 (구형의 "주덕 ... → 다음 거래일 ... 감시"는 화살표 뒤를 익일 타점으로 분리)
+    if (/^주덕\s/.test(seg) && seg.indexOf("→") !== -1) {
+      var jp = seg.split(/\s*→\s*/);
+      out.chips.push(candChip("주덕", candCleanDots(jp[0].replace(/^주덕\s*/, "").trim())));
+      var jr = jp.slice(1).join(" → ").trim();
+      if (/감시|타점|진입/.test(jr)) out.chips.push(candChip("익일 타점", candCleanDots(jr)));
+      else if (jr) out.extras.push(jr);
+      return;
+    }
+    if ((m = seg.match(/^주덕\s*(.+)$/))) {
+      var jv = m[1].trim(), jval = "";
+      var jm = jv.match(/^(.*?)\s*\(([+\-−]?\d+(?:\.\d+)?)\)\s*$/);
+      if (jm && /[+\-−]/.test(jm[2])) { jv = jm[1].trim(); jval = jm[2]; }
+      out.chips.push(candChip("주덕", candCleanDots(jv), jval));
+      return;
+    }
+    // 8) 익일 타점
+    if ((m = seg.match(/^익일\s*타점\s*(.+)$/))) {
+      out.chips.push(candChip("익일 타점", candCleanDots(m[1])));
+      return;
+    }
+    // 9) 윗꼬리 · 야선/미선 · 익일 눌림 타점 결합 조각
+    if (/^윗꼬리/.test(seg) || /야선/.test(seg)) { candParseTailGroup(seg, out); return; }
+    // 10) 점수 배점 조각: "타점 24 + 기준봉 21 + 거래대금 12 + 수급·테마 8 + 시황 12"
+    if (/^(?:타점|기준봉|거래대금|수급·테마|시황|점수)\s*\d+/.test(seg) && seg.indexOf(" + ") !== -1) {
+      out.chips.push(candChip("배점", seg));
+      return;
+    }
+    // 11) 결론성 문장은 하단 한 줄 메모로
+    if (/^장대양봉\s*\d+(?:\.\d+)?점/.test(seg) || /최상위\s*$/.test(seg)) { out.extras.push(seg); return; }
+    if (/^\d{1,2}\/\d{1,2}\s+.*장대양봉/.test(seg)) { out.extras.push(seg); return; }
+    // 12) 구형 '+' 조각 · 키워드 기반 분류
+    candParseLooseSegment(seg, out);
+  }
+  function candParsePullCloseReason(rawReason, kind) {
+    var out = { chips: [], extras: [], preScore: "", score: "", scoreName: "", scoreHint: "", note: "" };
+    var rest = candStripReasonHeader(rawReason);
+    if (!rest) return out;
+    var segs = (rest.indexOf(" · ") !== -1) ? rest.split(" · ") : [rest];
+    var pieces = [];
+    segs.forEach(function (seg) {
+      seg = seg.trim();
+      if (!seg) return;
+      // ' · ' 구분자가 없는 구형 reason만 ' + '로 조건 분해 (신형 reason의 수급 "+105.0억 + ..."를 자르지 않는다)
+      if (segs.length === 1 && seg.indexOf(" + ") !== -1 &&
+          !/^(?:전일\s*흐름|기준봉|테마|수급|당일\s*수급|주덕|익일\s*타점|윗꼬리|야선|장대양봉|사전\s*점수|📌)/.test(seg)) {
+        seg.split(" + ").forEach(function (p) { if (p.trim()) pieces.push(p.trim()); });
+      } else pieces.push(seg);
+    });
+    pieces.forEach(function (seg) { candParseReasonSegment(seg, out); });
+    if (out.extras.length) {
+      out.note = out.extras.join(" · ");
+      // 눌림목은 결론(장대양봉 N점 선정 등)에 핵심 테마·수급 강조값을 덧붙여 한 줄 요약으로 읽히게
+      if (kind === "pull") {
+        var hl = [];
+        out.chips.forEach(function (c) {
+          if ((c.k === "테마" || c.k === "수급") && c.val) hl.push(c.k + " " + c.val);
+        });
+        if (hl.length) out.note += " · " + hl.join(" · ");
+      }
+    } else if (out.chips.length) {
+      out.note = out.chips.slice(0, 5).map(function (c) { return c.v || c.val || ""; }).filter(Boolean).join(" · ");
+    }
+    return out;
+  }
+
+  /* 📌 눌림목 매수후보 카드 — 🔥 장대양봉 카드와 같은 형식(헤드 + 조건별 칩 + 아래줄 눌림목 선정 이유) */
   function candPullbackCardObjs(dt) {
     var g = CAND_STATE.byDate[dt] || { pullback: [], closing: [], surge: [] };
     var scoreMap = CAND_STATE.scoreMap;
@@ -5452,27 +5717,40 @@ body.auth-locked #adminPageSection { display: none !important; }
       var c = Number(r.pre_score_candle || 0);
       var flow = Number(r.pre_score_flow || 0);
       var theme = Number(r.pre_score_theme || 0);
-      var totalText = "";
-      if (c > 0 && flow === 0 && theme === 0) totalText = "사전점수 " + c + "/25";
-      if (sc && sc.total_score !== null && sc.total_score !== undefined && Number(sc.total_score) > 0) {
-        totalText = sc.total_score + "/100" + (sc.buy_ratio ? (" · " + sc.buy_ratio) : "");
-      }
-      var reasonTxt = String(r.reason || "");
-      if (sc) {
-        if (sc.macro_dip_ok === 1) reasonTxt = "[macro_dip_ok=1 · 매크로이탈] " + reasonTxt;
-        else if (sc.macro_dip_ok === 0) reasonTxt = "[macro_dip_ok=0 · 단독이탈] " + reasonTxt;
-      }
-      reasonTxt = reasonTxt.replace(/^📌\s*눌림목 선정 이유\s*·\s*/, "");
       var isDone = (at === "매수완료");
+      var parsed = candParsePullCloseReason(r.reason, "pull");
+      var macroTxt = "";
+      if (sc) {
+        if (sc.macro_dip_ok === 1) macroTxt = "[macro_dip_ok=1 · 매크로이탈]";
+        else if (sc.macro_dip_ok === 0) macroTxt = "[macro_dip_ok=0 · 단독이탈]";
+      }
+      // 상단 점수 배지: 사전점수 N/25 → 눌림목 점수(swing_buy_scores) → reason의 눌림목 N점 → 구형 55점 배점
+      var totalText = "";
+      if (parsed.preScore) totalText = "사전점수 " + parsed.preScore;
+      else if (sc && sc.total_score !== null && sc.total_score !== undefined && Number(sc.total_score) > 0) {
+        totalText = "눌림목 " + sc.total_score + "/100" + (sc.buy_ratio ? (" · " + sc.buy_ratio) : "");
+      } else if (parsed.score) {
+        totalText = (parsed.scoreName || "눌림목") + " " + parsed.score + "점";
+      } else if (c > 0 && flow === 0 && theme === 0) totalText = "사전점수 " + c + "/25";
+      else if ((c + flow + theme) > 0) totalText = "사전점수 " + (c + flow + theme) + "/55";
+      // price_info 끝에 붙어 있는 '· 📌 77점'은 상단 배지로 옮긴다
+      var priceInfo = candFmtPriceInfo(r);
+      var pm = priceInfo.match(/^(.*?)\s*·\s*📌\s*(\d+(?:\.\d+)?)\s*점\s*$/);
+      if (pm) {
+        priceInfo = pm[1].trim();
+        if (!totalText) totalText = "눌림목 " + pm[2] + "점";
+      }
+      var note = parsed.note;
+      if (macroTxt) note = macroTxt + (note ? " · " + note : "");
       return {
         name: candFmtStock(r),
-        priceHtml: esc(candFmtPriceInfo(r)),
+        priceHtml: esc(priceInfo),
         totalText: totalText,
         judge: at || "—",
         judgeCls: isDone ? "is-done" : "",
-        scores: [],
-        note: reasonTxt,
-        noteLabel: "📌 눌림목 선정 이유"
+        chips: parsed.chips,
+        note: note,
+        noteLabel: isDone ? "✅ 매수완료" : "📌 눌림목 선정 이유"
       };
     });
   }
@@ -5483,15 +5761,22 @@ body.auth-locked #adminPageSection { display: none !important; }
     return (g.closing || []).map(function (r) {
       var at = String(r.action_tag || "").trim();
       var isDone = (at === "매수완료" || at === "종가매수완료");
-      var reasonTxt = String(r.reason || "").replace(/^(?:⚡\s*종가매수 선정 이유|✅\s*종가매수 체결(?:\(종료\))?)\s*·\s*/, "");
+      var parsed = candParsePullCloseReason(r.reason, "close");
+      var priceInfo = candFmtPriceInfo(r);
+      var pm = priceInfo.match(/^(.*?)\s*·\s*📌\s*(\d+(?:\.\d+)?)\s*점\s*$/);
+      var totalText = "";
+      if (pm) priceInfo = pm[1].trim();
+      if (parsed.score) totalText = (parsed.scoreName || "종가매수") + " " + parsed.score + "점";
+      else if (pm) totalText = "종가매수 " + pm[2] + "점";
       return {
         name: candFmtStock(r),
-        priceHtml: esc(candFmtPriceInfo(r)),
-        totalText: "",
+        priceHtml: esc(priceInfo),
+        totalText: totalText,
         judge: at || "종가매수후보",
         judgeCls: isDone ? "is-done" : "is-close",
+        chips: parsed.chips,
         scores: [],
-        note: reasonTxt,
+        note: parsed.note,
         noteLabel: isDone ? "✅ 종가매수 체결" : "⚡ 종가매수 선정 이유"
       };
     });
