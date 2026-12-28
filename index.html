@@ -838,8 +838,15 @@ body {
 
 /* 모바일 (<900px): ☰ 햄버거 드로어 */
 @media (max-width: 899px) {
-  .nav-bar { height: 52px; padding: 0 12px 0 14px; gap: 6px; }
-  .brand { font-size: 17px; margin-right: auto; }
+  .nav-bar { height: 52px; padding: 0 10px 0 12px; gap: 6px; }
+  .brand { font-size: 16px; margin-right: auto; }
+  /* 좁은 화면에서 로그인 계정 이메일이 길어도 헤더가 페이지 가로 넘침을 만들지 않도록 이메일만 말줄임 */
+  .nav-actions { min-width: 0; flex-shrink: 1; gap: 6px; }
+  .auth-area { min-width: 0; flex-shrink: 1; gap: 4px; }
+  .auth-btn { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; padding: 6px 9px; }
+  .auth-grade, .auth-logout, .menu-toggle { flex-shrink: 0; }
+  .auth-grade { padding: 3px 6px; font-size: 10px; }
+  .auth-logout { padding: 4px 7px; font-size: 10.5px; }
   .topnav { display: none; }
   .menu-toggle { display: inline-flex; }
   .sub-strip-inner { padding: 5px 14px 6px; }
@@ -1056,6 +1063,8 @@ main { min-width: 0; }
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
 }
 .surge-excl-note {
   font-size: 11.5px;
@@ -1065,7 +1074,12 @@ main { min-width: 0; }
   border: 1px solid rgba(220, 38, 38, .22);
   padding: 3px 8px;
   border-radius: 999px;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  max-width: 100%;
+  min-width: 0;
 }
 [data-theme="dark"] .surge-excl-note {
   color: #f87171;
@@ -1155,6 +1169,166 @@ main { min-width: 0; }
   .cand-score-table tr { display: table-row !important; background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
   .cand-score-table td { display: table-cell !important; }
   .cand-score-table td::before { content: none !important; }
+}
+/* ===== 매매후보: 상단 날짜 선택 바 + 장대양봉 상태 필터 (2026-12-28) ===== */
+.cand-controls {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px 18px 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cand-datebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.cand-datebar-label {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.cand-datebar-cur {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.cand-datebar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.cand-date-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cand-date-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 23, 42, .16);
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.cand-date-pill:hover { background: rgb(37 99 235 / .08); border-color: rgb(37 99 235 / .45); }
+.cand-date-pill:active { transform: scale(.97); }
+.cand-date-pill:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.cand-date-pill.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(37 99 235 / .28);
+}
+.cand-date-older {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cand-date-older-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.cand-date-select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--card);
+  border: 1.5px solid rgba(15, 23, 42, .16);
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 0 12px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.cand-date-select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.surge-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+.surge-filter-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(234, 88, 12, .30);
+  background: rgba(255, 255, 255, .78);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.surge-filter-btn:hover { background: rgba(234, 88, 12, .10); border-color: rgba(234, 88, 12, .55); }
+.surge-filter-btn:active { transform: scale(.97); }
+.surge-filter-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.surge-filter-btn.active {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(234 88 12 / .28);
+}
+.surge-filter-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.surge-empty { margin-top: 4px; }
+@media (prefers-color-scheme: dark) {
+  .cand-date-pill { border-color: rgb(255 255 255 / .18); }
+  .cand-date-pill:hover { background: rgb(96 165 250 / .16); border-color: rgb(96 165 250 / .55); }
+  .cand-date-select { background: #1B1D22; border-color: rgb(255 255 255 / .2); }
+  .surge-filter-btn { background: rgb(255 255 255 / .05); border-color: rgba(251, 146, 60, .40); }
+  .surge-filter-btn:hover { background: rgba(251, 146, 60, .16); }
+  .surge-filter-btn.active { background: #ea580c; border-color: #ea580c; color: #fff; }
+}
+[data-theme="dark"] .cand-date-pill { border-color: rgb(255 255 255 / .18); }
+[data-theme="dark"] .cand-date-select { background: #1B1D22; border-color: rgb(255 255 255 / .2); }
+[data-theme="dark"] .surge-filter-btn { background: rgb(255 255 255 / .05); border-color: rgba(251, 146, 60, .40); }
+@media (max-width: 767px) {
+  .cand-controls { padding: 13px 14px 14px; border-radius: 18px; }
+  .cand-date-pill, .surge-filter-btn { min-height: 42px; padding: 0 14px; font-size: 13px; }
+  .cand-date-select { min-height: 42px; }
+  .cand-datebar-cur { font-size: 12px; }
 }
 .sec-title {
   margin: 8px 2px 0;
@@ -3225,6 +3399,8 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   function blockHtml(b, tab) {
     var t = b.t;
+    if (t === "cand_datebar") return candDatebarHtml(b);
+    if (t === "surge_filter") return surgeFilterHtml(b);
     if (t === "subbox") {
       var kindCls = (b.title && b.title.indexOf("눌림목") >= 0) ? " pull" : ((b.title && b.title.indexOf("장대양봉") >= 0) ? " yang" : "");
       return '<div class="cand-subbox' + kindCls + '">' +
@@ -4216,6 +4392,8 @@ body.auth-locked #adminPageSection { display: none !important; }
       phSubEl.textContent = decodeEnt(sub || "");
       renderPageActions();
     }
+    // 매매후보 날짜·필터 변경 시 상단 PageHeader 부제(첫 카드 제목)도 함께 갱신할 수 있게 연결
+    CAND_STATE.renderPageHeader = renderPageHeader;
 
     /* 브레드크럼 드롭다운: 호버(마우스)·탭(터치) 이벤트 */
     if (phCrumbsEl) {
@@ -5091,6 +5269,321 @@ body.auth-locked #adminPageSection { display: none !important; }
     fillTrackTable(embObj.tab_swing.views.track_b, trades, "B", quotesMap);
   };
 
+  /* =====================================================================
+     매매후보(candidates) — 하루치 보기 + 상단 날짜 선택 바 + 장대양봉 상태 필터
+     · Supabase swing_candidates 행을 trade_date별로 묶어 최신 날짜부터 정렬
+     · 기본 선택 = 가장 최신 trade_date, 기본 필터 = 장대양봉 "선정"만 표시
+     ===================================================================== */
+  var CAND_DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+  var CAND_PULL_HEAD = ["종목(코드)", "등락 · 거래대금", "이평선", "기준봉", "거래대금", "수급·테마", "시황", "합계", "판정"];
+  var CAND_STATE = {
+    emb: null,
+    dates: [],
+    byDate: {},
+    scoreMap: {},
+    date: null,
+    surgeFilter: "selected"   // "selected" | "excluded" | "all"
+  };
+
+  function candDateTitle(dt) {
+    var p = String(dt || "").split("-");
+    if (p.length < 3) return String(dt || "");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Number(p[1]) + "/" + Number(p[2]) + " (" + CAND_DAY_NAMES[d.getDay()] + ")";
+  }
+  function candIsSelectedSurge(r) { return !!r && String(r.action_tag || "").trim() === "선정"; }
+  function candSortOrder(a, b) {
+    var na = Number(a && a.sort_order), nb = Number(b && b.sort_order);
+    if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+    return 0;
+  }
+  function candSurgeCounts(g) {
+    var total = (g && g.surge) ? g.surge.length : 0;
+    var sel = (g && g.surge) ? g.surge.filter(candIsSelectedSurge).length : 0;
+    return { total: total, selected: sel, excluded: total - sel };
+  }
+  function candFmtStock(r) {
+    return r.stock_code ? (r.stock_name + " (" + r.stock_code + ")") : r.stock_name;
+  }
+  function candFmtPriceInfo(r) {
+    if (r.price_info) return r.price_info;
+    var parts = [];
+    if (r.change_pct !== null && r.change_pct !== undefined) {
+      var n = Number(r.change_pct);
+      parts.push((n > 0 ? "+" : (n < 0 ? "−" : "")) + Math.abs(n).toFixed(2) + "%");
+    }
+    if (r.trading_value_100m !== null && r.trading_value_100m !== undefined) {
+      parts.push(Number(r.trading_value_100m).toLocaleString("en-US") + "억");
+    }
+    return parts.join(" · ") || "—";
+  }
+  function candScoreCell(val, maxVal) {
+    if (val === null || val === undefined) return "—";
+    var n = Number(val);
+    return (!isNaN(n) && n > 0) ? (n + "/" + maxVal) : "—";
+  }
+
+  /* 상단 날짜 선택 바 HTML — 최근 5개 거래일은 알약 탭, 5개를 초과한 과거 날짜는 <select> */
+  function candDatebarHtml(b) {
+    var dates = b.dates || [];
+    var selected = b.selected;
+    var recent = dates.slice(0, 5);
+    var older = dates.slice(5);
+    var cur = CAND_STATE.byDate[selected] || { pullback: [], surge: [] };
+    var cnt = candSurgeCounts(cur);
+    var h = '<div class="cand-controls cand-datebar">';
+    h += '<div class="cand-datebar-top">' +
+         '<span class="cand-datebar-label">📅 거래일 선택</span>' +
+         '<span class="cand-datebar-cur">' + esc(candDateTitle(selected)) + ' 기준 · ' +
+           '눌림목 ' + cur.pullback.length + '종목 · 장대양봉 선정 ' + cnt.selected + '종목 · 제외 ' + cnt.excluded + '종목' +
+         '</span></div>';
+    h += '<div class="cand-datebar-row">';
+    h += '<div class="cand-date-pills" role="tablist" aria-label="최근 거래일 선택">';
+    recent.forEach(function (d) {
+      var on = d === selected;
+      var dg = CAND_STATE.byDate[d] || { pullback: [], surge: [] };
+      var dl = candSurgeCounts(dg);
+      h += '<button type="button" class="cand-date-pill' + (on ? ' active' : '') + '" data-cand-date="' + attr(d) + '"' +
+           ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '"' +
+           ' aria-label="' + attr(candDateTitle(d) + " 매매후보 보기") + '"' +
+           ' title="' + attr("눌림목 " + dg.pullback.length + " · 장대양봉 선정 " + dl.selected + " · 제외 " + dl.excluded) + '">' +
+           esc(candDateTitle(d)) + '</button>';
+    });
+    h += '</div>';
+    if (older.length) {
+      var inOlder = older.indexOf(selected) !== -1;
+      h += '<label class="cand-date-older">' +
+           '<span class="cand-date-older-lbl">과거 날짜</span>' +
+           '<select class="cand-date-select" data-cand-date-select aria-label="과거 거래일 선택">' +
+           '<option value=""' + (inOlder ? '' : ' selected') + '>이전 거래일 (' + older.length + ')</option>';
+      older.forEach(function (d) {
+        h += '<option value="' + attr(d) + '"' + (d === selected ? ' selected' : '') + '>' + esc(candDateTitle(d)) + '</option>';
+      });
+      h += '</select></label>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  /* 장대양봉 상태 필터 HTML — 선정 (N) / 제외·탈락 (M) / 전체 (N+M) */
+  function surgeFilterHtml(b) {
+    var cur = b.active || "selected";
+    var count = b.counts || { selected: 0, excluded: 0, total: 0 };
+    var items = [
+      { key: "selected", label: "선정 (" + count.selected + ")" },
+      { key: "excluded", label: "제외·탈락 (" + count.excluded + ")" },
+      { key: "all", label: "전체 (" + count.total + ")" }
+    ];
+    var h = '<div class="surge-filter" role="group" aria-label="장대양봉 상태 필터">';
+    items.forEach(function (it) {
+      var on = cur === it.key;
+      h += '<button type="button" class="surge-filter-btn' + (on ? ' active' : '') + '" data-cand-filter="' + it.key + '"' +
+           ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(it.label) + '</button>';
+    });
+    h += '<span class="surge-filter-note">' +
+         (cur === "selected" ? "선정 종목만 표시 중" : (cur === "excluded" ? "제외·탈락 종목만 표시 중" : "전체 종목 표시 중")) +
+         '</span>';
+    h += '</div>';
+    return h;
+  }
+
+  function candPullbackRows(dt) {
+    var g = CAND_STATE.byDate[dt] || { pullback: [], surge: [] };
+    var scoreMap = CAND_STATE.scoreMap;
+    return g.pullback.map(function (r) {
+      var sc = scoreMap[dt + "|" + (r.stock_code || "")] || scoreMap[dt + "|" + (r.stock_name || "")];
+      // 📌 눌림목 100점 배점 (2026-12-27): 이평선·시간대 타점(30) · 기준봉 구조·체력(25) · 거래대금 감소율(15) · 수급·테마 유지(15) · 매수일(D+1) 시황(15)
+      var c = Number(r.pre_score_candle || 0);
+      var turnCell = "—", maCell = "—", flowCell = "—", mktCell = "—";
+      var sumCell = c > 0 ? (c + "/25") : "—";
+      var judgeCell = r.action_tag || "—";
+      var reasonTxt = r.reason || "";
+      if (sc) {
+        c = Number(sc.score_candle || 0);
+        flowCell = candScoreCell(sc.score_flow, 15);
+        mktCell = candScoreCell(sc.score_joodeok_mkt, 15);
+        turnCell = candScoreCell(sc.score_turnover, 15);
+        maCell = candScoreCell(sc.score_ma, 30);
+        sumCell = (sc.total_score !== null && sc.total_score !== undefined) ? (sc.total_score + "/100") : "—";
+        judgeCell = (sc.buy_decision || r.action_tag || "—") + (sc.buy_ratio ? (" " + sc.buy_ratio) : "");
+        if (sc.macro_dip_ok === 1) reasonTxt = "[macro_dip_ok=1 · 매크로이탈] " + reasonTxt;
+        else if (sc.macro_dip_ok === 0) reasonTxt = "[macro_dip_ok=0 · 단독이탈] " + reasonTxt;
+      }
+      return {
+        cells: [
+          candFmtStock(r),
+          candFmtPriceInfo(r),
+          maCell,
+          candScoreCell(c, 25),
+          turnCell,
+          flowCell,
+          mktCell,
+          sumCell,
+          judgeCell
+        ],
+        subrow: reasonTxt || "—"
+      };
+    });
+  }
+
+  function candSurgeCardObjs(dt) {
+    var g = CAND_STATE.byDate[dt] || { pullback: [], surge: [] };
+    return g.surge.map(function (r) {
+      var parsed = null;
+      if (r.reason && r.reason.charAt(0) === "{") {
+        try { parsed = JSON.parse(r.reason); } catch (_e) { parsed = null; }
+      }
+      var totalText = "";
+      var scores = [];
+      var note = r.reason || "";
+      var exclNote = "";
+      if (parsed && Array.isArray(parsed.items)) {
+        scores = parsed.items;
+        var rawSum = scores.reduce(function (acc, it) { return acc + Number(it.s || 0); }, 0);
+        var w = (parsed.w !== undefined && parsed.w !== null) ? Number(parsed.w) : 1.0;
+        var wSum = Math.round(rawSum * w);
+        totalText = (w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점 (×1.0)");
+        note = parsed.note || "";
+        exclNote = parsed.excl || "";
+      }
+      var judgeLabel = (r.action_tag === "감시") ? "선정" : (r.action_tag || "—");
+      return {
+        isSelected: candIsSelectedSurge(r),
+        name: candFmtStock(r),
+        priceHtml: candFmtPriceInfo(r),
+        totalText: totalText,
+        exclNote: exclNote,
+        judge: judgeLabel,
+        scores: scores,
+        note: note
+      };
+    });
+  }
+
+  /* 현재 CAND_STATE(date · surgeFilter) 기준으로 candidates 뷰 blocks를 만든다 (항상 1일치) */
+  function buildCandCandidatesView() {
+    var embObj = CAND_STATE.emb;
+    if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !embObj.tab_swing.views.candidates) return;
+    var dates = CAND_STATE.dates;
+    var dt = CAND_STATE.date;
+    if (!dt) return;
+    var g = CAND_STATE.byDate[dt] || { pullback: [], surge: [] };
+    var filter = CAND_STATE.surgeFilter;
+    var counts = candSurgeCounts(g);
+
+    var pullRows = candPullbackRows(dt);
+    var surgeAll = candSurgeCardObjs(dt);
+    var shownSurge = surgeAll.filter(function (it) {
+      if (filter === "all") return true;
+      if (filter === "excluded") return !it.isSelected;
+      return it.isSelected;
+    });
+
+    var buyCnt = g.pullback.filter(function (r) { return r.action_tag === "매수"; }).length;
+    var watchCnt = g.pullback.filter(function (r) { return r.action_tag === "익일감시"; }).length;
+    var monCnt = g.pullback.filter(function (r) { return r.action_tag === "모니터링"; }).length;
+
+    // 📌 눌림목 선정 섹션
+    var pullTag, pullBlocks;
+    if (pullRows.length) {
+      pullTag = buyCnt > 0 ? ("Track A " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("Track A 0건 · 익일감시 " + watchCnt + "건"));
+      pullBlocks = [
+        { t: "p", cls: "card-sub", html: "해당 거래일 Track A 눌림목 선정 및 감시 후보입니다." },
+        { t: "table", cls: "fac-table cand-score-table", head: CAND_PULL_HEAD, rows: pullRows }
+      ];
+    } else {
+      pullTag = "0종목";
+      pullBlocks = [{ t: "p", cls: "card-sub", html: "해당 거래일에 Track A 눌림목 후보가 없습니다." }];
+    }
+
+    // 🔥 장대양봉 검색 섹션
+    var surgeTag, surgeBlocks;
+    if (counts.total) {
+      surgeTag = "선정 " + counts.selected + "종목 · 제외 " + counts.excluded + "종목";
+      surgeBlocks = [
+        { t: "surge_filter", active: filter, counts: counts },
+        { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · v2 100점 배점(최대 110점): 테마·연속성 35 · 수급 30(기관핵심 20 + 당일유지 10) · 거래대금 20 · 기준봉 15 + 주덕 +10 (시황 가중치 별도) · 최종 50점↑ 선정" }
+      ];
+      if (shownSurge.length) {
+        surgeBlocks.push({ t: "surge_cards", items: shownSurge });
+      } else {
+        surgeBlocks.push({
+          t: "p",
+          cls: "card-sub surge-empty",
+          html: filter === "selected"
+            ? "이 거래일에는 선정된 장대양봉 종목이 없습니다. ‘제외·탈락’ 또는 ‘전체’로 확인해 보세요."
+            : "표시할 장대양봉 종목이 없습니다."
+        });
+      }
+    } else {
+      surgeTag = "20:15 집계 예정";
+      surgeBlocks = [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
+    }
+
+    var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("눌림 0+감시 " + watchCnt))) +
+                  " · " + (counts.total ? ("양봉 선정 " + counts.selected + "종목") : "양봉 20:15 예정");
+
+    embObj.tab_swing.views.candidates.blocks = [
+      { t: "cand_datebar", dates: dates, selected: dt },
+      {
+        head: { title: candDateTitle(dt) + " 매매후보", tag: { kind: "count", html: cardTag } },
+        blocks: [
+          {
+            t: "subbox",
+            title: "📌 눌림목 선정",
+            tag: pullTag,
+            blocks: pullBlocks
+          },
+          {
+            t: "subbox",
+            title: "🔥 장대양봉 검색",
+            tag: surgeTag,
+            blocks: surgeBlocks
+          }
+        ]
+      }
+    ];
+  }
+
+  /* 매매후보 화면만 다시 그린다 (날짜·필터 변경 시) */
+  function candRerender() {
+    buildCandCandidatesView();
+    var embObj = CAND_STATE.emb;
+    if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !embObj.tab_swing.views.candidates) return;
+    var sub = document.querySelector('.panel[data-panel="swing"] .subview[data-sub="candidates"]');
+    if (!sub) return;
+    sub.innerHTML = viewHtml(embObj.tab_swing.views.candidates, embObj.tab_swing);
+    if (typeof CAND_STATE.renderPageHeader === "function") CAND_STATE.renderPageHeader();
+  }
+
+  function candSetDate(dt) {
+    if (!dt || !CAND_STATE.byDate[dt] || dt === CAND_STATE.date) return;
+    CAND_STATE.date = dt;
+    CAND_STATE.surgeFilter = "selected"; // 날짜를 바꾸면 장대양봉 필터는 기본값(선정)으로
+    candRerender();
+  }
+  function candSetFilter(key) {
+    if (key !== "selected" && key !== "excluded" && key !== "all") return;
+    if (key === CAND_STATE.surgeFilter) return;
+    CAND_STATE.surgeFilter = key;
+    candRerender();
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var db = t.closest("[data-cand-date]");
+    if (db) { candSetDate(db.getAttribute("data-cand-date")); return; }
+    var fb = t.closest("[data-cand-filter]");
+    if (fb) { candSetFilter(fb.getAttribute("data-cand-filter")); return; }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("[data-cand-date-select]")) {
+      if (t.value) candSetDate(t.value);
+    }
+  });
+
   window.__applySwingCandidates = function (embObj, candRows, scoreRows) {
     if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !embObj.tab_swing.views.candidates) return;
     if (!Array.isArray(candRows) || !candRows.length) return;
@@ -5106,139 +5599,25 @@ body.auth-locked #adminPageSection { display: none !important; }
     var byDate = {};
     var dates = [];
     candRows.forEach(function (r) {
-      var dt = r.trade_date;
+      var dt = (r && r.trade_date) ? String(r.trade_date).slice(0, 10) : "";
       if (!dt) return;
       if (!byDate[dt]) { byDate[dt] = { pullback: [], surge: [] }; dates.push(dt); }
       if (r.category === "pullback") byDate[dt].pullback.push(r);
-      else byDate[dt].surge.push(r);
+      else if (r.category === "surge") byDate[dt].surge.push(r);
     });
     dates.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
-    var dayNames = ["일", "월", "화", "수", "목", "금", "토"];
-    function fmtDateTitle(dt) {
-      var p = dt.split("-");
-      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      return Number(p[1]) + "/" + Number(p[2]) + "(" + dayNames[d.getDay()] + ")";
-    }
-    function fmtStock(r) {
-      return r.stock_code ? (r.stock_name + " (" + r.stock_code + ")") : r.stock_name;
-    }
-    function fmtPriceInfo(r) {
-      if (r.price_info) return r.price_info;
-      var parts = [];
-      if (r.change_pct !== null && r.change_pct !== undefined) {
-        var n = Number(r.change_pct);
-        parts.push((n > 0 ? "+" : (n < 0 ? "−" : "")) + Math.abs(n).toFixed(2) + "%");
-      }
-      if (r.trading_value_100m !== null && r.trading_value_100m !== undefined) {
-        parts.push(Number(r.trading_value_100m).toLocaleString("en-US") + "억");
-      }
-      return parts.join(" · ") || "—";
-    }
-    function scoreCell(val, maxVal) {
-      if (val === null || val === undefined) return "—";
-      var n = Number(val);
-      return (!isNaN(n) && n > 0) ? (n + "/" + maxVal) : "—";
-    }
-    var unifiedHead = ["종목(코드)", "등락 · 거래대금", "이평선", "기준봉", "거래대금", "수급·테마", "시황", "합계", "판정"];
-    var cards = dates.slice(0, 10).map(function (dt) {
-      var g = byDate[dt];
-      var pullRows = g.pullback.map(function (r) {
-        var sc = scoreMap[dt + "|" + (r.stock_code || "")] || scoreMap[dt + "|" + (r.stock_name || "")];
-        // 📌 눌림목 100점 배점 (2026-12-27): 이평선·시간대 타점(30) · 기준봉 구조·체력(25) · 거래대금 감소율(15) · 수급·테마 유지(15) · 매수일(D+1) 시황(15)
-        var c = Number(r.pre_score_candle || 0);
-        var turnCell = "—", maCell = "—", flowCell = "—", mktCell = "—";
-        var sumCell = c > 0 ? (c + "/25") : "—";
-        var judgeCell = r.action_tag || "—";
-        var reasonTxt = r.reason || "";
-        if (sc) {
-          c = Number(sc.score_candle || 0);
-          flowCell = scoreCell(sc.score_flow, 15);
-          mktCell = scoreCell(sc.score_joodeok_mkt, 15);
-          turnCell = scoreCell(sc.score_turnover, 15);
-          maCell = scoreCell(sc.score_ma, 30);
-          sumCell = (sc.total_score !== null && sc.total_score !== undefined) ? (sc.total_score + "/100") : "—";
-          judgeCell = (sc.buy_decision || r.action_tag || "—") + (sc.buy_ratio ? (" " + sc.buy_ratio) : "");
-          if (sc.macro_dip_ok === 1) reasonTxt = "[macro_dip_ok=1 · 매크로이탈] " + reasonTxt;
-          else if (sc.macro_dip_ok === 0) reasonTxt = "[macro_dip_ok=0 · 단독이탈] " + reasonTxt;
-        }
-        return {
-          cells: [
-            fmtStock(r),
-            fmtPriceInfo(r),
-            maCell,
-            scoreCell(c, 25),
-            turnCell,
-            flowCell,
-            mktCell,
-            sumCell,
-            judgeCell
-          ],
-          subrow: reasonTxt || "—"
-        };
-      });
-      var surgeCards = g.surge.map(function (r) {
-        var parsed = null;
-        if (r.reason && r.reason.charAt(0) === "{") {
-          try { parsed = JSON.parse(r.reason); } catch (_e) { parsed = null; }
-        }
-        var totalText = "";
-        var scores = [];
-        var note = r.reason || "";
-        var exclNote = "";
-        if (parsed && Array.isArray(parsed.items)) {
-          scores = parsed.items;
-          var rawSum = scores.reduce(function (acc, it) { return acc + Number(it.s || 0); }, 0);
-          var w = (parsed.w !== undefined && parsed.w !== null) ? Number(parsed.w) : 1.0;
-          var wSum = Math.round(rawSum * w);
-          totalText = (w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점 (×1.0)");
-          note = parsed.note || "";
-          exclNote = parsed.excl || "";
-        }
-        var judgeLabel = (r.action_tag === "감시") ? "선정" : (r.action_tag || "—");
-        return {
-          name: fmtStock(r),
-          priceHtml: fmtPriceInfo(r),
-          totalText: totalText,
-          exclNote: exclNote,
-          judge: judgeLabel,
-          scores: scores,
-          note: note
-        };
-      });
-      var surgeTag = surgeCards.length ? (surgeCards.length + "종목") : "20:15 집계 예정";
-      var surgeBlocks = surgeCards.length
-        ? [
-            { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · v2 100점 배점(최대 110점): 테마·연속성 35 · 수급 30(기관핵심 20 + 당일유지 10) · 거래대금 20 · 기준봉 15 + 주덕 +10 (시황 가중치 별도) · 최종 50점↑ 선정" },
-            { t: "surge_cards", items: surgeCards }
-          ]
-        : [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
-      var buyCnt = g.pullback.filter(function (r) { return r.action_tag === "매수"; }).length;
-      var watchCnt = g.pullback.filter(function (r) { return r.action_tag === "익일감시"; }).length;
-      var monCnt = g.pullback.filter(function (r) { return r.action_tag === "모니터링"; }).length;
-      var pullTag = buyCnt > 0 ? ("Track A " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("Track A 0건 · 익일감시 " + watchCnt + "건"));
-      var cardTag = (buyCnt > 0 ? ("눌림 " + buyCnt + "종목") : (monCnt > 0 ? ("모니터링 " + monCnt + "종목") : ("눌림 0+감시" + watchCnt))) + " · " + (surgeCards.length ? ("양봉 " + surgeCards.length + "종목") : "양봉 20:15 예정");
-      return {
-        head: { title: fmtDateTitle(dt), tag: { kind: "count", html: cardTag } },
-        blocks: [
-          {
-            t: "subbox",
-            title: "📌 눌림목",
-            tag: pullTag,
-            blocks: [
-              { t: "p", cls: "card-sub", html: "해당 거래일 Track A 눌림목 선정 및 감시 후보입니다." },
-              { t: "table", cls: "fac-table cand-score-table", head: unifiedHead, rows: pullRows }
-            ]
-          },
-          {
-            t: "subbox",
-            title: "🔥 장대양봉",
-            tag: surgeTag,
-            blocks: surgeBlocks
-          }
-        ]
-      };
+    if (!dates.length) return;
+    dates.forEach(function (d) {
+      byDate[d].pullback.sort(candSortOrder);
+      byDate[d].surge.sort(candSortOrder);
     });
-    embObj.tab_swing.views.candidates.blocks = cards;
+    CAND_STATE.emb = embObj;
+    CAND_STATE.dates = dates;
+    CAND_STATE.byDate = byDate;
+    CAND_STATE.scoreMap = scoreMap;
+    if (!CAND_STATE.date || !byDate[CAND_STATE.date]) CAND_STATE.date = dates[0];
+    if (["selected", "excluded", "all"].indexOf(CAND_STATE.surgeFilter) === -1) CAND_STATE.surgeFilter = "selected";
+    buildCandCandidatesView();
   };
 
 
