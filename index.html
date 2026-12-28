@@ -4670,6 +4670,21 @@ body.auth-locked #adminPageSection { display: none !important; }
           }
           applyState(curTab, curSub, null, false);
           renderPageActions();
+          // 상단 티커(야선·미선·장 상태)도 새 응답으로 교체
+          if (res.body.headerMarket && D.stock && D.stock.header) {
+            var hdrKeep = String(D.stock.header.info || "").split(" · ").filter(function (p) {
+              return !/야선|미선|휴장|장전|정규장|장 마감/.test(p);
+            });
+            D.stock.header.info = hdrKeep.concat(String(res.body.headerMarket).split(" · ")).join(" · ");
+            var hdrAllowed = window.__STOCK_ALLOWED_TABS || [];
+            var hdrVis = String(D.stock.header.info).split(" · ").filter(function (p) {
+              if (/^\s*Track\s*[AB]\b/i.test(p)) return hdrAllowed.indexOf("swing") !== -1;
+              if (/야선|미선/.test(p)) return hdrAllowed.indexOf("market") !== -1;
+              return true;
+            }).join(" · ");
+            var hdrEl = document.getElementById("appInfo");
+            if (hdrEl) hdrEl.textContent = hdrVis;
+          }
           var btnAfter = document.getElementById("marketRefreshBtn");
           if (btnAfter) {
             btnAfter.textContent = "✅ 갱신 완료";
