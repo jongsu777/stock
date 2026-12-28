@@ -72,6 +72,38 @@
      "label": "12/28 튜닝안"
     }
    ]
+  },
+  {
+   "id": "schedule",
+   "label": [
+    "일정"
+   ],
+   "ariaLabel": "일정",
+   "panelId": "panelSchedule",
+   "file": "tab_schedule",
+   "defaultSub": "pickle",
+   "subs": [
+    {
+     "id": "year",
+     "label": "📅 연간일정"
+    },
+    {
+     "id": "month",
+     "label": "📆 월간일정"
+    },
+    {
+     "id": "week",
+     "label": "🗓️ 주간일정"
+    },
+    {
+     "id": "today",
+     "label": "📌 오늘일정"
+    },
+    {
+     "id": "pickle",
+     "label": "🥒 피클일정"
+    }
+   ]
   }
  ],
  "home": {

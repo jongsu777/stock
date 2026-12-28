@@ -1,0 +1,262 @@
+{
+ "id": "schedule",
+ "panelId": "panelSchedule",
+ "ariaLabel": "일정",
+ "subbar": {
+  "aria": "일정 보기",
+  "items": [
+   {
+    "id": "year",
+    "label": "📅 연간일정"
+   },
+   {
+    "id": "month",
+    "label": "📆 월간일정"
+   },
+   {
+    "id": "week",
+    "label": "🗓️ 주간일정"
+   },
+   {
+    "id": "today",
+    "label": "📌 오늘일정"
+   },
+   {
+    "id": "pickle",
+    "label": "🥒 피클일정"
+   }
+  ]
+ },
+ "views": {
+  "year": {
+   "title": "연간일정",
+   "sub": "",
+   "blocks": []
+  },
+  "month": {
+   "title": "월간일정",
+   "sub": "",
+   "blocks": []
+  },
+  "week": {
+   "title": "주간일정",
+   "sub": "",
+   "blocks": []
+  },
+  "today": {
+   "title": "오늘일정",
+   "sub": "",
+   "blocks": []
+  },
+  "pickle": {
+   "title": "피클일정",
+   "sub": "하루 자동 루틴 · 보고 시간표",
+   "blocks": [
+    {
+     "head": {
+      "title": "📋 보고 시간표 안내",
+      "tag": {
+       "kind": "count",
+       "html": "하루 18개 루틴 · 매일 자동"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "Pickle이 매일 자동으로 실행하는 <b>하루 18개 루틴</b>(매일 8 · 평일 9 · 상시 1)과 보고 시간표입니다. 카드 오른쪽 배지는 보고 방식 — <span class=\"sched-badge blue\">보고</span> 정해진 시각에 항상 · <span class=\"sched-badge teal\">새 글 시 보고</span> 새 글 있을 때만 · <span class=\"sched-badge amber\">신호 시 보고</span> 체결·청산·조건 충족 시 · <span class=\"sched-badge gray\">변경 시만 보고</span> 바뀔 때만 · <span class=\"sched-badge red\">중요 새 글 시 보고</span>."
+      }
+     ]
+    },
+    {
+     "t": "subbox",
+     "kind": "pull",
+     "title": "🌅 새벽 · 아침 준비",
+     "tag": "00:00 ~ 07:50 · 3개 루틴",
+     "blocks": [
+      {
+       "t": "sched",
+       "items": [
+        {
+         "time": "00:00",
+         "days": "매일",
+         "title": "🧬 Bio Roadmap 자정 외부 전수조사 업데이트",
+         "report": "변경 시만 보고",
+         "tone": "gray"
+        },
+        {
+         "time": "06:14",
+         "days": "매일",
+         "title": "☀️ 아침 브리핑",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "미·한 증시, 야선·나스닥, 텔레그램, 날씨"
+        },
+        {
+         "time": "07:50",
+         "days": "매일",
+         "title": "📰 네프콘 1차 정독",
+         "report": "새 글 시 보고",
+         "tone": "teal",
+         "desc": "주덕 장전시황·모닝효 + 시트 반영"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "subbox",
+     "kind": "yang",
+     "title": "📈 장중 실시간 · 신호등",
+     "tag": "08:00 ~ 16:00 · 9개 루틴",
+     "blocks": [
+      {
+       "t": "sched",
+       "items": [
+        {
+         "time": "08:00~20:00",
+         "days": "평일 상시",
+         "title": "⚡ 스캘핑 1초 · 🎯 눌림목 2초 감시",
+         "report": "체결·청산 시 보고",
+         "tone": "amber",
+         "desc": "5분마다 익절·손절·매수 체크"
+        },
+        {
+         "time": "08:10",
+         "days": "평일",
+         "title": "🌅 프리장 신호등",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "3·5일선 / 5일선만 결정 및 타깃 세팅"
+        },
+        {
+         "time": "09:10",
+         "days": "평일",
+         "title": "🚦 오전장 신호등",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "장중 수급·지수 실측 누적 및 판정"
+        },
+        {
+         "time": "10:30",
+         "days": "평일",
+         "title": "📰 텔레그램 오전 테마 요약",
+         "report": "보고",
+         "tone": "blue"
+        },
+        {
+         "time": "11:00",
+         "days": "평일",
+         "title": "⚡ 스캘핑 오전 결과 수거",
+         "report": "신호 시 보고",
+         "tone": "amber",
+         "desc": "로그·점수 분석 + Stock Board 반영"
+        },
+        {
+         "time": "11:50",
+         "days": "매일",
+         "title": "📰 네프콘 2차 정독",
+         "report": "새 글 시 보고",
+         "tone": "teal",
+         "desc": "장중 브리핑 정독 + 시트 반영"
+        },
+        {
+         "time": "13:30",
+         "days": "평일",
+         "title": "📰 텔레그램 오후 테마 요약",
+         "report": "보고",
+         "tone": "blue"
+        },
+        {
+         "time": "15:50",
+         "days": "매일",
+         "title": "📰 네프콘 3차 정독",
+         "report": "새 글 시 보고",
+         "tone": "teal"
+        },
+        {
+         "time": "16:00",
+         "days": "평일",
+         "title": "📈 한국 증시 장마감 브리핑",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "지수·환율·수급·보유종목 종가"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "subbox",
+     "kind": "close",
+     "title": "🌙 장후 · 저녁 편성 & 학습",
+     "tag": "19:00 ~ 21:00 · 5개 루틴",
+     "blocks": [
+      {
+       "t": "sched",
+       "items": [
+        {
+         "time": "19:00",
+         "days": "매일",
+         "title": "🐾 전국 수의대 편입 입시요강 모니터링",
+         "report": "변경 시만 보고",
+         "tone": "gray"
+        },
+        {
+         "time": "19:30",
+         "days": "매일",
+         "title": "📰 네프콘 4차 정독",
+         "report": "새 글 시 보고",
+         "tone": "teal",
+         "desc": "주덕 공략후보·나잇효 + 시트 반영"
+        },
+        {
+         "time": "19:40~19:45",
+         "days": "평일",
+         "title": "📋 장대양봉 선정(19:40) → 🎯 내일 눌림목·오늘 종가매수 확정(19:45)",
+         "report": "보고",
+         "tone": "blue"
+        },
+        {
+         "time": "20:05",
+         "days": "평일",
+         "title": "🌙 한국 애프터마켓 종료 브리핑",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "NXT 최종가 정리"
+        },
+        {
+         "time": "21:00",
+         "days": "매일",
+         "title": "📚 일일 눌림목·스캘핑 복기 & 고수·1틱 학습",
+         "report": "보고",
+         "tone": "blue",
+         "desc": "주 마지막 거래일 주간 결산 포함"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "subbox",
+     "title": "📡 상시 감시",
+     "tag": "10분마다 상시 · 1개 루틴",
+     "blocks": [
+      {
+       "t": "sched",
+       "items": [
+        {
+         "time": "10분마다",
+         "days": "상시",
+         "title": "📡 주덕 텔레그램 새글 감시",
+         "report": "중요 새 글 시 보고",
+         "tone": "red"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

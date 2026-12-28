@@ -3059,6 +3059,87 @@ body.auth-locked #adminPageSection { display: none !important; }
   box-shadow: 0 14px 34px -10px rgb(15 23 42 / .5); word-break: keep-all;
 }
 #permToast[hidden] { display: none; }
+/* 🥒 피클일정 — 하루 자동 루틴 박스 그리드 (stats.boxed와 같은 6열 박스 언어) */
+.sched-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.sched-card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid rgb(15 23 42 / .14);
+  border-radius: 14px;
+  padding: 12px 14px 14px;
+}
+.sched-card:only-child { grid-column: 1 / -1; }
+/* 3의 배수+2(5·8개)면 마지막 줄 2개가 3열 폭을 반씩 채움 */
+.sched-grid .sched-card:nth-child(3n+1):nth-last-child(2),
+.sched-grid .sched-card:last-child:nth-child(3n+2) { grid-column: span 3; }
+/* 4개면 2×2 균등 배치 */
+.sched-grid .sched-card:nth-child(1):nth-last-child(4),
+.sched-grid .sched-card:nth-child(2):nth-last-child(3),
+.sched-grid .sched-card:nth-child(3):nth-last-child(2),
+.sched-grid .sched-card:nth-child(4):last-child { grid-column: span 3; }
+/* 5개면 윗줄 2개(3+3)·아랫줄 3개(2+2+2) */
+.sched-grid .sched-card:nth-child(1):nth-last-child(5),
+.sched-grid .sched-card:nth-child(2):nth-last-child(4) { grid-column: span 3; }
+.sched-grid .sched-card:nth-child(3):nth-last-child(3),
+.sched-grid .sched-card:nth-child(4):nth-last-child(2),
+.sched-grid .sched-card:nth-child(5):last-child { grid-column: span 2; }
+.sched-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.sched-time {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--fill); color: var(--text);
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+}
+.sched-time small { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+.sched-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap;
+  vertical-align: middle;
+}
+.sched-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.sched-badge.blue { color: #1D4ED8; background: rgb(37 99 235 / .11); }
+.sched-badge.teal { color: #0E7490; background: rgb(8 145 178 / .11); }
+.sched-badge.amber { color: var(--amber); background: var(--amber-bg); }
+.sched-badge.red { color: var(--red); background: var(--red-bg); }
+.sched-badge.gray { color: var(--quiet); background: var(--fill); }
+.sched-title { font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.sched-desc { font-size: 12.5px; font-weight: 500; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+@media (prefers-color-scheme: dark) {
+  .sched-card { border-color: rgb(255 255 255 / .16); }
+  .sched-badge.blue { color: #93C5FD; background: rgb(96 165 250 / .16); }
+  .sched-badge.teal { color: #67E8F9; background: rgb(34 211 238 / .15); }
+}
+@media (max-width: 899px) {
+  .sched-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sched-grid .sched-card,
+  .sched-grid .sched-card:nth-child(3n+1):nth-last-child(2),
+  .sched-grid .sched-card:last-child:nth-child(3n+2),
+  .sched-grid .sched-card:nth-child(1):nth-last-child(4),
+  .sched-grid .sched-card:nth-child(2):nth-last-child(3),
+  .sched-grid .sched-card:nth-child(3):nth-last-child(2),
+  .sched-grid .sched-card:nth-child(4):last-child,
+  .sched-grid .sched-card:nth-child(1):nth-last-child(5),
+  .sched-grid .sched-card:nth-child(2):nth-last-child(4),
+  .sched-grid .sched-card:nth-child(3):nth-last-child(3),
+  .sched-grid .sched-card:nth-child(4):nth-last-child(2),
+  .sched-grid .sched-card:nth-child(5):last-child { grid-column: auto; }
+  .sched-grid .sched-card:only-child { grid-column: 1 / -1; }
+  .sched-grid .sched-card:last-child:nth-child(odd) { grid-column: span 2; }
+}
+@media (max-width: 519px) {
+  .sched-grid { grid-template-columns: minmax(0, 1fr); }
+  .sched-grid .sched-card:last-child:nth-child(odd) { grid-column: auto; }
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3686,6 +3767,19 @@ body.auth-locked #adminPageSection { display: none !important; }
                '<div class="trap-name">' + esc(tr.name) + '</div><div class="trap-desc">' + esc(tr.desc) + '</div></div></div>';
       }).join("") + '</div>';
     }
+    if (t === "sched") {
+      return '<div class="sched-grid">' + (b.items || []).map(function (it) {
+        var tone = it.tone || "blue";
+        return '<div class="sched-card">' +
+          '<div class="sched-top">' +
+            '<span class="sched-time">' + esc(it.time) + (it.days ? '<small>' + esc(it.days) + '</small>' : '') + '</span>' +
+            (it.report ? '<span class="sched-badge ' + attr(tone) + '">' + esc(it.report) + '</span>' : '') +
+          '</div>' +
+          '<div class="sched-title">' + esc(it.title) + '</div>' +
+          (it.desc ? '<div class="sched-desc">' + esc(it.desc) + '</div>' : '') +
+        '</div>';
+      }).join("") + '</div>';
+    }
     if (t === "sub3") return sub3Html(b, tab);
     return "";
   }
@@ -3870,7 +3964,8 @@ body.auth-locked #adminPageSection { display: none !important; }
           label: tabLabelText(t),
           ariaLabel: t.ariaLabel || tabLabelText(t),
           nodes: nodes,
-          mega: mega
+          mega: mega,
+          defaultSub: t.defaultSub || null
         };
         menu.tabs.push(tab);
         menu.map[t.id] = tab;
@@ -4058,7 +4153,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     var defaultSub = {};
     Object.keys(panels).forEach(function (k) {
       var mt = menu.map[k];
-      if (mt && mt.nodes.length) defaultSub[k] = mt.nodes[0].sub;
+      if (mt && mt.nodes.length) defaultSub[k] = (mt.defaultSub && mt.nodes.some(function (n) { return n.sub === mt.defaultSub; })) ? mt.defaultSub : mt.nodes[0].sub;
       else {
         var v = panels[k].querySelector(".subview[data-sub]");
         defaultSub[k] = v ? v.dataset.sub : null;
@@ -4205,6 +4300,10 @@ body.auth-locked #adminPageSection { display: none !important; }
           }
         }
         return { title: s3.label || p.l3 || p.l2 || tabLbl, sub: "" };
+      }
+      // 4-1) 일정 > 피클일정: 하루 자동 루틴·보고 시간표 부제
+      if (curTab === "schedule" && curSub === "pickle") {
+        return { title: p.l2 || tabLbl, sub: "하루 자동 루틴 · 보고 시간표 (18개 루틴)" };
       }
       // 4) 2차 뷰 등
       return { title: p.l3 || p.l2 || tabLbl, sub: "" };
@@ -4623,8 +4722,8 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
 
     // URL 해시 → 화면 상태 (초기 로드 길과 브라우저 뒤로/앞으로 popstate·hashchange에서)
-    var KNOWN_TAB_IDS = { market: 1, swing: 1, scalping: 1, home: 1 };
-    var TAB_KO = { market: "경제지표", swing: "눌림목", scalping: "스캘핑", home: "홈" };
+    var KNOWN_TAB_IDS = { market: 1, swing: 1, scalping: 1, schedule: 1, home: 1 };
+    var TAB_KO = { market: "경제지표", swing: "눌림목", scalping: "스캘핑", schedule: "일정", home: "홈" };
     function routeToFirstAllowed() {
       var ft = window.__STOCK_FIRST_TAB;
       if (!ft || !panels[ft]) return null;
@@ -6040,18 +6139,31 @@ body.auth-locked #adminPageSection { display: none !important; }
      시작 — 로그인·권한 확인 뒤에만 데이터 로드 (비로그인 시 어떤 데이터도 fetch하지 않음)
      · auth 스크립트가 get_my_permissions() 결과로 window.__STOCK_APP.start(perm, token) 호출
      ===================================================================== */
-  var ALL_TAB_KEY = { market: "market", swing: "swing", scalping: "scalp" };
-  var SECTION_TO_FILE = { tab_market: "tab_market", tab_swing: "tab_swing", tab_scalping: "tab_scalping", tab_scalp: "tab_scalping" };
-  var FILE_TO_TAB = { tab_market: "market", tab_swing: "swing", tab_scalping: "scalping" };
+  var ALL_TAB_KEY = { market: "market", swing: "swing", scalping: "scalp", schedule: "schedule" };
+  var SECTION_TO_FILE = { tab_market: "tab_market", tab_swing: "tab_swing", tab_scalping: "tab_scalping", tab_scalp: "tab_scalping", tab_schedule: "tab_schedule" };
+  var FILE_TO_TAB = { tab_market: "market", tab_swing: "swing", tab_scalping: "scalping", tab_schedule: "schedule" };
 
   function normalizeAllowedTabs(arr) {
     var out = [];
     (arr || []).forEach(function (x) {
       var k = String(x == null ? "" : x).toLowerCase().trim();
       if (k === "scalping") k = "scalp";
-      if ((k === "market" || k === "swing" || k === "scalp") && out.indexOf(k) === -1) out.push(k);
+      if ((k === "market" || k === "swing" || k === "scalp" || k === "schedule") && out.indexOf(k) === -1) out.push(k);
     });
     return out;
+  }
+  // 일정(schedule)은 특별회원·관리자 전용 메뉴다. 기존 특별회원 권한 배열에 'schedule' 키가 없어도
+  // tier === 'special' 이면 부여하고, 정회원에게는 어떤 경우에도 내주지 않는다.
+  function effectiveAllowedTabs(perm) {
+    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
+    var tier = String((perm && perm.tier) || "").toLowerCase();
+    var isSpecial = !!(perm && (perm.is_admin === true || tier === "special"));
+    if (isSpecial) {
+      if (allowed.indexOf("schedule") === -1) allowed.push("schedule");
+    } else if (allowed.indexOf("schedule") !== -1) {
+      allowed = allowed.filter(function (k) { return k !== "schedule"; });
+    }
+    return allowed;
   }
   function tabPermitted(tabId, allowed) {
     var key = ALL_TAB_KEY[tabId];
@@ -6071,9 +6183,9 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   // 권한 있는 탭의 데이터만 Supabase에서 불러온다. (정적 tab_*.json 폴백 없음)
   function loadPermittedData(perm, token) {
-    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
+    var allowed = effectiveAllowedTabs(perm);
     var ids = [];
-    ["market", "swing", "scalp"].forEach(function (k) {
+    ["market", "swing", "scalp", "schedule"].forEach(function (k) {
       if (allowed.indexOf(k) === -1) return;
       ids.push(k === "scalp" ? "tab_scalping" : ("tab_" + k));
     });
@@ -6091,10 +6203,17 @@ body.auth-locked #adminPageSection { display: none !important; }
       jobs.push(Promise.resolve([]));
       jobs.push(Promise.resolve([]));
     }
+    // 일정 탭: DB(board_sections.tab_schedule) 우선, 없으면(RLS 미반영 등) 정적 data/tab_schedule.json 폴백.
+    // 일정 권한(특별회원 전용)이 있을 때만 요청한다.
+    if (allowed.indexOf("schedule") !== -1) {
+      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261228sched", {}).catch(function () { return null; }));
+    } else {
+      jobs.push(Promise.resolve(null));
+    }
     return Promise.all(jobs).then(function (results) {
       var stock = results[0] || {};
       var rows = results[1];
-      var trades = results[2], cands = results[3], scores = results[4];
+      var trades = results[2], cands = results[3], scores = results[4], schedFallback = results[5];
       var D = { stock: stock };
       if (Array.isArray(rows)) {
         rows.forEach(function (row) {
@@ -6103,6 +6222,7 @@ body.auth-locked #adminPageSection { display: none !important; }
           if (f) D[f] = row.payload;
         });
       }
+      if (!D.tab_schedule && schedFallback && schedFallback.views && allowed.indexOf("schedule") !== -1) D.tab_schedule = schedFallback;
       // 권한 없는 탭의 데이터는 어떤 경로로도 담지 않는다
       Object.keys(FILE_TO_TAB).forEach(function (f) {
         if (!tabPermitted(FILE_TO_TAB[f], allowed)) delete D[f];
@@ -6125,7 +6245,7 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   function startApp(perm, token) {
     if (appState.started) return Promise.resolve();
-    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
+    var allowed = effectiveAllowedTabs(perm);
     appState.perm = perm;
     appState.token = token;
     window.__STOCK_ALLOWED_TABS = allowed;
@@ -6156,6 +6276,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     reload: reloadApp,
     loadPermittedData: loadPermittedData,
     normalizeAllowedTabs: normalizeAllowedTabs,
+    effectiveAllowedTabs: effectiveAllowedTabs,
     isStarted: function () { return appState.started; },
     // 세션 토큰이 갱신되면 데이터 요청(reload 등)이 최신 토큰을 쓰도록 동기화
     setToken: function (token) { if (token) appState.token = token; },
@@ -6228,8 +6349,8 @@ body.auth-locked #adminPageSection { display: none !important; }
   var ADMIN_REFRESH_INTERVAL_MS = 25 * 60 * 1000; // 어드민 자동 세션 갱신 주기 (25분)
   var ADMIN_STALE_MS = 15 * 60 * 1000;            // 마지막 갱신 후 15분 이상 지났으면 즉시 갱신
   var ADMIN_EXP_MARGIN_MS = 10 * 60 * 1000;       // access_token 만료까지 10분 이내면 즉시 갱신
-  var TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑" };
-  var TAB_ORDER = ["market", "swing", "scalp"];
+  var TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑", schedule: "일정" };
+  var TAB_ORDER = ["market", "swing", "scalp", "schedule"];
 
   var authArea = document.getElementById("authArea");
   var modal = document.getElementById("authModal");
@@ -6799,7 +6920,11 @@ body.auth-locked #adminPageSection { display: none !important; }
         ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;">인증 완료</span>'
         : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;">대기</span>';
       var checks = TAB_ORDER.map(function (k) {
-        return '<label><input type="checkbox" data-tab-cb="' + k + '"' + (tabsN.indexOf(k) !== -1 ? ' checked' : '') + ' />' + TAB_LABELS[k] + '</label>';
+        // 일정은 특별회원 전용 — 정회원은 미체크·잠금, 특별회원은 체크·잠금(등급으로 자동 부여)
+        var isSched = k === "schedule";
+        var checked = isSched ? isSpecial : (tabsN.indexOf(k) !== -1);
+        var dis = isSched ? ' disabled title="특별회원 전용 메뉴"' : '';
+        return '<label' + (isSched ? ' title="특별회원 전용 메뉴"' : '') + '><input type="checkbox" data-tab-cb="' + k + '"' + (checked ? ' checked' : '') + dis + ' />' + TAB_LABELS[k] + '</label>';
       }).join("");
       var newBadge = m.admin_seen === false ? '<span class="admin-new-badge">NEW</span>' : '';
       return '<tr data-uid="' + escapeHtml(m.id) + '" style="border-bottom:1px solid #f1f5f9;">' +
