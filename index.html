@@ -4403,8 +4403,11 @@ body.auth-locked #adminPageSection { display: none !important; }
       // 4-2) 일정 > 연간·월간·주간·오늘: 상단 제목 아래 기준 기간 부제
       if (curTab === "schedule") {
         if (curSub === "today") {
-          var segIt = schedDaySegItem(schedDayNow());
-          return { title: p.l2 || tabLbl, sub: (segIt && segIt.sub) || "2026-12-29(화) · 배당락일 체크리스트 (KST)" };
+          var sday = schedDayNow();
+          var sv = D && D.tab_schedule && D.tab_schedule.views && D.tab_schedule.views.today;
+          var dayObj = sv && sv[sday];
+          var segIt = schedDaySegItem(sday);
+          return { title: p.l2 || tabLbl, sub: (dayObj && dayObj.sub) || (segIt && segIt.sub) || "2026-12-29(화) · 배당락일 체크리스트 (KST)" };
         }
         var SCHED_SUB = {
           year: "2027년 · FOMC·금통위·한미 휴장일·PCE·실적시즌 (공식 캘린더)",
