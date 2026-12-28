@@ -3122,6 +3122,50 @@ body.auth-locked #adminPageSection { display: none !important; }
 .sched-badge.gray { color: var(--quiet); background: var(--fill); }
 .sched-title { font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .sched-desc { font-size: 12.5px; font-weight: 500; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+/* 📌 오늘일정 — 📌 오늘 / 🔜 내일 2단 세그먼트 전환 */
+.day-seg {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--fill);
+  border: 1px solid rgb(15 23 42 / .10);
+  border-radius: 14px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.day-seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.day-seg-btn:hover { color: var(--text); }
+.day-seg-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.day-seg-btn.active {
+  background: var(--card, #fff);
+  border-color: rgb(37 99 235 / .38);
+  color: #1d4ed8;
+  box-shadow: 0 2px 8px rgb(15 23 42 / .08);
+}
+.day-pane { display: none; flex-direction: column; gap: 14px; min-width: 0; }
+.day-pane.active { display: flex; }
+@media (prefers-color-scheme: dark) {
+  .day-seg { border-color: rgb(255 255 255 / .14); }
+  .day-seg-btn.active { background: rgb(96 165 250 / .16); border-color: rgb(96 165 250 / .45); color: #bfdbfe; }
+}
+[data-theme="dark"] .day-seg { border-color: rgb(255 255 255 / .14); }
+[data-theme="dark"] .day-seg-btn.active { background: rgb(96 165 250 / .16); border-color: rgb(96 165 250 / .45); color: #bfdbfe; }
 @media (prefers-color-scheme: dark) {
   .sched-card { border-color: rgb(255 255 255 / .16); }
   .sched-badge.blue { color: #93C5FD; background: rgb(96 165 250 / .16); }
@@ -3810,6 +3854,19 @@ body.auth-locked #adminPageSection { display: none !important; }
   }
 
   function viewHtml(v, tab) {
+    // 📌 오늘일정: 📌 오늘 / 🔜 내일 2단 세그먼트 + 두 패널(today/tomorrow)
+    if (v && v.seg && v.today && v.tomorrow) {
+      var sh = '<div class="day-seg" role="tablist" aria-label="' + attr(v.seg.aria || "오늘·내일 일정 전환") + '">' +
+        (v.seg.items || []).map(function (s) {
+          return '<button class="day-seg-btn" type="button" role="tab" data-sched-day="' + attr(s.id) + '" aria-selected="false">' + esc(s.label) + '</button>';
+        }).join("") + '</div>';
+      ["today", "tomorrow"].forEach(function (k) {
+        if (!v[k]) return;
+        sh += '<div class="day-pane" data-sched-day="' + k + '" role="tabpanel">' +
+          (v[k].blocks || []).map(function (b) { return isCard(b) ? cardHtml(b, tab) : blockHtml(b, tab); }).join("") + '</div>';
+      });
+      return sh;
+    }
     return (v.blocks || []).map(function (b) { return isCard(b) ? cardHtml(b, tab) : blockHtml(b, tab); }).join("");
   }
 
@@ -4169,6 +4226,36 @@ body.auth-locked #adminPageSection { display: none !important; }
     });
     var curTab = null, curSub = null;
 
+    /* 📌 오늘일정 — 📌 오늘 / 🔜 내일 세그먼트: KST 시각 자동 기본값
+       (20:15~23:59 · 00:00~06:29 → 🔜 내일, 06:30~20:14 → 📌 오늘) + 사용자가 누르면 그 값 유지 */
+    var schedDayPick = null;
+    function kstAutoSchedDay() {
+      var k = new Date(Date.now() + 9 * 3600 * 1000);
+      var m = k.getUTCHours() * 60 + k.getUTCMinutes();
+      return (m >= 20 * 60 + 15 || m < 6 * 60 + 30) ? "tomorrow" : "today";
+    }
+    function schedDayNow() { return schedDayPick || kstAutoSchedDay(); }
+    function schedDaySegItem(day) {
+      var v = D && D.tab_schedule && D.tab_schedule.views && D.tab_schedule.views.today;
+      var items = v && v.seg && v.seg.items;
+      if (!items) return null;
+      for (var i = 0; i < items.length; i++) if (items[i].id === day) return items[i];
+      return null;
+    }
+    function applySchedDay(day, save) {
+      var panel = panels["schedule"];
+      if (!panel) return;
+      var root = panel.querySelector('.subview[data-sub="today"]');
+      if (!root) return;
+      $$(".day-pane[data-sched-day]", root).forEach(function (p) { p.classList.toggle("active", p.dataset.schedDay === day); });
+      $$(".day-seg-btn[data-sched-day]", root).forEach(function (b) {
+        var on = b.dataset.schedDay === day;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (save) schedDayPick = day;
+    }
+
     /* ---------------- Page Header (브레드크럼 + 큰 제목 + ← 이전 화면 / ☰ 목록으로) ----------------
        대학 홈페이지 서브페이지 표준(KAIST·SNU·UNIST·MIT·연세대 벤치마킹)을 반영해 본문 최상단에 둔다. */
     var phCrumbsEl = $("#phCrumbs");
@@ -4311,10 +4398,14 @@ body.auth-locked #adminPageSection { display: none !important; }
       }
       // 4-1) 일정 > 피클일정: 하루 자동 루틴·보고 시간표 부제
       if (curTab === "schedule" && curSub === "pickle") {
-        return { title: p.l2 || tabLbl, sub: "하루 자동 루틴 · 보고 시간표 (18개 루틴)" };
+        return { title: p.l2 || tabLbl, sub: "하루 자동 루틴 · 보고 시간표 (20개 루틴)" };
       }
       // 4-2) 일정 > 연간·월간·주간·오늘: 상단 제목 아래 기준 기간 부제
       if (curTab === "schedule") {
+        if (curSub === "today") {
+          var segIt = schedDaySegItem(schedDayNow());
+          return { title: p.l2 || tabLbl, sub: (segIt && segIt.sub) || "2026-12-29(화) · 배당락일 체크리스트 (KST)" };
+        }
         var SCHED_SUB = {
           year: "2027년 · FOMC·금통위·한미 휴장일·PCE·실적시즌 (공식 캘린더)",
           month: "2026-12-29 ~ 2027-01-31 · 공식 캘린더 기준 (KST)",
@@ -4566,6 +4657,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (phBox) phBox.classList.toggle("ph-hero", curTab === "home");
       phCrumbsEl.innerHTML = crumbs;
       phTitleEl.textContent = decodeEnt(title);
+      if (curTab === "schedule" && curSub === "today") applySchedDay(schedDayNow(), false);
       phSubEl.textContent = decodeEnt(sub || "");
       renderPageActions();
     }
@@ -4670,6 +4762,7 @@ body.auth-locked #adminPageSection { display: none !important; }
 
     // 상태를 화면에 그대로 반영한다 (히스토리 기록은 호출부에서).
     function applyState(tab, sub, s3Key, save) {
+      var prevLoc = (curTab || "") + "|" + (curSub || "");
       var admSec = document.getElementById("adminPageSection");
       var phSt = document.getElementById("phSticky");
       var mpEl = document.getElementById("mainPanels");
@@ -4692,6 +4785,8 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (!ok) sub = defaultSub[tab];
       views.forEach(function (v) { v.classList.toggle("active", v.dataset.sub === sub); });
       curSub = sub;
+      // 오늘일정 화면에 새로 들어오면 사용자가 고른 값 초기화 → KST 시각 기준 자동 기본값 적용
+      if (sub === "today" && prevLoc !== tab + "|today") schedDayPick = null;
       var grp = panel.querySelector(".subview.active .sub3-group");
       if (grp) {
         var key = applySub3InGroup(grp, s3Key, false);
@@ -4913,6 +5008,14 @@ body.auth-locked #adminPageSection { display: none !important; }
     document.body.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      // 일정 > 오늘일정: 📌 오늘 / 🔜 내일 2단 세그먼트 전환
+      var segBtn = t.closest(".day-seg-btn[data-sched-day]");
+      if (segBtn) {
+        applySchedDay(segBtn.dataset.schedDay, true);
+        renderPageHeader();
+        return;
+      }
 
       // 모바일 아코디언 토글 (상위 / 2차 그룹)
       var accTopBtn = t.closest("[data-acc-top]");
@@ -6224,7 +6327,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     // 일정 탭: DB(board_sections.tab_schedule) 우선, 없으면(RLS 미반영 등) 정적 data/tab_schedule.json 폴백.
     // 일정 권한(특별회원 전용)이 있을 때만 요청한다.
     if (allowed.indexOf("schedule") !== -1) {
-      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261229sched", {}).catch(function () { return null; }));
+      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261229sched2", {}).catch(function () { return null; }));
     } else {
       jobs.push(Promise.resolve(null));
     }
