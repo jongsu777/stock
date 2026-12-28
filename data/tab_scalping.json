@@ -6,6 +6,10 @@
   "aria": "스캘핑 보기",
   "items": [
    {
+    "id": "v3",
+    "label": "3단계 원칙 (12/28 22:00)"
+   },
+   {
     "id": "day2",
     "label": "12/28 오전 결과"
    },
@@ -19,7 +23,7 @@
    },
    {
     "id": "tuning",
-    "label": "12/28 튜닝안"
+    "label": "2단계 튜닝안 (A+B+C+D)"
    }
   ]
  },
@@ -474,6 +478,684 @@
          ]
         }
        ]
+      }
+     ]
+    }
+   ]
+  },
+  "v3": {
+   "title": "스캘핑 3단계 원칙 (2026-12-28 22:00 KST · v3)",
+   "sub": "최신 업데이트 2026-12-28 22:00 KST (3단계 v3) · 🚦 시장 신호등(하드 게이트) + 📊 100점 진입 배점(🟢70↑ / 🟡55~69 / 🔴<55) + ⚙️ 청산 규칙 v3 · 매일 로그·1틱 분석 기반 자율 튜닝",
+   "blocks": [
+    {
+     "head": {
+      "title": "🎯 스캘핑 목표 및 자율 튜닝 원칙 (2026-12-28 22:00 KST · 3단계 v3)",
+      "tag": {
+       "kind": "count",
+       "html": "최신 업데이트 2026-12-28 22:00 KST (3단계 v3)"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>최신 업데이트: 2026-12-28 22:00 KST (3단계 v3)</b> — 스캘핑(장중 급등 1파 뒤 1~3분봉 첫 눌림)은 <b>매일 장후 로그 + 키움 1틱(ka10079) 분석</b>으로 스스로 기준을 다듬는 자율 튜닝 방식으로 운영합니다. 목표는 <b>1차 하루 승률 50% 돌파 → 최종 70% 이상 안정화</b>입니다."
+      },
+      {
+       "t": "stats",
+       "cls": "boxed",
+       "items": [
+        [
+         "1차 목표",
+         "하루 승률 <b>50% 돌파</b>"
+        ],
+        [
+         "최종 목표",
+         "<b>70% 이상</b> 안정화"
+        ],
+        [
+         "자율 튜닝 원칙",
+         "매일 장후 로그·키움 1틱(ka10079) 분석 → 기준 수치로 반영 (허락 없이 스스로 튜닝)"
+        ],
+        [
+         "현재 위치 (12/28 22:00)",
+         "실측 누적 21건 승률 9.5% (−12.27%p) → 3단계 v3 21건 사후 재생 승률 33.3% (+2.56%p · 6건)"
+        ],
+        [
+         "검증 원칙",
+         "n=21(2거래일) 표본 → 12/29부터 최소 3~5거래일 무수정 관찰 후 재집계"
+        ]
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "주문 없는 <b>신호 로거</b> 단계이며, 순수익은 왕복 거래비용 <b>0.23%</b>를 차감한 값입니다. 세션은 <b>[프리] 08:00~08:50 · [오전] 09:00~10:30 · [오후] 13:30~15:00</b>, <b>1.0초</b> 실시간 감시입니다. 아래 3단계 기준은 12/28 22:00 확정해 <code>scalper_watcher.py</code>(v3)에 반영됐고, 12/29(화)부터 적용됩니다."
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "🚦 스캘핑 시장 신호등 (하드 게이트)",
+      "tag": {
+       "kind": "count",
+       "html": "코스피 ≤ −1.2% 또는 코스닥 ≤ −1.5% → 🔴 신규 진입 정지"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "신호 시각의 <b>코스피·코스닥 등락률</b>(ka20001 업종현재가 · 10초 캐시)로 시장 허가를 먼저 봅니다. <b>하드 게이트</b>라서 점수와 무관하게 신규 진입을 끊습니다."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "지수 등락률 (신호 시각)",
+        "판정",
+        "동작"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">코스피 ≤ −1.2% 또는 코스닥 ≤ −1.5%</span>",
+          "<span style=\"white-space:nowrap\">🔴 신규 진입 정지</span>",
+          "<b>WATCHING ONLY</b> — 후보 스캔·신호 판정 생략, 열린 가상건 추적만 계속"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">코스피 ≤ −0.4% 또는 코스닥 ≤ −0.6%</span>",
+          "<span style=\"white-space:nowrap\">🟡 주의</span>",
+          "차단선 미만 — 진입은 배점으로만 결정 (시장 항목 감점)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">그 외</span>",
+          "<span style=\"white-space:nowrap\">🟢 정상</span>",
+          "배점 70점 이상이면 진입"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">프리장(09:00 이전)·장 종료 후·조회 실패</span>",
+          "<span style=\"white-space:nowrap\">⚪ 지수 미확인</span>",
+          "시장 항목 중립 배점(20/25), fail-open"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>시간대 하드 게이트</b> — 시가 휩쏘·오후 개장 직후·장마감 직전은 점수와 무관하게 신규 진입을 금지합니다(시간 항목 0/15)."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "시간대 (하드 차단)",
+        "동작"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">09:00~09:15 · 시가 휩쏘</span>",
+          "신규 진입 금지 · 시간 항목 0/15"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">13:30~13:40 · 오후 개장 직후</span>",
+          "신규 진입 금지 · 시간 항목 0/15"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">14:30 이후 · 장마감</span>",
+          "신규 진입 금지 · 시간 항목 0/15"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>12/28 실측</b>: 09:13 코스피 <b>−1.23%</b>(차단 → OCI홀딩스 신호 50점·게이트 탈락) · 09:31 −1.05% · 09:35 −1.08% · 09:41 −0.79% · 10:00 −0.61%. <b>12/24</b>는 코스피가 +0.13~+1.34%로 전일 플러스(차단 없음)."
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "📊 스캘핑 100점 진입 배점표 (🟢 70점 이상 진입 / 🟡 55~69 관찰 / 🔴 <55 제외)",
+      "tag": {
+       "kind": "count",
+       "html": "시장 25 · 유동성 10 · 눌림 20 · 탄력 15 · 시간 15 · 추세·틱 15 = 100점"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "2단계 하드필터(<b>A</b> 3분봉 ≥+0.2% &amp; 양봉 · <b>B</b> 눌림 ≤2.0%·≤2봉 · <b>C</b> 1파 ≤6%·등락 ≤12%·추격 ≤0.4%)를 <b>선행 통과</b>한 신호만 100점 배점으로 판정합니다. 문턱은 <b>🟢 70점 이상 진입 · 🟡 55~69점 관찰(진입 보류, <code>[SKIP]</code> 출력) · 🔴 55점 미만 제외</b>입니다."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "#",
+        "항목",
+        "배점",
+        "세부 기준"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">1</span>",
+          "<span style=\"white-space:nowrap\">시장 레짐</span>",
+          "<span style=\"white-space:nowrap\">25</span>",
+          "코스피 <b>15</b> · 코스닥 <b>10</b> — 등락률 등급표(아래). 차단선 도달 시 0점(하드 게이트)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">2</span>",
+          "<span style=\"white-space:nowrap\">유동성 (거래대금)</span>",
+          "<span style=\"white-space:nowrap\">10</span>",
+          "≥1,000억 10 · 600↑ 8 · 400↑ 6 · 250↑ 4 · 150↑ 2"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">3</span>",
+          "<span style=\"white-space:nowrap\">눌림 구조</span>",
+          "<span style=\"white-space:nowrap\">20</span>",
+          "깊이 6 (0.4~1.2% 만점) · 눌림 봉수 4 (1~2봉 만점) · 거래량비 4 (≤0.30 만점) · 3분봉 재지지 6 (≥+1.2% 만점)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">4</span>",
+          "<span style=\"white-space:nowrap\">1파 탄력</span>",
+          "<span style=\"white-space:nowrap\">15</span>",
+          "1파 상승폭 8 (3~4% 만점) · 당일 등락률 7 (4~8% 만점)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">5</span>",
+          "<span style=\"white-space:nowrap\">시간대</span>",
+          "<span style=\"white-space:nowrap\">15</span>",
+          "09:15~10:00 15 · 10:00~10:20 10 · 10:20~10:30 5 · 13:40~14:30 8 · 프리 6 · 09:00~09:15 / 13:30~13:40 / 14:30~ = 0(하드 금지)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">6</span>",
+          "<span style=\"white-space:nowrap\">추세·틱</span>",
+          "<span style=\"white-space:nowrap\">15</span>",
+          "당일 VWAP 위 5 · 직전 확정 5분봉 저점 유지 5 · 최근 60초 틱 상승체결 비중 5 (≥55% 5 · 50~55 4 · 45~50 3 · 40~45 2 · 30~40 1 · 실패 시 최근 5개 1분봉 양봉 비중으로 대체)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\"><b>합계</b></span>",
+          "<span style=\"white-space:nowrap\"><b>—</b></span>",
+          "<span style=\"white-space:nowrap\"><b>100</b></span>",
+          "<b>🟢 70점 이상 진입 / 🟡 55~69 관찰 / 🔴 <55 제외</b>"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "판정",
+        "점수",
+        "동작"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">🟢 진입</span>",
+          "<span style=\"white-space:nowrap\">70점 이상</span>",
+          "신규 진입 (신호 로그 기록)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">🟡 관찰</span>",
+          "<span style=\"white-space:nowrap\">55~69점</span>",
+          "진입 보류 — <code>[SKIP]</code> 출력, <code>scalper_scores_YYYYMMDD.csv</code>에 누적"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">🔴 제외</span>",
+          "<span style=\"white-space:nowrap\">55점 미만</span>",
+          "제외 — 후보 점수만 기록"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>① 시장 레짐 등락률 등급표</b> (ka20001 <code>flu_rt</code> · 10초 캐시 · 프리장 미확인 시 중립 12/8점)"
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "등락률",
+        "코스피 (15점)",
+        "코스닥 (10점)"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">≥ +0.5%</span>",
+          "<span style=\"white-space:nowrap\">15</span>",
+          "<span style=\"white-space:nowrap\">10</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">+0.3~+0.5%</span>",
+          "<span style=\"white-space:nowrap\">14</span>",
+          "<span style=\"white-space:nowrap\">—</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">+0.2~+0.3%</span>",
+          "<span style=\"white-space:nowrap\">13</span>",
+          "<span style=\"white-space:nowrap\">9</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">0.0~+0.2%</span>",
+          "<span style=\"white-space:nowrap\">12</span>",
+          "<span style=\"white-space:nowrap\">8</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−0.2~0.0%</span>",
+          "<span style=\"white-space:nowrap\">10</span>",
+          "<span style=\"white-space:nowrap\">—</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−0.3~−0.2%</span>",
+          "<span style=\"white-space:nowrap\">8</span>",
+          "<span style=\"white-space:nowrap\">6</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−0.4~−0.3%</span>",
+          "<span style=\"white-space:nowrap\">6</span>",
+          "<span style=\"white-space:nowrap\">—</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−0.6~−0.4%</span>",
+          "<span style=\"white-space:nowrap\">6</span>",
+          "<span style=\"white-space:nowrap\">4</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−0.8~−0.6%</span>",
+          "<span style=\"white-space:nowrap\">4</span>",
+          "<span style=\"white-space:nowrap\">—</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−1.0~−0.8%</span>",
+          "<span style=\"white-space:nowrap\">2</span>",
+          "<span style=\"white-space:nowrap\">2</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−1.2~−1.0%</span>",
+          "<span style=\"white-space:nowrap\">1</span>",
+          "<span style=\"white-space:nowrap\">—</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">−1.5~−1.2%</span>",
+          "<span style=\"white-space:nowrap\">0 (하드 차단)</span>",
+          "<span style=\"white-space:nowrap\">1</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">≤ −1.5%</span>",
+          "<span style=\"white-space:nowrap\">차단</span>",
+          "<span style=\"white-space:nowrap\">0 (하드 차단)</span>"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>커트라인 민감도</b>(21건 재생 · 2단계 필터+레짐/시간 게이트 후): 60→7건 +1.59%p · <b>65~70→6건 +2.56%p</b> · 75→4건 +1.86%p · 80→3건 +2.09%p · 85→2건 +1.57%p → <b>70점</b> 채택. 커트라인은 이 표본에 맞춘 값이므로 12/29부터 최소 3~5거래일 무수정 관찰 후 재집계합니다."
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "⚙️ 청산 규칙 v3 (3단계)",
+      "tag": {
+       "kind": "count",
+       "html": "목표 +1.20% (순 +0.97%) · 손절 −0.77% · 분할 +0.80% 50% · 10분"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "3단계 청산 규칙입니다. <b>+0.80% 도달 시 50% 분할 익절 → 잔량 손절선 +0.25%</b>, <b>본전 스톱 +0.60%</b>, <b>트레일링 −0.40%(최고가 ≥ +0.80%)</b>, <b>시간청산 10분</b>입니다. 모든 퍼센트는 수수료·세금 전 <b>gross</b> 기준이며, 순수익은 0.23% 비용 차감 후입니다."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "규칙",
+        "2단계 (12/24~28)",
+        "3단계 v3 (12/28~)"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">목표 익절</span>",
+          "<span style=\"white-space:nowrap\">+1.73% gross (순 +1.50%)</span>",
+          "<b>+1.20% gross (순 +0.97%)</b>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">손절</span>",
+          "<span style=\"white-space:nowrap\">−0.77% gross (순 −1.00%)</span>",
+          "−0.77% gross 유지 (넓히면 손실만 커져 기각)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">부분익절</span>",
+          "<span style=\"white-space:nowrap\">없음</span>",
+          "<b>+0.80% 도달 시 50% 분할 익절 → 잔량 손절선 +0.25% gross로 상향</b>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">본전 스톱 arming</span>",
+          "<span style=\"white-space:nowrap\">+0.8% gross</span>",
+          "<b>+0.60% gross</b>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">트레일링</span>",
+          "<span style=\"white-space:nowrap\">없음</span>",
+          "<b>최고가 ≥ +0.80% gross 이면 손절선 = 최고가 × (1 − 0.40%)</b>"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">시간 청산</span>",
+          "<span style=\"white-space:nowrap\">20분</span>",
+          "<b>10분</b> (21건 중 17건이 10분 내 종료)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">동시 터치 처리</span>",
+          "<span style=\"white-space:nowrap\">손절 우선(보수적)</span>",
+          "동일 — 분할익절가·손절선 같은 봉 동시 터치도 손절 우선"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>변형 시험</b>(최종 6건 재생): 분할 없음 +2.12%p · 트레일 없음 +2.21%p · 본전 0.8% +1.80%p · 부분익절 후 잔량 손절 0% +2.44%p → 현행(분할+트레일+본전 0.6+잔량 +0.25) <b>+2.56%p</b>가 가장 좋습니다. 손절 −1.0%는 21건 전체 재생 −4.82%p로 악화(기존 −2.82%p)돼 −0.77%를 유지했습니다."
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "🔬 12/28 1틱 실측 & 21건 사후 시뮬레이션 근거",
+      "tag": {
+       "kind": "count",
+       "html": "1틱 ka10079 6종목 279페이지 · 21건 1분봉 재생 · 비용 0.23% 차감"
+      }
+     },
+     "blocks": [
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>12/28 6건 1틱(ka10079 · 통합 _AL · 45~93만 틱) 실측</b> — 틱 방향은 직전 틱 대비 가격 상승(+)/하락(−)으로 분류한 체결 방향 프록시입니다. 6건 중 5건이 <b>직전 1분 상승체결 비중 41~48%</b>(절반 미만), <b>엘티씨 7.8%</b>(5분 12.8%)는 매도 체결 일색이었습니다. 틱 직후 반응도 <b>30~60초 최고 +0.69~+1.04%</b>(한라캐스트 30초 +0.69 · 삼천당 +0.74 · 에스피지 +0.82 · 로보티즈 +1.04), <b>일중 MFE 최대 +1.04%</b>(로보티즈)로 2단계 목표(+1.7%)에 0.7%p 이상 못 미쳤습니다."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "종목 (시각)",
+        "직전 1분 틱 상승체결 비중",
+        "틱 직후 30초 최고",
+        "일중 MFE",
+        "결과 · 순손익"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">OCI홀딩스 09:13</span>",
+          "<span style=\"white-space:nowrap\">59.5%</span>",
+          "<span style=\"white-space:nowrap\">+0.26%</span>",
+          "<span style=\"white-space:nowrap\">+0.21%</span>",
+          "STOP −1.00%p"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">삼천당제약 09:31</span>",
+          "<span style=\"white-space:nowrap\">47.5%</span>",
+          "<span style=\"white-space:nowrap\">+0.74%</span>",
+          "<span style=\"white-space:nowrap\">+0.74%</span>",
+          "STOP −0.97%p"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">에스피지 09:35</span>",
+          "<span style=\"white-space:nowrap\">41.4%</span>",
+          "<span style=\"white-space:nowrap\">0.00%</span>",
+          "<span style=\"white-space:nowrap\">+0.82%</span>",
+          "STOP(본전) −0.23%p"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">로보티즈 09:41</span>",
+          "<span style=\"white-space:nowrap\">45.4%</span>",
+          "<span style=\"white-space:nowrap\">+0.35%</span>",
+          "<span style=\"white-space:nowrap\"><b>+1.04%</b></span>",
+          "STOP(본전) −0.23%p"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">한라캐스트 09:41</span>",
+          "<span style=\"white-space:nowrap\">41.7%</span>",
+          "<span style=\"white-space:nowrap\">+0.69%</span>",
+          "<span style=\"white-space:nowrap\">+0.76%</span>",
+          "STOP −0.99%p"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">엘티씨 10:00</span>",
+          "<span style=\"white-space:nowrap\"><b>7.8%</b></span>",
+          "<span style=\"white-space:nowrap\">0.00%</span>",
+          "<span style=\"white-space:nowrap\">0.00%</span>",
+          "STOP −0.97%p"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>21건 사후 시뮬레이션</b>(12/24 1분봉 ka10080 · 12/28 1분봉+1틱 · 비용 0.23% 차감). 1~2단계 실측 <b>−12.27%p(승률 9.5%)</b> → 3단계 v3 <b>+2.56%p(승률 33.3% · 6건)</b>로 개선."
+      },
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "단계 (21건 재생)",
+        "건수",
+        "승률",
+        "순수익 합계",
+        "평균"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "전: 1~2단계 실측 21건 (기존 청산)",
+          "<span style=\"white-space:nowrap\">21</span>",
+          "<span style=\"white-space:nowrap\">9.5%</span>",
+          "<span style=\"white-space:nowrap\"><b>−12.27%p</b></span>",
+          "<span style=\"white-space:nowrap\">−0.58%p</span>"
+         ]
+        },
+        {
+         "cells": [
+          "1) 2단계 하드필터 A+B+C 소급",
+          "<span style=\"white-space:nowrap\">9</span>",
+          "<span style=\"white-space:nowrap\">22.2%</span>",
+          "<span style=\"white-space:nowrap\">−2.37%p</span>",
+          "<span style=\"white-space:nowrap\">−0.26%p</span>"
+         ]
+        },
+        {
+         "cells": [
+          "2) + 3단계 진입 게이트 (레짐·시간·배점≥70)",
+          "<span style=\"white-space:nowrap\">6</span>",
+          "<span style=\"white-space:nowrap\">33.3%</span>",
+          "<span style=\"white-space:nowrap\">+0.60%p</span>",
+          "<span style=\"white-space:nowrap\">+0.10%p</span>"
+         ]
+        },
+        {
+         "cells": [
+          "<b>3) + 3단계 청산 규칙 (최종안 v3)</b>",
+          "<span style=\"white-space:nowrap\"><b>6</b></span>",
+          "<span style=\"white-space:nowrap\"><b>33.3%</b></span>",
+          "<span style=\"white-space:nowrap\"><b>+2.56%p</b></span>",
+          "<span style=\"white-space:nowrap\"><b>+0.43%p</b></span>"
+         ]
+        },
+        {
+         "cells": [
+          "[참고] 청산 규칙만 21건 전체에",
+          "<span style=\"white-space:nowrap\">21</span>",
+          "<span style=\"white-space:nowrap\">14.3%</span>",
+          "<span style=\"white-space:nowrap\">−2.82%p</span>",
+          "<span style=\"white-space:nowrap\">−0.13%p</span>"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "<b>최종안 6건</b>: 지니언스 09:39 <b>+0.77%p</b>(분할 +0.85% → 잔량 목표) · 엔키화이트햇 09:40 <b>+0.80%p</b>(분할 +0.84% → 잔량 목표) · 삼천당제약 09:31 +0.26%p(분할 +0.74% → 잔량 손절) · 에스피지 09:35 +0.44%p(분할 +0.82% → 잔량 손절) · 로보티즈 09:41 +0.52%p(분할 +0.87% → 잔량 손절) · 한라캐스트 09:41 −0.23%p(본전 스톱, +0.80% 미달로 분할 없음)."
+      },
+      {
+       "t": "analysis",
+       "groups": [
+        {
+         "kind": "good",
+         "label": "배점이 승자를 갈랐다",
+         "items": [
+          "승자 2건(지니언스 09:39 92점 · 엔키화이트햇 09:40 90점)이 21건 중 최고점",
+          "12/28 6건은 시장 항목이 6~14/25로 눌렸고, 엘티씨는 추세·틱 5/15 (VWAP 아래 + 틱 상승비중 7.8%)로 63점·미달",
+          "12/24 현대모비스(90)·현대차(88)는 점수가 높아도 2단계 하드필터(추격 +0.43% · 3분봉 −0.15%)에 먼저 걸림 → 배점은 하드필터 뒤의 2차 관문"
+         ]
+        },
+        {
+         "kind": "gap",
+         "label": "한계 · 주의",
+         "items": [
+          "n=21(단일 2거래일) · 1분봉 단위 경계 재생(체결강도·호가 과거치는 조회 불가 → 12/28만 1틱·12/24는 1분봉 대체지표)",
+          "12/24는 2단계 필터 적용 전 신호라 A+B+C를 소급 적용해 재생",
+          "커트라인 70은 이 표본에 맞춘 값 → 12/29부터 최소 3~5거래일 무수정 관찰 후 재집계",
+          "과거 60분 시계열(체결강도·호가)은 조회 불가 → 신호 시점 스냅샷을 CSV(score·grade·score_detail·strength_5min·hoga_ratio·tick_upshare)에 누적"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "head": {
+      "title": "📜 튜닝 이력 타임라인 (1단계 → 2단계 → 3단계)",
+      "tag": {
+       "kind": "count",
+       "html": "12/24 1단계 → 12/28 2단계 → 12/28 22:00 3단계 v3"
+      }
+     },
+     "blocks": [
+      {
+       "t": "table",
+       "cls": "fac-table",
+       "head": [
+        "단계 · 날짜",
+        "적용 내용",
+        "실측 · 재생 결과"
+       ],
+       "rows": [
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">1단계 · 12/24</span>",
+          "장중 급등 1파 뒤 1~3분봉 첫 눌림 · 목표 +1.5% gross · 손절 −1.0% · 20분 · 3세션 1초 감시",
+          "실측 <b>15건</b> · 목표 2(13.3%) · <b>−7.88%p</b> (오전 −3.84%p · 오후 −4.04%p)"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">2단계 · 12/28</span>",
+          "A 3분봉 재지지 ≥+0.2%&양봉 · B 눌림 ≤2.0%·≤2봉 · C 1파 ≤6%·등락 ≤12%·추격 ≤0.4% · D 본전 스톱 +0.8%",
+          "실측 <b>6건</b> 전부 STOP · <b>−4.39%p</b> · 본전 스톱 2건(에스피지·로보티즈 −0.23%p) · 오후 0건"
+         ]
+        },
+        {
+         "cells": [
+          "<span style=\"white-space:nowrap\">3단계 · 12/28 22:00 (v3 · 현재)</span>",
+          "시장 신호등(하드 게이트) + 100점 진입 배점(🟢70↑/🟡55~69/🔴<55) + 청산 규칙 v3(목표 +1.20% · 분할 +0.80% 50% · 본전 +0.60% · 트레일 −0.40% · 10분)",
+          "21건 사후 재생 <b>−12.27%p(9.5%) → +2.56%p(33.3% · 6건)</b> · 12/29부터 실전 관찰"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "cls": "card-sub",
+       "html": "실측 누적(12/24 15건 + 12/28 6건 = <b>21건</b>): 목표 2 · 손절 17 · 시간종료 2 · 승률 9.5% · 누적 <b>−12.27%p</b>(평균 −0.58%p). 12/28까지의 매매 내역은 <b>12/28 오전 결과 · 누적 21건 · 12/24 1단계 결과 · 2단계 튜닝안 (A+B+C+D)</b> 화면에 그대로 보존되어 있습니다."
       }
      ]
     }
