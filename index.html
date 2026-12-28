@@ -5492,6 +5492,14 @@ body.auth-locked #adminPageSection { display: none !important; }
       val: (val === null || val === undefined) ? "" : String(val).trim()
     };
   }
+  /* 조각 끝의 배점 표기 '[10/10]' · '[3/8]' · '[3/7]' (선택 '점')을 분리한다 — 눌림목 사전점수 25점 세부 배점
+     예: "전일 흐름 1일차 (12/24 −0.36%) [10/10]" → { body: "1일차 (12/24 −0.36%)", score: "10/10" } */
+  function candSplitScoreTag(s) {
+    var raw = String(s === null || s === undefined ? "" : s).trim();
+    var m = raw.match(/^(.*?)\s*\[\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)\s*(?:점)?\s*\]\s*$/);
+    if (!m) return { body: raw, score: "" };
+    return { body: m[1].trim(), score: m[2] + "/" + m[3] };
+  }
   function candStripReasonHeader(raw) {
     var s = String(raw || "").trim();
     var re = /^(?:📌\s*눌림목 선정 이유|⚡\s*종가매수 선정 이유|✅\s*매수완료(?:\(종료\))?|✅\s*종가매수 체결(?:\(종료\))?)\s*(?:·\s*)?/;
@@ -5523,7 +5531,8 @@ body.auth-locked #adminPageSection { display: none !important; }
         out.chips.push(candChip("야선·미선", (yTime ? yTime + " " : "") + candCleanDots(txt), val));
       }
     } else if (/^윗꼬리/.test(s)) {
-      out.chips.push(candChip("윗꼬리", candCleanDots(s.replace(/^윗꼬리\s*/, ""))));
+      var us = candSplitScoreTag(s.replace(/^윗꼬리\s*/, ""));
+      out.chips.push(candChip("윗꼬리", candCleanDots(us.body), us.score));
     }
     if (tailTarget) out.chips.push(candChip("익일 타점", candCleanDots(tailTarget)));
   }
@@ -5588,9 +5597,18 @@ body.auth-locked #adminPageSection { display: none !important; }
       out.chips.push(candChip("체결시각", m[2].trim(), m[1]));
       return;
     }
-    // 3) 전일 흐름
+    // 3) 전일 흐름 — 배점 표기가 있으면 "10/10"을 우측 상단 값으로, 아래줄은 "1일차 (12/24 −0.36%)"
     if ((m = seg.match(/^전일\s*흐름\s*(.+)$/))) {
       var fv = m[1].trim(), fval = "";
+      var fsc = candSplitScoreTag(fv);
+      if (fsc.score) {
+        fv = fsc.body;
+        fval = fsc.score;
+        var fdm = fv.match(/^(.+?)\s*\(\s*(\d{1,2}\/\d{1,2})\s*([+\-−]?\d+(?:\.\d+)?%)\s*\)\s*$/);
+        if (fdm) fv = fdm[1].trim() + " (" + fdm[2] + " " + fdm[3] + ")";
+        out.chips.push(candChip("전일흐름", candCleanDots(fv), fval));
+        return;
+      }
       var fm = fv.match(/^(.+?)\s*\((\d{1,2}\/\d{1,2})\s*([+\-−]?\d+(?:\.\d+)?%)\)\s*$/);
       if (fm) { fv = fm[1].trim() + " (" + fm[2] + ")"; fval = fm[3]; }
       else if ((fm = fv.match(/^(.+?)\s+([+\-−]?\d+(?:\.\d+)?%)\s*$/))) { fv = fm[1].trim(); fval = fm[2]; }
@@ -5608,6 +5626,12 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
     if ((m = seg.match(/^기준봉\s*(.+)$/))) {
       var bv = m[1].trim(), bval = "";
+      var bsc = candSplitScoreTag(bv);
+      if (bsc.score) {
+        /* 사전점수 세부 배점 표기: "기준봉 +7.90%·1,623억 [3/7]" → val "3/7", 아래줄 "+7.90% · 1,623억" */
+        out.chips.push(candChip("기준봉", candCleanDots(bsc.body), bsc.score));
+        return;
+      }
       var bm = bv.match(/^([+\-−]?\d+(?:\.\d+)?%)\s*·?\s*(.*)$/);
       if (bm) { bval = bm[1]; bv = bm[2].replace(/\s*·\s*/g, " · ").trim(); }
       out.chips.push(candChip("기준봉", candCleanDots(bv), bval));
