@@ -5362,7 +5362,10 @@ body.auth-locked #adminPageSection { display: none !important; }
     reload: reloadApp,
     loadPermittedData: loadPermittedData,
     normalizeAllowedTabs: normalizeAllowedTabs,
-    isStarted: function () { return appState.started; }
+    isStarted: function () { return appState.started; },
+    // 세션 토큰이 갱신되면 데이터 요청(reload 등)이 최신 토큰을 쓰도록 동기화
+    setToken: function (token) { if (token) appState.token = token; },
+    getToken: function () { return appState.token; }
   };
 })();
 </script>
@@ -5428,6 +5431,9 @@ body.auth-locked #adminPageSection { display: none !important; }
   var SB_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
   var SB_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
   var STORAGE_KEY = "stock_board_sb_session_v1";
+  var ADMIN_REFRESH_INTERVAL_MS = 25 * 60 * 1000; // 어드민 자동 세션 갱신 주기 (25분)
+  var ADMIN_STALE_MS = 15 * 60 * 1000;            // 마지막 갱신 후 15분 이상 지났으면 즉시 갱신
+  var ADMIN_EXP_MARGIN_MS = 10 * 60 * 1000;       // access_token 만료까지 10분 이내면 즉시 갱신
   var TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑" };
   var TAB_ORDER = ["market", "swing", "scalp"];
 
@@ -5472,7 +5478,7 @@ body.auth-locked #adminPageSection { display: none !important; }
   var accountMsgEl = document.getElementById("authAccountMsg");
   var tabs = document.querySelectorAll("[data-auth-mode]");
   var mode = "login";
-  var STATE = { session: null, perm: null };
+  var STATE = { session: null, perm: null, lastRefreshAt: 0 };
   var toastTimer = null;
 
   function toast(msg) {
@@ -5492,6 +5498,122 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
       else localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
+  }
+
+  /* ---------------- 세션 자동 갱신 (refresh_token) ---------------- */
+  var refreshInFlight = null;
+  var adminKeepAliveTimer = null;
+
+  function parseJwtExpMs(token) {
+    try {
+      var parts = String(token || "").split(".");
+      if (parts.length < 2) return 0;
+      var b = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      var payload = JSON.parse(atob(b));
+      return payload && payload.exp ? payload.exp * 1000 : 0;
+    } catch (e) { return 0; }
+  }
+
+  function applyRefreshedSession(sess) {
+    if (!sess || !sess.access_token) return;
+    STATE.session = sess;
+    STATE.lastRefreshAt = Date.now();
+    saveSession(sess);
+    // 메인 앱(__STOCK_APP)이 들고 있는 데이터 요청용 토큰도 최신으로 동기화
+    if (window.__STOCK_APP && typeof window.__STOCK_APP.setToken === "function") {
+      try { window.__STOCK_APP.setToken(sess.access_token); } catch (e) {}
+    }
+  }
+
+  function performTokenRefresh(baseSession) {
+    var s = baseSession || STATE.session || loadSession();
+    if (!s || !s.refresh_token) return Promise.resolve(null);
+    return fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (!d || !d.access_token) return null;
+        var refreshed = {
+          access_token: d.access_token,
+          refresh_token: d.refresh_token || s.refresh_token,
+          user: d.user || s.user
+        };
+        applyRefreshedSession(refreshed);
+        return refreshed;
+      });
+    }).catch(function () { return null; });
+  }
+
+  // 공통 세션 갱신 — 동시 호출은 하나의 요청으로 합친다(리프레시 토큰 회전 충돌 방지)
+  function refreshSession(baseSession) {
+    if (refreshInFlight) return refreshInFlight;
+    var s = baseSession || STATE.session || loadSession();
+    if (!s || !s.refresh_token) return Promise.resolve(null);
+    refreshInFlight = performTokenRefresh(s).then(function (res) {
+      refreshInFlight = null;
+      return res;
+    }, function () {
+      refreshInFlight = null;
+      return null;
+    });
+    return refreshInFlight;
+  }
+
+  /* ---------------- 어드민 자동 세션 유지 ---------------- */
+  function isAdmin() { return !!(STATE.perm && STATE.perm.is_admin); }
+  function currentSession() { return STATE.session || loadSession(); }
+  function isAdminSession() {
+    if (!isAdmin()) return false;
+    var s = currentSession();
+    return !!(s && s.refresh_token);
+  }
+  function stopAdminKeepAlive() {
+    if (adminKeepAliveTimer) { clearInterval(adminKeepAliveTimer); adminKeepAliveTimer = null; }
+  }
+  function startAdminKeepAlive() {
+    if (!isAdminSession() || adminKeepAliveTimer) return;
+    adminKeepAliveTimer = setInterval(function () {
+      if (!isAdminSession()) { stopAdminKeepAlive(); return; }
+      refreshSession();
+    }, ADMIN_REFRESH_INTERVAL_MS);
+  }
+  function maybeRefreshAdminSession() {
+    if (!isAdminSession() || refreshInFlight) return;
+    var s = currentSession();
+    if (!s || !s.refresh_token) return;
+    var now = Date.now();
+    var last = STATE.lastRefreshAt || 0;
+    var expMs = parseJwtExpMs(s.access_token);
+    var stale = last > 0 && (now - last >= ADMIN_STALE_MS);
+    var expiringSoon = expMs > 0 && (expMs - now <= ADMIN_EXP_MARGIN_MS);
+    if (!stale && !expiringSoon) return;
+    refreshSession();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) maybeRefreshAdminSession();
+  });
+  window.addEventListener("focus", function () { maybeRefreshAdminSession(); });
+
+  /* 어드민 RPC 공통 호출 — 401이면 토큰을 1회 갱신해 새 토큰으로 재시도 */
+  function adminApiJson(path, body, tokenOverride) {
+    var s = currentSession();
+    var firstToken = tokenOverride || (s && s.access_token) || "";
+    function call(token) {
+      return apiJson(SB_URL + path, { method: "POST", headers: authHeaders(token), body: body });
+    }
+    return call(firstToken).then(function (r) {
+      if (r.status === 401 && isAdmin()) {
+        return refreshSession().then(function (refreshed) {
+          if (!refreshed || !refreshed.access_token) return r;
+          return call(refreshed.access_token);
+        });
+      }
+      return r;
+    });
   }
 
   function escapeHtml(str) {
@@ -5575,6 +5697,7 @@ body.auth-locked #adminPageSection { display: none !important; }
         headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token }
       }).catch(function () {});
     }
+    stopAdminKeepAlive();
     saveSession(null);
     // 잠금 화면으로 완전 초기화 (렌더된 메뉴·데이터 제거)
     try { location.replace(location.pathname + location.search); }
@@ -5740,17 +5863,8 @@ body.auth-locked #adminPageSection { display: none !important; }
         });
       }
       if (res.status === 401 && s.refresh_token) {
-        return fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": SB_KEY },
-          body: JSON.stringify({ refresh_token: s.refresh_token })
-        }).then(function (r2) {
-          if (!r2.ok) return null;
-          return r2.json().then(function (d) {
-            if (d && d.access_token) return { access_token: d.access_token, refresh_token: d.refresh_token || s.refresh_token, user: d.user || s.user };
-            return null;
-          });
-        }).catch(function () { return null; });
+        // refresh 성공 시 refreshSession 내부에서 STATE.session 반영 + saveSession(refreshed)까지 수행
+        return refreshSession(s);
       }
       return null;
     }).catch(function () { return null; });
@@ -5787,10 +5901,12 @@ body.auth-locked #adminPageSection { display: none !important; }
     return fetchMyPermissions(session.access_token).then(function (r) {
       if (r.status === 404) {
         // Supabase SQL(권한 함수) 미적용 → 안전하게 잠금 유지 + 안내
+        stopAdminKeepAlive();
         showGate("⚠️ DB 권한 설정 확인 필요 — Supabase 권한 설정(SQL)이 아직 적용되지 않았습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요.");
         return;
       }
       if (!r.ok || !r.data || r.data.authenticated !== true) {
+        stopAdminKeepAlive();
         saveSession(null);
         STATE.session = null;
         STATE.perm = null;
@@ -5800,12 +5916,18 @@ body.auth-locked #adminPageSection { display: none !important; }
       }
       var perm = r.data;
       STATE.perm = perm;
+      if (perm.is_admin) {
+        STATE.lastRefreshAt = Date.now();
+        startAdminKeepAlive();
+      } else {
+        stopAdminKeepAlive();
+      }
       renderAuthArea(session);
       if (typeof window.__STOCK_APP === "undefined") return;
       return window.__STOCK_APP.start(perm, session.access_token).then(function () {
         hideGate();
         routeAfterBoot(perm);
-        if (perm.is_admin) checkNewMembers(session.access_token);
+        if (perm.is_admin) checkNewMembers();
       }).catch(function (err) {
         if (err && err.message === "NO_TABS") {
           showGate("열람할 수 있는 메뉴가 아직 없습니다. 관리자에게 문의해 주세요.");
@@ -5831,11 +5953,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     adminRefreshBtn.disabled = true;
     adminPageMsg.style.color = "#475569";
     adminPageMsg.textContent = "회원 현황 불러오는 중...";
-    return apiJson(SB_URL + "/rest/v1/rpc/admin_list_members", {
-      method: "POST",
-      headers: authHeaders(s.access_token),
-      body: "{}"
-    }).then(function (r) {
+    return adminApiJson("/rest/v1/rpc/admin_list_members", "{}").then(function (r) {
       adminRefreshBtn.disabled = false;
       if (!r.ok || !Array.isArray(r.data)) {
         adminRowsCache = [];
@@ -5934,11 +6052,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     if (!s || !s.access_token) return;
     btn.disabled = true;
     btn.textContent = "저장 중...";
-    apiJson(SB_URL + "/rest/v1/rpc/admin_update_member", {
-      method: "POST",
-      headers: authHeaders(s.access_token),
-      body: JSON.stringify({ p_user_id: uid, p_tier: tier, p_allowed_tabs: picked, p_mark_seen: true })
-    }).then(function (r) {
+    adminApiJson("/rest/v1/rpc/admin_update_member", JSON.stringify({ p_user_id: uid, p_tier: tier, p_allowed_tabs: picked, p_mark_seen: true })).then(function (r) {
       btn.disabled = false;
       btn.textContent = "저장";
       if (!r.ok) {
@@ -6008,11 +6122,7 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   /* ---------------- 🔔 관리자 신규 회원가입 팝업 ---------------- */
   function checkNewMembers(token) {
-    apiJson(SB_URL + "/rest/v1/rpc/admin_list_members", {
-      method: "POST",
-      headers: authHeaders(token),
-      body: "{}"
-    }).then(function (r) {
+    adminApiJson("/rest/v1/rpc/admin_list_members", "{}", token).then(function (r) {
       if (!r.ok || !Array.isArray(r.data)) return;
       adminRowsCache = r.data;
       var unseen = r.data.filter(function (m) { return m.admin_seen === false; });
@@ -6041,11 +6151,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     newMemberCloseBtn.disabled = true;
     newMemberMsg.className = "auth-msg";
     newMemberMsg.textContent = "확인 처리 중...";
-    apiJson(SB_URL + "/rest/v1/rpc/admin_mark_all_seen", {
-      method: "POST",
-      headers: authHeaders(s.access_token),
-      body: "{}"
-    }).then(function (r) {
+    adminApiJson("/rest/v1/rpc/admin_mark_all_seen", "{}").then(function (r) {
       newMemberAckBtn.disabled = false;
       newMemberCloseBtn.disabled = false;
       if (!r.ok) {
@@ -6108,6 +6214,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     showGate("");
     validateSession(cur).then(function (sess) {
       if (!sess) {
+        stopAdminKeepAlive();
         saveSession(null);
         STATE.session = null;
         renderAuthArea(null);
