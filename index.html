@@ -2342,8 +2342,9 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   .fac-table td:nth-child(3)::before { content: "주 분야 · "; }
   .fac-table td:nth-child(4)::before { content: "미국 네트워크 · "; }
   .fac-table td:nth-child(5)::before { content: "추천 · "; }
-  /* 주식 보드(눌림목) 탭 표에는 바이오용 라벨(랩·주 분야…)을 붙이지 않는다 (2026-12-27) */
-  #panelSwing .fac-table td:nth-child(n+2)::before { content: none; }
+  /* 주식 보드(눌림목·스캘핑) 탭 표에는 바이오용 라벨(랩·주 분야…)을 붙이지 않는다 (2026-12-27, 스캘핑 2026-12-28 추가) */
+  #panelSwing .fac-table td:nth-child(n+2)::before,
+  #panelScalping .fac-table td:nth-child(n+2)::before { content: none; }
 }
 .fac-combos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 @media (min-width: 680px) { .fac-combos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
