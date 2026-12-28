@@ -5477,20 +5477,22 @@ body.auth-locked #adminPageSection { display: none !important; }
     });
   }
 
-  /* ⚡ 종가매수 후보 카드 — action_tag='종가매수후보'(또는 category='closing') 행 */
+  /* ⚡ 종가매수 후보 카드 — action_tag='종가매수후보'(또는 category='closing') 행 · 체결 시 같은 행이 '매수완료'(reason '✅ 종가매수 …') */
   function candClosingCardObjs(dt) {
     var g = CAND_STATE.byDate[dt] || { pullback: [], closing: [], surge: [] };
     return (g.closing || []).map(function (r) {
-      var reasonTxt = String(r.reason || "").replace(/^⚡\s*종가매수 선정 이유\s*·\s*/, "");
+      var at = String(r.action_tag || "").trim();
+      var isDone = (at === "매수완료" || at === "종가매수완료");
+      var reasonTxt = String(r.reason || "").replace(/^(?:⚡\s*종가매수 선정 이유|✅\s*종가매수 체결(?:\(종료\))?)\s*·\s*/, "");
       return {
         name: candFmtStock(r),
         priceHtml: esc(candFmtPriceInfo(r)),
         totalText: "",
-        judge: String(r.action_tag || "종가매수후보").trim(),
-        judgeCls: "is-close",
+        judge: at || "종가매수후보",
+        judgeCls: isDone ? "is-done" : "is-close",
         scores: [],
         note: reasonTxt,
-        noteLabel: "⚡ 종가매수 선정 이유"
+        noteLabel: isDone ? "✅ 종가매수 체결" : "⚡ 종가매수 선정 이유"
       };
     });
   }
@@ -5699,8 +5701,10 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (!byDate[dt]) { byDate[dt] = { pullback: [], closing: [], surge: [] }; dates.push(dt); }
       var cat = String(r.category || "").trim();
       var at = String(r.action_tag || "").trim();
-      // 종가매수 후보: category='closing' 또는 action_tag='종가매수후보' (CHECK 제약이 pullback/surge만 허용하므로 action_tag로 구분)
-      if (cat === "closing" || (cat === "pullback" && at === "종가매수후보")) {
+      // 종가매수 후보: category='closing' 또는 action_tag='종가매수후보'(체결 시 '매수완료' + reason '✅ 종가매수 …')
+      // (CHECK 제약이 pullback/surge만 허용하므로 action_tag로 구분)
+      if (cat === "closing" || at.indexOf("종가매수") === 0 ||
+          (cat === "pullback" && at === "매수완료" && /^✅\s*종가매수/.test(String(r.reason || "")))) {
         if (r.stock_code) byDate[dt].closing.push(r);
       } else if (cat === "pullback") {
         if (r.stock_code) byDate[dt].pullback.push(r);
