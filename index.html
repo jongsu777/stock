@@ -1428,6 +1428,39 @@ main { min-width: 0; }
   .cand-date-select { min-height: 42px; }
   .cand-datebar-cur { font-size: 12px; }
 }
+/* ===== 매매원칙 시간대별 탭 (subtabs) — cand-date-pill 알약 스타일과 조화 ===== */
+.principle-tabs { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.principle-tabbar {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+.principle-tabbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.principle-tabbar-label { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.principle-tabbar-cur { font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+.principle-tab-pills { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+.principle-tab-pill { white-space: normal; text-align: center; line-height: 1.25; height: auto; padding-top: 7px; padding-bottom: 7px; }
+.principle-tab-pane { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.principle-tab-pane[hidden] { display: none; }
+.principle-tab-pane > .cand-subbox { margin-top: 0; }
+.principle-tabs .count-tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 600px) {
+  .principle-tabbar { padding: 12px 13px 13px; border-radius: 18px; }
+  .principle-tab-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .principle-tab-pills .principle-tab-pill { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; font-size: 13px; white-space: normal; line-height: 1.25; }
+  .principle-tab-pills .principle-tab-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (prefers-color-scheme: dark) {
+  .principle-tabbar { background: var(--card); }
+}
 .sec-title {
   margin: 8px 2px 0;
   font-size: 15px;
@@ -3710,6 +3743,32 @@ body.auth-locked #adminPageSection { display: none !important; }
           (s.desc ? '<div class="rf-desc">' + s.desc + '</div>' : '') +
           '</div>';
       }).join("") + '</div>';
+    }
+    if (t === "subtabs") {
+      var stabs = b.tabs || [];
+      var suid = attr(b.id || "subtabs");
+      var sh = '<div class="principle-tabs" data-subtabs="' + suid + '">';
+      sh += '<div class="principle-tabbar">';
+      sh += '<div class="principle-tabbar-top">' +
+            '<span class="principle-tabbar-label">' + esc(b.label || "시간대별 탭") + '</span>' +
+            '<span class="principle-tabbar-cur" data-subtab-cur>' + esc((stabs[0] && stabs[0].label) || "") + '</span></div>';
+      sh += '<div class="cand-date-pills principle-tab-pills" role="tablist" aria-label="' + attr(b.aria || "시간대별 탭") + '">';
+      stabs.forEach(function (tb, i) {
+        var on = i === 0;
+        var pid = "ptab-" + suid + "-" + attr(tb.id);
+        sh += '<button type="button" class="cand-date-pill principle-tab-pill' + (on ? ' active' : '') + '" id="' + pid + '-tab"' +
+              ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-controls="' + pid + '" tabindex="' + (on ? '0' : '-1') + '"' +
+              ' data-subtab-btn="' + attr(tb.id) + '" data-subtab-label="' + attr(tb.label || '') + '">' + esc(tb.label || '') + '</button>';
+      });
+      sh += '</div></div>';
+      stabs.forEach(function (tb, i) {
+        var on = i === 0;
+        var pid = "ptab-" + suid + "-" + attr(tb.id);
+        sh += '<div class="principle-tab-pane" role="tabpanel" id="' + pid + '" aria-labelledby="' + pid + '-tab" data-subtab-pane="' + attr(tb.id) + '"' + (on ? '' : ' hidden') + '>' +
+              (tb.blocks || []).map(function (cb) { return isCard(cb) ? cardHtml(cb, tab) : blockHtml(cb, tab); }).join("") +
+              '</div>';
+      });
+      return sh + '</div>';
     }
     if (t === "surge_filter") return surgeFilterHtml(b);
     if (t === "subbox") {
@@ -6382,6 +6441,50 @@ body.auth-locked #adminPageSection { display: none !important; }
     if (t && t.matches && t.matches("[data-cand-date-select]")) {
       if (t.value) candSetDate(t.value);
     }
+  });
+
+  /* 매매원칙 시간대별 탭 (subtabs) — 탭 버튼 클릭·키보드(←/→/Home/End)로 패널 전환 */
+  function subtabActivate(wrap, id, focusBtn) {
+    if (!wrap || !id) return;
+    var btns = wrap.querySelectorAll("[data-subtab-btn]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-subtab-btn") === id;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-selected", on ? "true" : "false");
+      btns[i].setAttribute("tabindex", on ? "0" : "-1");
+      if (on && focusBtn) btns[i].focus();
+    }
+    var panes = wrap.querySelectorAll("[data-subtab-pane]");
+    for (var j = 0; j < panes.length; j++) {
+      var show = panes[j].getAttribute("data-subtab-pane") === id;
+      if (show) panes[j].removeAttribute("hidden"); else panes[j].setAttribute("hidden", "");
+    }
+    var cur = wrap.querySelector("[data-subtab-cur]");
+    var act = wrap.querySelector('[data-subtab-btn="' + id + '"]');
+    if (cur && act) cur.textContent = act.getAttribute("data-subtab-label") || "";
+  }
+  document.addEventListener("click", function (e) {
+    var sb = e.target && e.target.closest ? e.target.closest("[data-subtab-btn]") : null;
+    if (!sb) return;
+    subtabActivate(sb.closest(".principle-tabs"), sb.getAttribute("data-subtab-btn"), false);
+  });
+  document.addEventListener("keydown", function (e) {
+    var sb = e.target && e.target.closest ? e.target.closest("[data-subtab-btn]") : null;
+    if (!sb) return;
+    var k = e.key;
+    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
+    var wrap = sb.closest(".principle-tabs");
+    if (!wrap) return;
+    var btns = Array.prototype.slice.call(wrap.querySelectorAll("[data-subtab-btn]"));
+    var idx = btns.indexOf(sb);
+    if (idx < 0) return;
+    var nx = idx;
+    if (k === "ArrowRight") nx = (idx + 1) % btns.length;
+    else if (k === "ArrowLeft") nx = (idx - 1 + btns.length) % btns.length;
+    else if (k === "Home") nx = 0;
+    else nx = btns.length - 1;
+    e.preventDefault();
+    subtabActivate(wrap, btns[nx].getAttribute("data-subtab-btn"), true);
   });
 
   window.__applySwingCandidates = function (embObj, candRows, scoreRows) {
