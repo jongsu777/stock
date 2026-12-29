@@ -5368,11 +5368,16 @@ body.auth-locked #adminPageSection { display: none !important; }
       }
       if (tr.result_status === "OPEN") {
         openList.push(tr);
-        openBuyAmt += Number(tr.buy_amount) || 0;
+        // 부분 분할 익절(tp3 등)이 기록된 보유 행: sell_qty만큼은 이미 매도 → 잔여 수량·잔여 원가로 평가하고 realized_pnl은 실현 손익에 합산
+        var partSoldQty = Number(tr.sell_qty) || 0;
+        var partRemQty = Math.max(0, (Number(tr.buy_qty) || 0) - partSoldQty);
+        var partRemCost = Math.max(0, (Number(tr.buy_amount) || 0) - partSoldQty * (Number(tr.buy_price) || 0));
+        openBuyAmt += partRemCost;
+        totalRealized += Number(tr.realized_pnl) || 0;
         var q = quotesMap[String(tr.stock_code || "").trim()];
-        var evalPnl = (q && q.price > 0 && Number(tr.buy_price) > 0 && Number(tr.buy_qty) > 0)
-          ? Math.round((q.price - Number(tr.buy_price)) * Number(tr.buy_qty))
-          : (Number(tr.realized_pnl) || 0);
+        var evalPnl = (q && q.price > 0 && Number(tr.buy_price) > 0 && partRemQty > 0)
+          ? Math.round((q.price - Number(tr.buy_price)) * partRemQty)
+          : 0;
         openEvalPnl += evalPnl;
       } else {
         closed.push(tr);
@@ -5427,8 +5432,9 @@ body.auth-locked #adminPageSection { display: none !important; }
     var weekRangeLabel = fmtDateShort(weekStartStr) + "~" + todayShort;
     var monthRangeLabel = fmtDateShort(monthStartStr) + "~" + todayShort;
 
-    function calcPeriod(items) {
+    function calcPeriod(items, extraPnl) {
       var pnl = 0, w = 0, l = 0;
+      var extra = Number(extraPnl) || 0;
       var sumDays = 0, sumAmt = 0, sumAllPct = 0, sumWinPct = 0, sumLossPct = 0;
       items.forEach(function (tr) {
         pnl += Number(tr.realized_pnl) || 0;
@@ -5440,14 +5446,15 @@ body.auth-locked #adminPageSection { display: none !important; }
         else if (tr.result_status === "LOSS") { l++; sumLossPct += pct; }
       });
       var cnt = w + l;
+      var pnlShown = pnl + extra;
       var wr = cnt > 0 ? ((w / cnt) * 100).toFixed(1) : "0.0";
       var avgDays = cnt > 0 ? (sumDays / cnt).toFixed(1) + "일" : "—";
       var avgAmt = cnt > 0 ? fmtNum(Math.round(sumAmt / cnt)) + "원" : "—";
       var avgWin = w > 0 ? fmtSignedPct(sumWinPct / w) : "—";
       var avgLoss = l > 0 ? fmtSignedPct(sumLossPct / l) : "—";
       var avgAll = cnt > 0 ? fmtSignedPct(sumAllPct / cnt) + " (" + fmtSignedWon(pnl / cnt) + ")" : "—";
-      var line1 = cnt > 0
-        ? fmtSignedWon(pnl) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%)"
+      var line1 = (cnt > 0 || extra !== 0)
+        ? fmtSignedWon(pnlShown) + " (" + w + "승 " + l + "패 · 승률 " + wr + "%" + (extra !== 0 ? " · 부분익절 " + fmtSignedWon(extra) + " 포함" : "") + ")"
         : "0원 (0승 0패 · 승률 0.0%)";
       var line2 = '<div style="margin-top:6px;font-size:12px;font-weight:500;color:var(--quiet);line-height:1.6;">' +
         '평균보유 ' + avgDays + ' · 평균거래 ' + avgAmt + '<br>' +
@@ -5470,10 +5477,44 @@ body.auth-locked #adminPageSection { display: none !important; }
       var sd = String(tr.sell_date).slice(0, 10);
       return sd >= monthStartStr && sd <= todayStr;
     });
+    // 부분 분할 익절(보유 중 OPEN 행의 realized_pnl)은 updated_at 날짜(부분익절 처리일) 기준으로 기간 합계에 가산
+    function partialKstDate(iso) {
+      if (!iso) return "";
+      var t = Date.parse(iso);
+      if (isNaN(t)) return String(iso).slice(0, 10);
+      return new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+    }
+    var partialItems = openList.filter(function (tr) { return (Number(tr.realized_pnl) || 0) !== 0; });
+    function partialSum(items) {
+      var s = 0;
+      items.forEach(function (tr) { s += Number(tr.realized_pnl) || 0; });
+      return s;
+    }
+    var dailyPartial = partialItems.filter(function (tr) { return partialKstDate(tr.updated_at) === dailyRefStr; });
+    var weeklyPartial = partialItems.filter(function (tr) { var d = partialKstDate(tr.updated_at); return d && d >= weekStartStr && d <= todayStr; });
+    var monthlyPartial = partialItems.filter(function (tr) { var d = partialKstDate(tr.updated_at); return d && d >= monthStartStr && d <= todayStr; });
 
     if (viewObj.blocks[0].head && viewObj.blocks[0].head.tag) {
       viewObj.blocks[0].head.tag.html = "현재시드 " + fmtNum(currentSeed) + "원";
     }
+    var openDetail = "";
+    if (openList.length) {
+      var detailLines = openList.map(function (tr) {
+        var dSold = Number(tr.sell_qty) || 0;
+        var dRem = Math.max(0, (Number(tr.buy_qty) || 0) - dSold);
+        var dq = quotesMap[String(tr.stock_code || "").trim()];
+        var ds = tr.stock_name + " " + fmtNum(dRem) + "주 @" + fmtNum(tr.buy_price);
+        if (dq && dq.price > 0 && Number(tr.buy_price) > 0) {
+          ds += " · 평가 " + fmtNum(dq.price) + "원 (" + fmtSignedPct(((dq.price - Number(tr.buy_price)) / Number(tr.buy_price)) * 100) + ")";
+        }
+        if (dSold > 0) {
+          ds += " · 부분익절 " + fmtNum(dSold) + "주 @" + fmtNum(tr.sell_price) + " (" + fmtSignedWon(Number(tr.realized_pnl) || 0) + ")";
+        }
+        return ds;
+      });
+      openDetail = '<div style="margin-top:6px;font-size:12px;font-weight:500;color:var(--quiet);line-height:1.6;">' + detailLines.join("<br>") + '</div>';
+    }
+
     if (statsBlk) {
       statsBlk.items = [
         [
@@ -5482,19 +5523,19 @@ body.auth-locked #adminPageSection { display: none !important; }
         ],
         [
           "보유종목 (" + todayShort + ")",
-          openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedWon(openEvalPnl) + " · " + fmtSignedPct(openEvalPct) + ")"
+          openList.length + "종목 · 보유 " + fmtNum(openBuyAmt) + "원 · 평가 " + fmtNum(openEvalAmt) + "원 (" + fmtSignedWon(openEvalPnl) + " · " + fmtSignedPct(openEvalPct) + ")" + openDetail
         ],
         [
           "일일 실현손익 (" + dailyShort + ")",
-          calcPeriod(dailyItems)
+          calcPeriod(dailyItems, partialSum(dailyPartial))
         ],
         [
           "주간 실현손익 (" + weekRangeLabel + ")",
-          calcPeriod(weeklyItems)
+          calcPeriod(weeklyItems, partialSum(weeklyPartial))
         ],
         [
           "월간 실현손익 (" + monthRangeLabel + ")",
-          calcPeriod(monthlyItems)
+          calcPeriod(monthlyItems, partialSum(monthlyPartial))
         ]
       ];
     }
@@ -5516,12 +5557,16 @@ body.auth-locked #adminPageSection { display: none !important; }
       }
       var pnl = tr.realized_pnl;
       var pct = tr.return_pct;
+      var partialOpen = isOpen && (Number(tr.realized_pnl) || 0) !== 0;
       if (isOpen && q && q.price > 0 && Number(tr.buy_price) > 0 && Number(tr.buy_qty) > 0) {
-        pnl = Math.round((q.price - Number(tr.buy_price)) * Number(tr.buy_qty));
-        pct = ((q.price - Number(tr.buy_price)) / Number(tr.buy_price)) * 100;
+        var rowSoldQty = Number(tr.sell_qty) || 0;
+        var rowRemQty = Math.max(0, Number(tr.buy_qty) - rowSoldQty);
+        pnl = (Number(tr.realized_pnl) || 0) + Math.round((q.price - Number(tr.buy_price)) * rowRemQty);
+        var rowCost = Number(tr.buy_amount) || (Number(tr.buy_price) * Number(tr.buy_qty));
+        pct = rowCost > 0 ? (pnl / rowCost) * 100 : 0;
       }
       var pnlStr = (pnl === null || pnl === undefined) ? "—"
-        : ((pnl >= 0 ? "+" : "−") + fmtNum(Math.abs(pnl)) + "원" + (isOpen ? " (평가)" : ""));
+        : ((pnl >= 0 ? "+" : "−") + fmtNum(Math.abs(pnl)) + "원" + (isOpen ? (partialOpen ? " (보유)" : " (평가)") : ""));
       var statusLabel = tr.result_status === "WIN" ? " (승)" : (tr.result_status === "LOSS" ? " (패)" : " (보유)");
       var pctStr = (pct === null || pct === undefined) ? "보유중"
         : ((Number(pct) >= 0 ? "+" : "−") + Math.abs(Number(pct)).toFixed(2) + "%" + statusLabel);
