@@ -3230,6 +3230,79 @@ body.auth-locked #adminPageSection { display: none !important; }
   .sched-grid { grid-template-columns: minmax(0, 1fr); }
   .sched-grid .sched-card:last-child:nth-child(odd) { grid-column: auto; }
 }
+/* 🗓️ 매매루틴 — 상단 한눈 흐름도 (PC 5단 가로 · 화살표 → / 모바일 세로 스택) */
+.routine-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 12px;
+  min-width: 0;
+}
+.routine-flow-step {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--card);
+  border: 1.5px solid rgb(15 23 42 / .14);
+  border-radius: 14px;
+  padding: 11px 11px 12px;
+}
+.routine-flow-step.tone-amber { background: #fff7ed; border-color: #fed7aa; }
+.routine-flow-step.tone-blue { background: #f0f7ff; border-color: #bfdbfe; }
+.routine-flow-step.tone-teal { background: #ecfeff; border-color: #a5f3fc; }
+.routine-flow-step.tone-violet { background: #f5f3ff; border-color: #ddd6fe; }
+.routine-flow-step.tone-slate { background: #f8fafc; border-color: #e2e8f0; }
+.routine-flow-step .rf-time {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid rgb(15 23 42 / .10);
+  color: var(--text);
+  white-space: nowrap;
+}
+.routine-flow-step .rf-title { font-size: 12.5px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.routine-flow-step .rf-desc { font-size: 11.5px; font-weight: 500; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+.routine-flow-arrow { flex: 0 0 auto; align-self: center; font-size: 16px; font-weight: 800; color: var(--faint); line-height: 1; }
+.routine-flow code,
+.subview[data-sub="routine"] code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .92em;
+  background: rgb(15 23 42 / .06);
+  border-radius: 5px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+@media (prefers-color-scheme: dark) {
+  .routine-flow-step.tone-amber { background: rgba(234, 88, 12, 0.12); border-color: rgba(251, 146, 60, 0.38); }
+  .routine-flow-step.tone-blue { background: rgba(37, 99, 235, 0.12); border-color: rgba(96, 165, 250, 0.38); }
+  .routine-flow-step.tone-teal { background: rgba(8, 145, 178, 0.12); border-color: rgba(34, 211, 238, 0.38); }
+  .routine-flow-step.tone-violet { background: rgba(124, 58, 237, 0.14); border-color: rgba(167, 139, 250, 0.40); }
+  .routine-flow-step.tone-slate { background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.30); }
+  .routine-flow-step .rf-time { background: rgb(15 23 42 / .45); border-color: rgb(255 255 255 / .16); }
+  .routine-flow code,
+  .subview[data-sub="routine"] code { background: rgb(255 255 255 / .12); }
+}
+[data-theme="dark"] .routine-flow-step.tone-amber { background: rgba(234, 88, 12, 0.12); border-color: rgba(251, 146, 60, 0.38); }
+[data-theme="dark"] .routine-flow-step.tone-blue { background: rgba(37, 99, 235, 0.12); border-color: rgba(96, 165, 250, 0.38); }
+[data-theme="dark"] .routine-flow-step.tone-teal { background: rgba(8, 145, 178, 0.12); border-color: rgba(34, 211, 238, 0.38); }
+[data-theme="dark"] .routine-flow-step.tone-violet { background: rgba(124, 58, 237, 0.14); border-color: rgba(167, 139, 250, 0.40); }
+[data-theme="dark"] .routine-flow-step.tone-slate { background: rgba(148, 163, 184, 0.10); border-color: rgba(148, 163, 184, 0.30); }
+[data-theme="dark"] .routine-flow-step .rf-time { background: rgb(15 23 42 / .45); border-color: rgb(255 255 255 / .16); }
+[data-theme="dark"] .routine-flow code,
+[data-theme="dark"] .subview[data-sub="routine"] code { background: rgb(255 255 255 / .12); }
+@media (max-width: 899px) {
+  .routine-flow { flex-direction: column; gap: 2px; }
+  .routine-flow-arrow { transform: rotate(90deg); }
+  .routine-flow-step { flex: 0 0 auto; }
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3627,6 +3700,17 @@ body.auth-locked #adminPageSection { display: none !important; }
   function blockHtml(b, tab) {
     var t = b.t;
     if (t === "cand_datebar") return candDatebarHtml(b);
+    if (t === "routine_flow") {
+      var steps = b.items || [];
+      return '<div class="routine-flow" role="list" aria-label="' + attr(b.aria || "하루 매매루틴 흐름") + '">' + steps.map(function (s, i) {
+        return (i ? '<span class="routine-flow-arrow" aria-hidden="true">\u2192</span>' : '') +
+          '<div class="routine-flow-step' + (s.tone ? ' tone-' + attr(s.tone) : '') + '" role="listitem">' +
+          '<span class="rf-time">' + esc(s.time) + '</span>' +
+          '<div class="rf-title">' + (s.title || '') + '</div>' +
+          (s.desc ? '<div class="rf-desc">' + s.desc + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
     if (t === "surge_filter") return surgeFilterHtml(b);
     if (t === "subbox") {
       var kindCls = b.kind ? (" " + b.kind) : ((b.title && b.title.indexOf("눌림목") >= 0) ? " pull" : ((b.title && b.title.indexOf("장대양봉") >= 0) ? " yang" : ""));
