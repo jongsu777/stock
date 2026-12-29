@@ -782,6 +782,44 @@ body {
   }
 }
 .ph-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+/* ===== 상단 파란 히어로(.page-header.ph-hero) 우측 상단: 방문자 카운터 (총 방문자 · 금일 방문자) ===== */
+.ph-visitors {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 0;
+}
+.page-header.ph-hero .ph-visitors { display: inline-flex; }
+.ph-vis {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .78);
+  border: 1px solid rgb(37 99 235 / .22);
+  color: #1e3a8a;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ph-vis-label { font-weight: 600; color: #475569; }
+.ph-vis-num { font-weight: 800; color: #1d4ed8; letter-spacing: -0.01em; }
+@media (max-width: 639px) {
+  .ph-visitors { gap: 4px; }
+  .ph-vis { padding: 3px 8px; font-size: 11px; gap: 4px; }
+}
+@media (prefers-color-scheme: dark) {
+  .ph-vis { background: rgb(15 23 42 / .50); border-color: rgb(96 165 250 / .34); color: #bfdbfe; }
+  .ph-vis-label { color: #cbd5e1; }
+  .ph-vis-num { color: #93c5fd; }
+}
 .ph-btn {
   appearance: none;
   border: 1px solid rgb(15 23 42 / .14);
@@ -3234,6 +3272,10 @@ body.auth-locked #adminPageSection { display: none !important; }
     <section class="page-header" id="pageHeader" aria-label="현재 페이지">
       <div class="ph-top">
         <nav class="ph-crumbs" id="phCrumbs" aria-label="현재 위치"></nav>
+        <div class="ph-visitors" id="phVisitors" aria-label="방문자 수">
+          <span class="ph-vis"><span class="ph-vis-label">총 방문자</span><span class="ph-vis-num" id="phVisTotal">–</span></span>
+          <span class="ph-vis"><span class="ph-vis-label">금일 방문자</span><span class="ph-vis-num" id="phVisToday">–</span></span>
+        </div>
         <div class="ph-actions" id="phActions"></div>
       </div>
       <h2 class="ph-title" id="phTitle"></h2>
@@ -7455,6 +7497,54 @@ body.auth-locked #adminPageSection { display: none !important; }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !pop.hidden) hidePop();
   });
+})();
+</script>
+<script>
+/* ===== 방문자 카운터: 일일 순방문자(브라우저 기준, KST 날짜 · 같은 브라우저는 하루 1회 집계) ===== */
+(function () {
+  "use strict";
+  var SITE = "stock";
+  var SB_URL = "https://yrgszrdhasikgwoksafl.supabase.co";
+  var SB_KEY = "sb_publishable_R-MoSeRkTvjXtC4s4Dmfnw_lwL6Rtmd";
+  function visitorId() {
+    var id = null;
+    try { id = localStorage.getItem("jskim_visitor_id"); } catch (e) {}
+    if (!id) {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") id = window.crypto.randomUUID();
+      } catch (e) {}
+      if (!id) {
+        id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          var r = Math.random() * 16 | 0, v = c === "x" ? r : (r & 0x3 | 0x8);
+          return v.toString(16);
+        });
+      }
+      try { localStorage.setItem("jskim_visitor_id", id); } catch (e) {}
+    }
+    return id;
+  }
+  function fmt(n) {
+    try { return Number(n).toLocaleString("ko-KR"); } catch (e) { return String(n); }
+  }
+  function paint(data) {
+    if (!data) return;
+    var t = document.getElementById("phVisTotal");
+    var d = document.getElementById("phVisToday");
+    if (t && typeof data.total_visitors === "number") t.textContent = fmt(data.total_visitors);
+    if (d && typeof data.today_visitors === "number") d.textContent = fmt(data.today_visitors);
+  }
+  function count() {
+    if (typeof fetch !== "function") return;
+    fetch(SB_URL + "/rest/v1/rpc/record_site_visit", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_site: SITE, p_visitor_id: visitorId() })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(paint).catch(function () {});
+  }
+  count();
 })();
 </script>
 </body>
