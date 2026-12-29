@@ -2582,10 +2582,21 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 }
 .fac-analysis .fit-box li::marker { color: var(--faint); }
 .fac-analysis .fit-box li b { font-weight: 700; }
-/* 텔레그램/테마 뷰: 상단 stats.boxed 5개 박스의 높이를 1fr로 균일하게 맞춤(값을 1~2줄로 짧게 유지) */
+/* 시장요약(telegram) 뷰: 상단 stats.boxed 5개 박스의 높이를 1fr로 균일하게 맞춤(값을 1~2줄로 짧게 유지) */
 .subview[data-sub="telegram"] .stat-grid.boxed { grid-auto-rows: 1fr; }
 .subview[data-sub="telegram"] .stat-grid.boxed .stat .v .tg-nw { white-space: nowrap; }
-/* 텔레그램/테마 뷰 표: 채널·시각 열은 줄바꿈 없이 유지해 나머지 열을 넓게 */
+/* 시장요약(telegram) 뷰: 맨 위 주덕(@joodeok) 실시간 시황 박스 — 연한 파랑 그라데이션 + 파란 테두리로 눈에 띄게 */
+.subview[data-sub="telegram"] #jdLiveBox {
+  background: linear-gradient(180deg, #eff6ff 0%, var(--card) 58%);
+  border: 1.5px solid #bfdbfe;
+}
+.subview[data-sub="telegram"] #jdLiveBox .card-title { color: #1d4ed8; }
+.subview[data-sub="telegram"] #jdLiveBox .fac-analysis { margin-top: 10px; }
+@media (prefers-color-scheme: dark) {
+  .subview[data-sub="telegram"] #jdLiveBox { background: linear-gradient(180deg, rgb(37 99 235 / .18) 0%, var(--card) 58%); border-color: rgb(96 165 250 / .40); }
+  .subview[data-sub="telegram"] #jdLiveBox .card-title { color: #93c5fd; }
+}
+/* 시장요약(telegram) 뷰 표: 채널·시각 열은 줄바꿈 없이 유지해 나머지 열을 넓게 */
 .subview[data-sub="telegram"] .fac-table th:nth-child(1),
 .subview[data-sub="telegram"] .fac-table td:nth-child(1),
 .subview[data-sub="telegram"] .fac-table th:nth-child(2),
@@ -4496,6 +4507,10 @@ body.auth-locked #adminPageSection { display: none !important; }
       return null;
     }
 
+    /* 구 링크·북마크 호환: 경제지표 '대형지표/일정'(sub=macro) 메뉴는 삭제되어 '주요지표'(sub=summary)로 폴백 */
+    var SUB_ALIAS = { market: { macro: "summary" } };
+    function aliasSub(tab, sub) { return (SUB_ALIAS[tab] && SUB_ALIAS[tab][sub]) ? SUB_ALIAS[tab][sub] : sub; }
+
     function hasSubView(tab, sub) {
       var panel = panels[tab];
       if (!panel || !sub) return false;
@@ -4981,6 +4996,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       });
       Object.keys(panels).forEach(function (k) { panels[k].classList.toggle("active", k === tab); });
       var panel = panels[tab];
+      sub = aliasSub(tab, sub);
       var views = $$(".subview[data-sub]", panel);
       var ok = false;
       views.forEach(function (v) { if (v.dataset.sub === sub) ok = true; });
@@ -5057,6 +5073,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (!st || !panels[st.tab]) st = routeToFirstAllowed();
       if (!st) return;
       if (st.tab === "home") st.sub = "main";
+      st.sub = aliasSub(st.tab, st.sub);
       if (!hasSubView(st.tab, st.sub)) st.sub = defaultSub[st.tab];
       var before = curTab ? stateOf() : null;
       applyState(st.tab, st.sub, st.s3, true);
