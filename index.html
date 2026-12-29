@@ -2581,6 +2581,15 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
   overflow-wrap: anywhere;
 }
 .fac-analysis .fit-box li::marker { color: var(--faint); }
+.fac-analysis .fit-box li b { font-weight: 700; }
+/* 텔레그램/테마 뷰: 상단 stats.boxed 5개 박스의 높이를 1fr로 균일하게 맞춤(값을 1~2줄로 짧게 유지) */
+.subview[data-sub="telegram"] .stat-grid.boxed { grid-auto-rows: 1fr; }
+.subview[data-sub="telegram"] .stat-grid.boxed .stat .v .tg-nw { white-space: nowrap; }
+/* 텔레그램/테마 뷰 표: 채널·시각 열은 줄바꿈 없이 유지해 나머지 열을 넓게 */
+.subview[data-sub="telegram"] .fac-table th:nth-child(1),
+.subview[data-sub="telegram"] .fac-table td:nth-child(1),
+.subview[data-sub="telegram"] .fac-table th:nth-child(2),
+.subview[data-sub="telegram"] .fac-table td:nth-child(2) { white-space: nowrap; }
 .fac-fit, .fac-warn { font-size: 12.5px; line-height: 1.5; margin: 8px 0 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 .fac-fit b, .fac-warn b { font-weight: 700; }
 .fac-warn { color: var(--quiet); }
@@ -3662,12 +3671,17 @@ body.auth-locked #adminPageSection { display: none !important; }
       '<svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button></div>';
   }
 
+  /* 분석 불릿 텍스트: HTML은 이스케이프하고 **강조** 표기만 <b>로 변환(텔레그램/테마 등 모든 analysis 항목 공통) */
+  function boldItem(x) {
+    return esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  }
+
   /* 미국 대학 카드 하단 3단 분석 박스 — UNIST 교수 카드(.fac-analysis)와 같은 흰 박스 + 초록/주황/검정 알약 배지 */
   function schoolAnalysisHtml(groups) {
     return '<div class="fac-analysis school-analysis">' + groups.map(function (g) {
       return '<div class="fit-box ' + attr(g.kind) + '">' +
         '<span class="fit-label ' + attr(g.kind) + '">' + esc(g.label) + '</span>' +
-        '<ul>' + (g.items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>';
+        '<ul>' + (g.items || []).map(function (x) { return '<li>' + boldItem(x) + '</li>'; }).join("") + '</ul></div>';
     }).join("") + '</div>';
   }
 
