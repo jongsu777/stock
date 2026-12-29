@@ -2582,6 +2582,10 @@ button.pd-pill:hover .prof-arrow { transform: translateX(2px); }
 }
 .fac-analysis .fit-box li::marker { color: var(--faint); }
 .fac-analysis .fit-box li b { font-weight: 700; }
+/* 시장요약(telegram) 뷰: 날짜별 아카이브 — 상단 날짜 탭(.cand-datebar 재사용) + 선택 날짜 본문(.ms-body) */
+.subview[data-sub="telegram"] .ms-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.subview[data-sub="telegram"] .ms-datebar { border: 1px solid rgb(37 99 235 / .14); }
+[data-theme="dark"] .subview[data-sub="telegram"] .ms-datebar { border-color: rgb(96 165 250 / .22); }
 /* 시장요약(telegram) 뷰: 상단 stats.boxed 5개 박스의 높이를 1fr로 균일하게 맞춤(값을 1~2줄로 짧게 유지) */
 .subview[data-sub="telegram"] .stat-grid.boxed { grid-auto-rows: 1fr; }
 .subview[data-sub="telegram"] .stat-grid.boxed .stat .v .tg-nw { white-space: nowrap; }
@@ -4299,6 +4303,9 @@ body.auth-locked #adminPageSection { display: none !important; }
     var NO_DATA = { id: "nodata", ariaLabel: "안내", views: { _nodata: { blocks: [{ t: "p", cls: "card-sub", html: "⚠️ 이 메뉴의 데이터를 불러오지 못했습니다. (DB 권한 설정 또는 로그인 상태를 확인해 주세요.)" }] } } };
     main.innerHTML = (CAN_HOME ? homePanelHtml(r) : "") + r.tabs.map(function (t) { return panelHtml(t, D[t.file] || NO_DATA); }).join("");
 
+    // 경제지표 → 시장요약 날짜별 아카이브 인덱스 (market_summaries + 실시간 views.telegram)
+    try { msSetData(D.tab_market || null, D.market_summaries || []); } catch (e) {}
+
     // 약어(uni-chip) title 풀어쓰기
     var ABBR = (D.tab2_recommend && D.tab2_recommend.abbr) || [];
     $$(".uni-chip").forEach(function (chip) {
@@ -4880,6 +4887,8 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
     // 매매후보 날짜·필터 변경 시 상단 PageHeader 부제(첫 카드 제목)도 함께 갱신할 수 있게 연결
     CAND_STATE.renderPageHeader = renderPageHeader;
+    // 시장요약 날짜 탭 변경 시에도 상단 PageHeader 부제를 갱신
+    MS_STATE.renderPageHeader = renderPageHeader;
 
     /* 브레드크럼 드롭다운: 호버(마우스)·탭(터치) 이벤트 */
     if (phCrumbsEl) {
@@ -5003,6 +5012,8 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (!ok) sub = defaultSub[tab];
       views.forEach(function (v) { v.classList.toggle("active", v.dataset.sub === sub); });
       curSub = sub;
+      // 경제지표 → 시장요약: 진입할 때(및 패널 재생성 후) 날짜 탭을 그린다
+      if (tab === "market" && sub === "telegram") { try { msEnsure(); } catch (e) {} }
       // 오늘일정 화면에 새로 들어오면 사용자가 고른 값 초기화 → KST 시각 기준 자동 기본값 적용
       if (sub === "today" && prevLoc !== tab + "|today") schedDayPick = null;
       var grp = panel.querySelector(".subview.active .sub3-group");
@@ -5338,6 +5349,7 @@ body.auth-locked #adminPageSection { display: none !important; }
             throw new Error((res.body && res.body.error) || ("HTTP " + res.status));
           }
           D.tab_market = res.body.data;
+          try { msSetData(D.tab_market, null); } catch (e) {}
           var tDef = (r.tabs || []).filter(function (x) { return x.id === "market"; })[0];
           if (tDef && panels.market && panels.market.parentNode) {
             var tmp = document.createElement("div");
@@ -5388,6 +5400,11 @@ body.auth-locked #adminPageSection { display: none !important; }
         dbRef.textContent = "⏳ 불러오는 중...";
         // 로그인 세션 토큰 + 허용된 탭만 다시 불러온다 (정적 JSON 폴백 없음)
         window.__STOCK_APP.reload().then(function (D2) {
+          try {
+            if ((window.__STOCK_ALLOWED_TABS || []).indexOf("market") !== -1) {
+              msSetData(D2.tab_market || D.tab_market || null, Array.isArray(D2.market_summaries) ? D2.market_summaries : []);
+            }
+          } catch (e) {}
           (r.tabs || []).forEach(function (tDef) {
             if (D2[tDef.file]) D[tDef.file] = D2[tDef.file];
             if (!panels[tDef.id] || !panels[tDef.id].parentNode) return;
@@ -6474,6 +6491,161 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
   });
 
+  /* =====================================================================
+     경제지표 → 시장요약(telegram) 날짜별 아카이브 (2026-12-29)
+     · Supabase market_summaries(summary_date, payload, updated_at) — KST 날짜 1행
+     · 상단 날짜 탭: 매매후보와 같은 .cand-date-pills/.cand-date-pill 알약(최신 5개)
+       + 5개 초과 과거 날짜는 <select> 드롭다운
+     · 가장 최신 날짜(오늘)는 board_sections.tab_market.views.telegram(실시간 뷰),
+       과거 날짜는 market_summaries.payload 를 그대로 렌더한다.
+     · market_summaries 가 비었거나 오프라인이면 기존 views.telegram 을 그대로 둔다(100% 폴백).
+     ===================================================================== */
+  var MS_DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+  var MS_STATE = { rows: [], byDate: {}, dates: [], date: null, tabData: null, renderPageHeader: null };
+
+  function msPad2(n) { return (n < 10 ? "0" : "") + n; }
+  function msDateTitle(dt) {
+    var p = String(dt || "").split("-");
+    if (p.length < 3) return String(dt || "");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Number(p[1]) + "/" + Number(p[2]) + " (" + MS_DAY_NAMES[d.getDay()] + ")";
+  }
+  function msKstToday() {
+    var k = new Date(Date.now() + 9 * 3600 * 1000);
+    return k.getUTCFullYear() + "-" + msPad2(k.getUTCMonth() + 1) + "-" + msPad2(k.getUTCDate());
+  }
+  /* payload 의 기준 시각 문구: sub "(갱신: 2026-12-29 20:02 KST)" / "(기록: 2026-12-28 18:36 KST)" */
+  function msStampOf(payload) {
+    var s = String((payload && payload.sub) || "");
+    var m = s.match(/(?:갱신|기록)\s*[:：]?\s*(\d{4}-\d{2}-\d{2}[^)]*?)\s*\)/);
+    if (m) return m[1].trim();
+    try {
+      var b = payload && payload.blocks && payload.blocks[1];
+      var h = b && b.head && b.head.tag && b.head.tag.html;
+      if (h) return String(h).replace(/^갱신\s*/, "").trim();
+    } catch (e) {}
+    return "";
+  }
+  function msDateOfView(v) {
+    var s = String((v && v.sub) || "");
+    var m = s.match(/(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
+    try {
+      var h = v && v.blocks && v.blocks[1] && v.blocks[1].head && v.blocks[1].head.tag && v.blocks[1].head.tag.html;
+      var m2 = String(h || "").match(/(\d{4}-\d{2}-\d{2})/);
+      if (m2) return m2[1];
+    } catch (e) {}
+    return "";
+  }
+  /* market_summaries 행 + 실시간 views.telegram(최신 날짜)으로 날짜 인덱스를 만든다
+     · market_summaries 가 비었으면(오프라인·미설정) 날짜 탭 없이 기존 views.telegram 그대로(폴백) */
+  function msBuildIndex() {
+    var byDate = {};
+    var rows = MS_STATE.rows || [];
+    if (!rows.length) {
+      MS_STATE.byDate = {};
+      MS_STATE.dates = [];
+      MS_STATE.date = null;
+      return;
+    }
+    rows.forEach(function (r) {
+      if (!r || !r.summary_date || !r.payload) return;
+      var dt = String(r.summary_date).slice(0, 10);
+      byDate[dt] = { date: dt, payload: r.payload, stamp: msStampOf(r.payload), live: false };
+    });
+    var td = MS_STATE.tabData;
+    var live = td && td.views ? td.views.telegram : null;
+    if (live && live.blocks && live.blocks.length) {
+      var ldt = msDateOfView(live) || msKstToday();
+      byDate[ldt] = { date: ldt, payload: live, stamp: msStampOf(live), live: true };
+    }
+    var dates = Object.keys(byDate).sort().reverse();
+    MS_STATE.byDate = byDate;
+    MS_STATE.dates = dates;
+    if (!MS_STATE.date || !byDate[MS_STATE.date]) MS_STATE.date = dates[0] || null;
+  }
+  function msSetData(tabData, rows) {
+    if (tabData) MS_STATE.tabData = tabData;
+    if (Array.isArray(rows)) MS_STATE.rows = rows;
+    msBuildIndex();
+  }
+
+  /* 상단 날짜 선택 바 — 매매후보 candDatebarHtml 과 같은 알약·과거 드롭다운 스타일 */
+  function msDatebarHtml() {
+    var dates = MS_STATE.dates, selected = MS_STATE.date;
+    var recent = dates.slice(0, 5), older = dates.slice(5);
+    var cur = MS_STATE.byDate[selected] || {};
+    var h = '<div class="cand-controls cand-datebar ms-datebar" data-ms-datebar="1">';
+    h += '<div class="cand-datebar-top">' +
+         '<span class="cand-datebar-label">📅 날짜별 시장요약</span>' +
+         '<span class="cand-datebar-cur">' + esc(msDateTitle(selected)) + ' 기준' +
+           (cur.stamp ? ' · ' + (cur.live ? '갱신 ' : '기록 ') + esc(cur.stamp) : '') +
+           (cur.live ? ' · 오늘 실시간' : ' · 보관본') + '</span></div>';
+    h += '<div class="cand-datebar-row">';
+    h += '<div class="cand-date-pills" role="tablist" aria-label="시장요약 날짜 선택">';
+    recent.forEach(function (d) {
+      var on = d === selected;
+      var e = MS_STATE.byDate[d] || {};
+      h += '<button type="button" class="cand-date-pill' + (on ? ' active' : '') + '" data-ms-date="' + attr(d) + '"' +
+           ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '"' +
+           ' aria-label="' + attr(msDateTitle(d) + " 시장요약 보기") + '"' +
+           ' title="' + attr(msDateTitle(d) + (e.stamp ? " · " + e.stamp : "")) + '">' +
+           esc(msDateTitle(d)) + '</button>';
+    });
+    h += '</div>';
+    if (older.length) {
+      var inOlder = older.indexOf(selected) !== -1;
+      h += '<label class="cand-date-older">' +
+           '<span class="cand-date-older-lbl">과거 날짜</span>' +
+           '<select class="cand-date-select" data-ms-date-select aria-label="과거 날짜 선택">' +
+           '<option value=""' + (inOlder ? '' : ' selected') + '>이전 날짜 (' + older.length + ')</option>';
+      older.forEach(function (d) {
+        h += '<option value="' + attr(d) + '"' + (d === selected ? ' selected' : '') + '>' + esc(msDateTitle(d)) + '</option>';
+      });
+      h += '</select></label>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  /* 선택 날짜의 payload(jdLiveBox + stats.boxed 5 + analysis 3그룹)를 그 날짜 뷰로 렌더 */
+  function msRerender() {
+    var sub = document.querySelector('.panel[data-panel="market"] .subview[data-sub="telegram"]');
+    if (!sub) return;
+    var td = MS_STATE.tabData;
+    var e = MS_STATE.date ? MS_STATE.byDate[MS_STATE.date] : null;
+    if (!td || !e || !e.payload) return;
+    sub.innerHTML = msDatebarHtml() + '<div class="ms-body">' + viewHtml(e.payload, td) + '</div>';
+    sub.setAttribute("data-ms-date-cur", MS_STATE.date);
+  }
+  /* 시장요약 화면이 그려질 때(진입·새로고침으로 패널 재생성 후) 날짜 탭을 보장한다 */
+  function msEnsure() {
+    var sub = document.querySelector('.panel[data-panel="market"] .subview[data-sub="telegram"]');
+    if (!sub) return;
+    if (!MS_STATE.tabData || !MS_STATE.dates.length) return; // 폴백: 기존 views.telegram 그대로
+    if (sub.getAttribute("data-ms-date-cur") === MS_STATE.date && sub.querySelector("[data-ms-datebar]")) return;
+    msRerender();
+  }
+  function msSetDate(dt) {
+    if (!dt || !MS_STATE.byDate[dt] || dt === MS_STATE.date) return;
+    MS_STATE.date = dt;
+    msRerender();
+    if (typeof MS_STATE.renderPageHeader === "function") MS_STATE.renderPageHeader();
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest("[data-ms-date]");
+    if (b) { msSetDate(b.getAttribute("data-ms-date")); return; }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("[data-ms-date-select]")) {
+      if (t.value) msSetDate(t.value);
+    }
+  });
+
   /* 매매원칙 시간대별 탭 (subtabs) — 탭 버튼 클릭·키보드(←/→/Home/End)로 패널 전환 */
   function subtabActivate(wrap, id, focusBtn) {
     if (!wrap || !id) return;
@@ -6639,11 +6811,18 @@ body.auth-locked #adminPageSection { display: none !important; }
     } else {
       jobs.push(Promise.resolve(null));
     }
+    // 경제지표 → 시장요약 날짜별 아카이브(market_summaries): market 권한이 있을 때만 요청. 실패하면 빈 배열(폴백).
+    if (allowed.indexOf("market") !== -1) {
+      jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/market_summaries?select=summary_date,payload,updated_at&order=summary_date.desc", headers).catch(function () { return []; }));
+    } else {
+      jobs.push(Promise.resolve([]));
+    }
     return Promise.all(jobs).then(function (results) {
       var stock = results[0] || {};
       var rows = results[1];
-      var trades = results[2], cands = results[3], scores = results[4], schedFallback = results[5];
+      var trades = results[2], cands = results[3], scores = results[4], schedFallback = results[5], msRows = results[6];
       var D = { stock: stock };
+      D.market_summaries = Array.isArray(msRows) ? msRows : [];
       if (Array.isArray(rows)) {
         rows.forEach(function (row) {
           if (!row || !row.id || !row.payload) return;
