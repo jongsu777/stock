@@ -1452,6 +1452,7 @@ main { min-width: 0; }
 .principle-tab-pane[hidden] { display: none; }
 .principle-tab-pane > .cand-subbox { margin-top: 0; }
 .principle-tabs .count-tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.cand-subbox-head .count-tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: right; }
 @media (max-width: 600px) {
   .principle-tabbar { padding: 12px 13px 13px; border-radius: 18px; }
   .principle-tab-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -6583,7 +6584,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       surgeTag = "선정 " + counts.selected + "종목 · 제외 " + counts.excluded + "종목";
       surgeBlocks = [
         { t: "surge_filter", active: filter, counts: counts },
-        { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 장대양봉(+10%·800억↑) 및 의미있는 양봉(+7%·600억↑)입니다. · v2 100점 배점(최대 110점): 테마·연속성 35 · 수급 30(기관핵심 20 + 당일유지 10) · 거래대금 20 · 기준봉 15 + 주덕 +10 (시황 가중치 별도) · 최종 50점↑ 선정" }
+        { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 기준봉(+5%↑ 양봉 · 거래대금 상위 400 · 시총 3,000억↑)입니다. · 기준봉 v3 100점 배점: 거래대금 20 · 외인·기관 수급 25(연속성 12 + 당일 주체 13) · 테마 25 · 등락률·봉 마감 30(등락 20 + 윗꼬리 10) → S급 80↑ · A급 65~79 · 65점↑ 선정 / 65점↓ 탈락 · 주덕 3-5선 무조건 편입" }
       ];
       if (shownSurge.length) {
         surgeBlocks.push({ t: "surge_cards", items: shownSurge });
