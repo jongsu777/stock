@@ -4715,7 +4715,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
 
     /* 구 링크·북마크 호환: 경제지표 '대형지표/일정'(sub=macro) 메뉴는 삭제되어 '주요지표'(sub=summary)로 폴백 */
-    var SUB_ALIAS = { market: { macro: "summary" } };
+    var SUB_ALIAS = { market: { macro: "summary" }, scalping: { v4: "rules", v3: "rules", tuning: "rules", day3: "live", day2: "live", day1: "live", cum: "live" } };
     function aliasSub(tab, sub) { return (SUB_ALIAS[tab] && SUB_ALIAS[tab][sub]) ? SUB_ALIAS[tab][sub] : sub; }
 
     function hasSubView(tab, sub) {
