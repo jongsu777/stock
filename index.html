@@ -1212,7 +1212,7 @@ main { min-width: 0; }
   color: var(--quiet);
   line-height: 1.45;
 }
-/* 📌 눌림목 · ⚡ 종가매수 카드의 조건별 칩 — 🔥 장대양봉 카드와 같은 칩(surge-score-cell) 스타일에
+/* 📌 눌림목 · ⚡ 종가매수 카드의 조건별 칩 — 🔥 기준봉 카드와 같은 칩(surge-score-cell) 스타일에
    조건 개수에 맞춰 열을 자동 배치한다 (데스크톱 4열 · 모바일 2열) */
 .surge-score-grid.is-chips {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1268,7 +1268,7 @@ main { min-width: 0; }
   .cand-score-table td { display: table-cell !important; }
   .cand-score-table td::before { content: none !important; }
 }
-/* ===== 매매후보: 상단 날짜 선택 바 + 장대양봉 상태 필터 (2026-12-28) ===== */
+/* ===== 매매후보: 상단 날짜 선택 바 + 기준봉 상태 필터 (2026-12-28) ===== */
 .cand-controls {
   background: var(--card);
   border-radius: 20px;
@@ -3400,6 +3400,22 @@ body.auth-locked #adminPageSection { display: none !important; }
 .watch-name { font-weight: 700; font-size: 13px; color: var(--text); }
 .watch-code { font-size: 11px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
 .watch-mkt { display: inline-block; margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: var(--faint); }
+/* 시가총액 배지 — 종목명 옆 작은 회색 배지 (2026-12-30) */
+.mktcap {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
 .watch-strong { font-weight: 700; }
 .watch-chg { font-weight: 700; white-space: nowrap; }
 .watch-sub { margin-top: 2px; font-size: 11px; color: var(--quiet); line-height: 1.4; }
@@ -3891,7 +3907,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     (b.rows || []).forEach(function (r) {
       var st = (r.status && WATCH_STATUS[r.status]) ? r.status : "box";
       h += '<tr class="watch-row" data-watch-status="' + attr(st) + '">' +
-        '<td data-ab="종목"><div class="wc-v"><div class="watch-name">' + esc(r.name) + ' <span class="watch-code">' + esc(r.code) + '</span></div>' +
+        '<td data-ab="종목"><div class="wc-v"><div class="watch-name">' + esc(r.name) + mktCapHtml(r.code) + ' <span class="watch-code">' + esc(r.code) + '</span></div>' +
           (r.mrkt ? '<span class="watch-mkt">' + esc(r.mrkt) + '</span>' : '') + '</div></td>' +
         '<td data-ab="기준봉"><div class="wc-v"><div class="watch-strong">' + (r.base || "—") + '</div>' +
           (r.baseNote ? '<div class="watch-sub">' + r.baseNote + '</div>' : '') + '</div></td>' +
@@ -3985,7 +4001,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     }
     if (t === "surge_filter") return surgeFilterHtml(b);
     if (t === "subbox") {
-      var kindCls = b.kind ? (" " + b.kind) : ((b.title && b.title.indexOf("눌림목") >= 0) ? " pull" : ((b.title && b.title.indexOf("장대양봉") >= 0) ? " yang" : ""));
+      var kindCls = b.kind ? (" " + b.kind) : ((b.title && b.title.indexOf("눌림목") >= 0) ? " pull" : ((b.title && b.title.indexOf("기준봉") >= 0) ? " yang" : ""));
       return '<div class="cand-subbox' + kindCls + '">' +
         '<div class="cand-subbox-head">' +
         '<h3 class="cand-subbox-title">' + b.title + '</h3>' +
@@ -3999,7 +4015,7 @@ body.auth-locked #adminPageSection { display: none !important; }
         var isOut = it.judge === "제외" || it.judge === "관망" || it.judge === "탈락";
         var headHtml = '<div class="surge-item-head">' +
           '<div class="surge-item-left">' +
-            '<span class="surge-item-name">' + esc(it.name) + '</span>' +
+            '<span class="surge-item-name">' + it.name + '</span>' +
             '<span class="surge-item-price">' + it.priceHtml + '</span>' +
           '</div>' +
           '<div class="surge-item-right">' +
@@ -5920,7 +5936,7 @@ body.auth-locked #adminPageSection { display: none !important; }
         var dSold = Number(tr.sell_qty) || 0;
         var dRem = Math.max(0, (Number(tr.buy_qty) || 0) - dSold);
         var dq = quotesMap[String(tr.stock_code || "").trim()];
-        var ds = tr.stock_name + " " + fmtNum(dRem) + "주 @" + fmtNum(tr.buy_price);
+        var ds = tr.stock_name + mktCapHtml(tr.stock_code) + " " + fmtNum(dRem) + "주 @" + fmtNum(tr.buy_price);
         if (dq && dq.price > 0 && Number(tr.buy_price) > 0) {
           ds += " · 평가 " + fmtNum(dq.price) + "원 (" + fmtSignedPct(((dq.price - Number(tr.buy_price)) / Number(tr.buy_price)) * 100) + ")";
         }
@@ -5991,7 +6007,7 @@ body.auth-locked #adminPageSection { display: none !important; }
         tradeIdx: item.idx,
         cells: [
           String(tr.trade_no || (localIdx + 1)),
-          tr.stock_name + " (" + tr.stock_code + ")",
+          tr.stock_name + mktCapHtml(tr.stock_code) + " (" + tr.stock_code + ")",
           fmtDateShort(tr.buy_date),
           fmtDateShort(tr.sell_date),
           tr.holding_days !== null && tr.holding_days !== undefined ? (tr.holding_days + "일") : "—",
@@ -6015,9 +6031,9 @@ body.auth-locked #adminPageSection { display: none !important; }
   };
 
   /* =====================================================================
-     매매후보(candidates) — 하루치 보기 + 상단 날짜 선택 바 + 장대양봉 상태 필터
+     매매후보(candidates) — 하루치 보기 + 상단 날짜 선택 바 + 기준봉 상태 필터
      · Supabase swing_candidates 행을 trade_date별로 묶어 최신 날짜부터 정렬
-     · 기본 선택 = 가장 최신 trade_date, 기본 필터 = 장대양봉 "선정"만 표시
+     · 기본 선택 = 가장 최신 trade_date, 기본 필터 = 기준봉 "선정"만 표시
      ===================================================================== */
   var CAND_DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
   var CAND_PULL_HEAD = ["종목(코드)", "등락 · 거래대금", "이평선", "기준봉", "거래대금", "수급·테마", "시황", "합계", "판정"];
@@ -6077,8 +6093,50 @@ body.auth-locked #adminPageSection { display: none !important; }
     var sel = (g && g.surge) ? g.surge.filter(candIsSelectedSurge).length : 0;
     return { total: total, selected: sel, excluded: total - sel };
   }
+  /* =====================================================================
+     시가총액 배지 — 2026-12-30(수) 장 마감 기준 · 키움 브리지 prod ka10001 mac(억원) 실측
+     · 1조↑ '10.7조'(소수 1자리) · 그 외 '4,820억'  · 종목명 옆 회색 배지(.mktcap)로 표시
+     ===================================================================== */
+  var STOCK_MKT_CAP_EOK = {
+    "000250": 60755, "000720": 101000, "0007C0": 1558, "000910": 486, "0009K0": 14146, "0012G0": 1506, "0015S0": 1520, "002020": 3737,
+    "002990": 4423, "0035S0": 3048, "0039P0": 2911, "004560": 2096, "0053F0": 3207, "006110": 9603, "006260": 72384, "006400": 364640,
+    "007390": 14664, "0088M0": 1980, "0091L0": 12220, "009420": 32650, "009520": 5447, "009830": 61171, "010060": 43515, "010130": 202050,
+    "012210": 2121, "012330": 416768, "0126Z0": 121927, "0147B0": 3365, "0158J0": 6962, "0161M0": 914, "019210": 4660, "024060": 1521,
+    "027360": 6421, "028670": 31326, "032190": 9288, "033340": 612, "034020": 359355, "035900": 18761, "038290": 2943, "038500": 7597,
+    "041460": 975, "041510": 22025, "042510": 3137, "047050": 102211, "048410": 7132, "052400": 7474, "052690": 31493, "053030": 3755,
+    "053300": 4174, "053800": 42615, "054920": 2393, "058970": 2553, "060720": 5008, "064400": 103862, "064550": 2457, "066970": 30679,
+    "067920": 1718, "078600": 18908, "079650": 1324, "083650": 14513, "085660": 8674, "086040": 957, "086520": 106856, "087010": 27048,
+    "090460": 7231, "091580": 2892, "092300": 719, "095500": 2205, "098070": 2115, "099320": 12057, "100790": 14263, "107640": 3330,
+    "108490": 42399, "112610": 19905, "114190": 2740, "119850": 5535, "121600": 11652, "122350": 916, "122640": 7004, "122870": 9645,
+    "126640": 1350, "127120": 9520, "131290": 18362, "140410": 24772, "141000": 1990, "150900": 1569, "170790": 1682, "174900": 5437,
+    "178320": 24215, "179880": 1283, "181710": 27318, "183300": 8275, "189300": 8279, "196170": 133209, "203650": 4099, "204320": 22211,
+    "207940": 771148, "208370": 683, "211270": 2149, "214370": 18881, "218410": 24478, "220100": 1961, "223250": 1478, "229640": 17977,
+    "236200": 5454, "237690": 19582, "241520": 2242, "241710": 12186, "247540": 123029, "261780": 1436, "263860": 8562, "271160": 1371,
+    "272210": 153214, "273940": 1708, "274090": 1486, "282720": 1159, "285490": 1357, "290270": 627, "294570": 3552, "295310": 11712,
+    "307950": 131635, "310210": 42722, "315640": 590, "322000": 12645, "323280": 15819, "328130": 12181, "336260": 19550, "338220": 1453,
+    "340450": 3545, "347700": 16290, "352820": 81989, "354320": 4429, "358570": 7666, "376900": 4749, "388720": 8058, "389030": 1280,
+    "393210": 517, "393890": 1409, "394800": 3810, "411080": 1293, "434480": 520, "443670": 1570, "445680": 13485, "446840": 372,
+    "450080": 28113, "458870": 9337, "464080": 1996, "466100": 9135, "468530": 12316, "471800": 3738, "475150": 12911, "475400": 3247,
+    "475830": 4518, "475960": 6219, "476040": 847, "476830": 10527, "477850": 3402, "480200": 2582, "481070": 1644, "486990": 4985,
+    "488280": 1857, "493410": 2962, "494120": 4731, "498150": 1479, "950160": 9636, "950200": 1681
+  };
+  function fmtMktCapEok(eok) {
+    var n = Number(eok);
+    if (!isFinite(n) || n <= 0) return "";
+    if (n >= 10000) return (n / 10000).toFixed(1) + "조";
+    return Math.round(n).toLocaleString("en-US") + "억";
+  }
+  function mktCapText(code) {
+    var c = String(code || "").trim();
+    return STOCK_MKT_CAP_EOK[c] ? fmtMktCapEok(STOCK_MKT_CAP_EOK[c]) : "";
+  }
+  function mktCapHtml(code) {
+    var t = mktCapText(code);
+    return t ? '<span class="mktcap" title="시가총액 ' + t + ' · 2026-12-30 기준">' + t + '</span>' : "";
+  }
   function candFmtStock(r) {
-    return r.stock_code ? (r.stock_name + " (" + r.stock_code + ")") : r.stock_name;
+    /* 종목명 옆 시가총액 배지(.mktcap) + 코드 — 카드 렌더링(esc 없이)에 그대로 넣는 HTML */
+    return r.stock_code ? (esc(r.stock_name) + mktCapHtml(r.stock_code) + " (" + esc(r.stock_code) + ")") : esc(r.stock_name);
   }
   function candFmtPriceInfo(r) {
     if (r.price_info) return r.price_info;
@@ -6110,7 +6168,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     h += '<div class="cand-datebar-top">' +
          '<span class="cand-datebar-label">📅 거래일 선택</span>' +
          '<span class="cand-datebar-cur">' + esc(candDateTitle(selected)) + ' 기준 · ' +
-           '눌림목 ' + cur.pullback.length + '종목 · 종가매수 ' + (cur.closing || []).length + '종목 · 장대양봉 선정 ' + cnt.selected + '종목 · 제외 ' + cnt.excluded + '종목' +
+           '눌림목 ' + cur.pullback.length + '종목 · 종가매수 ' + (cur.closing || []).length + '종목 · 기준봉 선정 ' + cnt.selected + '종목 · 제외 ' + cnt.excluded + '종목' +
          '</span></div>';
     h += '<div class="cand-datebar-row">';
     h += '<div class="cand-date-pills" role="tablist" aria-label="최근 거래일 선택">';
@@ -6121,7 +6179,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       h += '<button type="button" class="cand-date-pill' + (on ? ' active' : '') + '" data-cand-date="' + attr(d) + '"' +
            ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '"' +
            ' aria-label="' + attr(candDateTitle(d) + " 매매후보 보기") + '"' +
-           ' title="' + attr("눌림목 " + dg.pullback.length + " · 종가매수 " + (dg.closing || []).length + " · 장대양봉 선정 " + dl.selected + " · 제외 " + dl.excluded) + '">' +
+           ' title="' + attr("눌림목 " + dg.pullback.length + " · 종가매수 " + (dg.closing || []).length + " · 기준봉 선정 " + dl.selected + " · 제외 " + dl.excluded) + '">' +
            esc(candDateTitle(d)) + '</button>';
     });
     h += '</div>';
@@ -6140,7 +6198,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     return h;
   }
 
-  /* 장대양봉 상태 필터 HTML — 선정 (N) / 제외·탈락 (M) / 전체 (N+M) */
+  /* 기준봉 상태 필터 HTML — 선정 (N) / 제외·탈락 (M) / 전체 (N+M) */
   function surgeFilterHtml(b) {
     var cur = b.active || "selected";
     var count = b.counts || { selected: 0, excluded: 0, total: 0 };
@@ -6149,7 +6207,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       { key: "excluded", label: "제외·탈락 (" + count.excluded + ")" },
       { key: "all", label: "전체 (" + count.total + ")" }
     ];
-    var h = '<div class="surge-filter" role="group" aria-label="장대양봉 상태 필터">';
+    var h = '<div class="surge-filter" role="group" aria-label="기준봉 상태 필터">';
     items.forEach(function (it) {
       var on = cur === it.key;
       h += '<button type="button" class="surge-filter-btn' + (on ? ' active' : '') + '" data-cand-filter="' + it.key + '"' +
@@ -6164,7 +6222,7 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   /* ===== 매매후보 카드: reason 문자열 → 조건별 칩 파서 (2026-12-28) =====
      📌 눌림목·⚡ 종가매수 행의 reason을 ' · ' 구분자로 나눠
-     🔥 장대양봉 카드와 같은 칩 격자(surge-score-grid)에 넣을 { k, v, val } 배열로 만든다.
+     🔥 기준봉 카드와 같은 칩 격자(surge-score-grid)에 넣을 { k, v, val } 배열로 만든다.
      · k = 항목명, v = 본문, val = 칩 오른쪽 강조값(없으면 생략)
      · 사전점수·눌림목 점수는 상단 배지로 따로 뺀다 (out.preScore / out.score) */
   function candCleanDots(s) {
@@ -6300,7 +6358,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       out.chips.push(candChip("전일흐름", candCleanDots(fv), fval));
       return;
     }
-    // 4) 기준봉/장대양봉 캔들 수치가 먼저 오는 조각 (예: "+20.22%·4,565억 장대양봉, 장대양봉 배점 96.8점 1위")
+    // 4) 기준봉 캔들 수치가 먼저 오는 조각 (예: "+20.22%·4,565억 장대양봉, 기준봉 배점 96.8점 1위")
     if ((m = seg.match(/^([+\-−]?\d+(?:\.\d+)?%)[·\s]*(.*)$/))) {
       var tailSeg = m[2].trim(), noteTail = "";
       var cm = tailSeg.match(/^(.+?),\s+(.+)$/);
@@ -6379,8 +6437,8 @@ body.auth-locked #adminPageSection { display: none !important; }
       return;
     }
     // 11) 결론성 문장은 하단 한 줄 메모로
-    if (/^장대양봉\s*\d+(?:\.\d+)?점/.test(seg) || /최상위\s*$/.test(seg)) { out.extras.push(seg); return; }
-    if (/^\d{1,2}\/\d{1,2}\s+.*장대양봉/.test(seg)) { out.extras.push(seg); return; }
+    if (/^(?:기준봉|장대양봉)\s*\d+(?:\.\d+)?점/.test(seg) || /최상위\s*$/.test(seg)) { out.extras.push(seg); return; }
+    if (/^\d{1,2}\/\d{1,2}\s+.*(?:기준봉|장대양봉)/.test(seg)) { out.extras.push(seg); return; }
     // 12) 구형 '+' 조각 · 키워드 기반 분류
     candParseLooseSegment(seg, out);
   }
@@ -6402,7 +6460,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     pieces.forEach(function (seg) { candParseReasonSegment(seg, out); });
     if (out.extras.length) {
       out.note = out.extras.join(" · ");
-      // 눌림목은 결론(장대양봉 N점 선정 등)에 핵심 테마·수급 강조값을 덧붙여 한 줄 요약으로 읽히게
+      // 눌림목은 결론(기준봉 N점 선정 등)에 핵심 테마·수급 강조값을 덧붙여 한 줄 요약으로 읽히게
       if (kind === "pull") {
         var hl = [];
         out.chips.forEach(function (c) {
@@ -6416,7 +6474,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     return out;
   }
 
-  /* 📌 눌림목 매수후보 카드 — 🔥 장대양봉 카드와 같은 형식(헤드 + 조건별 칩 + 아래줄 눌림목 선정 이유) */
+  /* 📌 눌림목 매수후보 카드 — 🔥 기준봉 카드와 같은 형식(헤드 + 조건별 칩 + 아래줄 눌림목 선정 이유) */
   function candPullbackCardObjs(dt) {
     var g = CAND_STATE.byDate[dt] || { pullback: [], closing: [], surge: [] };
     var scoreMap = CAND_STATE.scoreMap;
@@ -6549,7 +6607,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     var doneCnt = (g.pullback || []).filter(function (r) { return String(r.action_tag || "").trim() === "매수완료"; }).length;
     var watchCnt = (g.pullback || []).filter(function (r) { return String(r.action_tag || "").trim() === "익일감시"; }).length;
 
-    // 1) 📌 다음 거래일 눌림목 매수후보 (파란색 박스) — 장대양봉과 같은 카드 형식 + 아래줄 눌림목 선정 이유
+    // 1) 📌 다음 거래일 눌림목 매수후보 (파란색 박스) — 기준봉과 같은 카드 형식 + 아래줄 눌림목 선정 이유
     var pullTag, pullBlocks;
     if (pullCards.length) {
       var pullParts = [];
@@ -6578,7 +6636,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       closeBlocks = [{ t: "p", cls: "card-sub surge-empty", html: "해당일 종가매수 후보 없음" }];
     }
 
-    // 3) 🔥 선택일 장대양봉 검색 (주황색 박스) — 기존 구조·필터 유지
+    // 3) 🔥 선택일 기준봉 검색 (주황색 박스) — 기존 구조·필터 유지
     var surgeTag, surgeBlocks;
     if (counts.total) {
       surgeTag = "선정 " + counts.selected + "종목 · 제외 " + counts.excluded + "종목";
@@ -6593,17 +6651,17 @@ body.auth-locked #adminPageSection { display: none !important; }
           t: "p",
           cls: "card-sub surge-empty",
           html: filter === "selected"
-            ? "이 거래일에는 선정된 장대양봉 종목이 없습니다. ‘제외·탈락’ 또는 ‘전체’로 확인해 보세요."
-            : "표시할 장대양봉 종목이 없습니다."
+            ? "이 거래일에는 선정된 기준봉 종목이 없습니다. ‘제외·탈락’ 또는 ‘전체’로 확인해 보세요."
+            : "표시할 기준봉 종목이 없습니다."
         });
       }
     } else {
       surgeTag = "20:15 집계 예정";
-      surgeBlocks = [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 장대양봉 검색 결과가 자동으로 채워집니다." }];
+      surgeBlocks = [{ t: "p", cls: "card-sub", html: "⏳ 20:15 애프터마켓 종료 후 당일 기준봉 검색 결과가 자동으로 채워집니다." }];
     }
 
     var cardTag = "눌림목 " + pullCards.length + "종목 · 종가매수 " + closeCards.length + "종목 · " +
-                  (counts.total ? ("양봉 선정 " + counts.selected + "종목") : "양봉 20:15 예정");
+                  (counts.total ? ("기준봉 선정 " + counts.selected + "종목") : "기준봉 20:15 예정");
 
     embObj.tab_swing.views.candidates.blocks = [
       { t: "cand_datebar", dates: dates, selected: dt },
@@ -6627,7 +6685,7 @@ body.auth-locked #adminPageSection { display: none !important; }
           {
             t: "subbox",
             kind: "yang",
-            title: "🔥 " + candDateTitle(dt) + " 장대양봉 검색",
+            title: "🔥 " + candDateTitle(dt) + " 기준봉 검색",
             tag: surgeTag,
             blocks: surgeBlocks
           }
@@ -6650,7 +6708,7 @@ body.auth-locked #adminPageSection { display: none !important; }
   function candSetDate(dt) {
     if (!dt || !CAND_STATE.byDate[dt] || dt === CAND_STATE.date) return;
     CAND_STATE.date = dt;
-    CAND_STATE.surgeFilter = "selected"; // 날짜를 바꾸면 장대양봉 필터는 기본값(선정)으로
+    CAND_STATE.surgeFilter = "selected"; // 날짜를 바꾸면 기준봉 필터는 기본값(선정)으로
     candRerender();
   }
   function candSetFilter(key) {
