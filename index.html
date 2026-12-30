@@ -6505,9 +6505,9 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (parsed && Array.isArray(parsed.items)) {
         scores = parsed.items;
         var rawSum = scores.reduce(function (acc, it) { return acc + Number(it.s || 0); }, 0);
-        var w = (parsed.w !== undefined && parsed.w !== null) ? Number(parsed.w) : 1.0;
-        var wSum = Math.round(rawSum * w);
-        totalText = (w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점 (×1.0)");
+        var w = (parsed.w !== undefined && parsed.w !== null) ? Number(parsed.w) : null;
+        var wSum = (w === null) ? rawSum : Math.round(rawSum * w);
+        totalText = (w === null) ? (rawSum + "점") : ((w !== 1.0) ? (wSum + "점 (" + rawSum + "×" + w.toFixed(1) + ")") : (wSum + "점"));
         note = parsed.note || "";
         exclNote = parsed.excl || "";
       }
@@ -6557,7 +6557,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       if (doneCnt) pullParts.push("매수완료 " + doneCnt + "종목");
       pullTag = pullParts.length ? pullParts.join(" · ") : (pullCards.length + "종목");
       pullBlocks = [
-        { t: "p", cls: "card-sub", html: "전일 장대양봉 선정 종목 중 다음 거래일(" + esc(candDateTitle(nextDt)) + ") 3·5일선 눌림목 매수를 감시하는 후보입니다." },
+        { t: "p", cls: "card-sub", html: "전일 기준봉 v3 선정(65점↑ · 주덕 3-5일선 특례 포함) 종목 중 다음 거래일(" + esc(candDateTitle(nextDt)) + ") <b>눌림목 v2</b>(게이트 2 — 생존: 기준봉 몸통 50% 위 사수 · 방아쇠: 15분봉 103선 ±3.5% / 171선 + 기울기 전환 · 이월 25 + 실시간 75) 감시 후보입니다." },
         { t: "surge_cards", items: pullCards }
       ];
     } else {
@@ -6570,7 +6570,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     if (closeCards.length) {
       closeTag = closeCards.length + "종목";
       closeBlocks = [
-        { t: "p", cls: "card-sub", html: "당일 장대양봉 선정 종목 중 20:00 NXT 마감 전 종가매수 가능성으로 별도 선별한 후보입니다." },
+        { t: "p", cls: "card-sub", html: "당일 기준봉 v3 <b>S급 80점↑</b> 중 ⚡ 종가매수 6조건 ALL AND(수급 20↑ · 테마 25 또는 주덕 일치 · 윗꼬리 <20% · 19:00 야선·미선 0%↑ · 상한가 +29.5%↑ 잠김 제외)으로 선별한 후보입니다." },
         { t: "surge_cards", items: closeCards }
       ];
     } else {
@@ -6584,7 +6584,7 @@ body.auth-locked #adminPageSection { display: none !important; }
       surgeTag = "선정 " + counts.selected + "종목 · 제외 " + counts.excluded + "종목";
       surgeBlocks = [
         { t: "surge_filter", active: filter, counts: counts },
-        { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 기준봉(+5%↑ 양봉 · 거래대금 상위 400 · 시총 3,000억↑)입니다. · 기준봉 v3 100점 배점: 거래대금 20 · 외인·기관 수급 25(연속성 12 + 당일 주체 13) · 테마 25 · 등락률·봉 마감 30(등락 20 + 윗꼬리 10) → S급 80↑ · A급 65~79 · 65점↑ 선정 / 65점↓ 탈락 · 주덕 3-5선 무조건 편입" }
+        { t: "p", cls: "card-sub", html: "당일 장에서 새로 포착된 기준봉(+5%↑ 양봉 · 거래대금 상위 400 · 시총 3,000억↑)입니다. · 기준봉 v3 100점 배점: 거래대금 20 · 외인·기관 수급 25(연속성 12 + 당일 주체 13) · 테마 25 · 등락률·봉 마감 30(등락 20 + 윗꼬리 10) → S급 80↑ · A급 65~79 · 65점↑ 선정 / 65점↓ 탈락 · 주덕 3-5선 무조건 편입 + 동일 v3 채점(65점 미만은 주덕특례 태그)" }
       ];
       if (shownSurge.length) {
         surgeBlocks.push({ t: "surge_cards", items: shownSurge });
