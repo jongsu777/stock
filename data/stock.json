@@ -45,6 +45,10 @@
      "label": "매매후보"
     },
     {
+     "id": "watchlist",
+     "label": "관심종목"
+    },
+    {
      "id": "routine",
      "label": "매매루틴"
     },

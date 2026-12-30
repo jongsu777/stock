@@ -3360,6 +3360,95 @@ body.auth-locked #adminPageSection { display: none !important; }
   .routine-flow-arrow { transform: rotate(90deg); }
   .routine-flow-step { flex: 0 0 auto; }
 }
+/* ===== 눌림목 → 관심종목 (기준봉 추적) — 2026-12-30 ===== */
+.watch-controls { background: var(--card); border-radius: 20px; padding: 14px 18px 16px; min-width: 0; max-width: 100%; }
+.watch-ctl-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.watch-ctl-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.watch-ctl-updated { font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+.watch-ctl-sub { margin: 6px 0 0; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.watch-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; min-width: 0; max-width: 100%; }
+.watch-filter-btn {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid rgba(37, 99, 235, .30); background: rgba(255, 255, 255, .78); color: var(--text);
+  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer;
+  transition: background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.watch-filter-btn:hover { background: rgb(37 99 235 / .10); border-color: rgba(37, 99, 235, .55); }
+.watch-filter-btn:active { transform: scale(.97); }
+.watch-filter-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.watch-filter-btn.active { background: #2563eb; border-color: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgb(37 99 235 / .28); }
+.watch-filter-note { margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+.watch-legend { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--quiet); line-height: 1.55; }
+.watch-legend li { margin: 2px 0; }
+.watch-legend b { color: var(--text); font-weight: 700; }
+.watch-group[hidden], .watch-row[hidden] { display: none !important; }
+.watch-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; min-width: 0; max-width: 100%; }
+.watch-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; table-layout: fixed; }
+.watch-table th { text-align: left; padding: 8px 8px 7px; color: var(--quiet); font-weight: 700; font-size: 11.5px; border-bottom: 1.5px solid var(--fill); white-space: nowrap; }
+.watch-table td { padding: 9px 8px; border-bottom: 1px solid var(--fill); vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
+.watch-table tbody tr:last-child td { border-bottom: 0; }
+.watch-table th:nth-child(1), .watch-table td:nth-child(1) { width: 14%; }
+.watch-table th:nth-child(2), .watch-table td:nth-child(2) { width: 12%; }
+.watch-table th:nth-child(3), .watch-table td:nth-child(3) { width: 15%; }
+.watch-table th:nth-child(4), .watch-table td:nth-child(4) { width: 15%; }
+.watch-table th:nth-child(5), .watch-table td:nth-child(5) { width: 27%; }
+.watch-table th:nth-child(6), .watch-table td:nth-child(6) { width: 17%; }
+.wc-v { min-width: 0; }
+.watch-name { font-weight: 700; font-size: 13px; color: var(--text); }
+.watch-code { font-size: 11px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.watch-mkt { display: inline-block; margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: var(--faint); }
+.watch-strong { font-weight: 700; }
+.watch-chg { font-weight: 700; white-space: nowrap; }
+.watch-sub { margin-top: 2px; font-size: 11px; color: var(--quiet); line-height: 1.4; }
+.watch-ma-row { white-space: nowrap; }
+.watch-ma-lbl { display: inline-block; min-width: 34px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+.watch-d { font-weight: 700; }
+.watch-badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.35; }
+.watch-badge.up { background: rgba(220, 38, 38, .10); color: #b91c1c; }
+.watch-badge.near { background: rgba(37, 99, 235, .12); color: #1d4ed8; }
+.watch-badge.box { background: rgba(100, 116, 139, .14); color: #475569; }
+.watch-badge.bought { background: rgba(22, 163, 74, .14); color: #15803d; }
+.watch-badge.out { background: rgba(217, 45, 32, .12); color: #b42318; border: 1px dashed rgba(217, 45, 32, .45); }
+.watch-foot { margin-top: 8px; }
+@media (prefers-color-scheme: dark) {
+  .watch-filter-btn { background: rgb(255 255 255 / .05); border-color: rgba(96, 165, 250, .40); }
+  .watch-filter-btn:hover { background: rgba(96, 165, 250, .16); }
+  .watch-filter-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .watch-table th { border-bottom-color: rgba(255, 255, 255, .12); }
+  .watch-table td { border-bottom-color: rgba(255, 255, 255, .08); }
+  .watch-badge.up { background: rgba(248, 113, 113, .16); color: #fca5a5; }
+  .watch-badge.near { background: rgba(96, 165, 250, .16); color: #93c5fd; }
+  .watch-badge.box { background: rgba(148, 163, 184, .16); color: #cbd5e1; }
+  .watch-badge.bought { background: rgba(50, 213, 131, .16); color: #6ee7b7; }
+  .watch-badge.out { background: rgba(248, 113, 113, .14); color: #fca5a5; border-color: rgba(248, 113, 113, .45); }
+}
+[data-theme="dark"] .watch-filter-btn { background: rgb(255 255 255 / .05); border-color: rgba(96, 165, 250, .40); }
+[data-theme="dark"] .watch-table th { border-bottom-color: rgba(255, 255, 255, .12); }
+[data-theme="dark"] .watch-table td { border-bottom-color: rgba(255, 255, 255, .08); }
+[data-theme="dark"] .watch-badge.up { background: rgba(248, 113, 113, .16); color: #fca5a5; }
+[data-theme="dark"] .watch-badge.near { background: rgba(96, 165, 250, .16); color: #93c5fd; }
+[data-theme="dark"] .watch-badge.box { background: rgba(148, 163, 184, .16); color: #cbd5e1; }
+[data-theme="dark"] .watch-badge.bought { background: rgba(50, 213, 131, .16); color: #6ee7b7; }
+[data-theme="dark"] .watch-badge.out { background: rgba(248, 113, 113, .14); color: #fca5a5; border-color: rgba(248, 113, 113, .45); }
+@media (max-width: 767px) {
+  .watch-controls { padding: 13px 14px 14px; border-radius: 18px; }
+  .watch-filter-btn { min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+  .watch-table-wrap { overflow-x: visible; }
+  .watch-table { display: block; table-layout: auto; }
+  .watch-table thead { display: none; }
+  .watch-table tbody { display: flex; flex-direction: column; gap: 8px; }
+  .watch-table tr.watch-row { display: block; background: var(--fill); border-radius: 14px; padding: 10px 12px; }
+  .watch-table td { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 6px; width: auto !important; padding: 3px 0; border-bottom: 0; }
+  .watch-table td::before { content: attr(data-ab); display: block; color: var(--quiet); font-size: 11px; font-weight: 700; line-height: 1.55; }
+  .watch-table td[data-ab="종목"] { display: block; margin-bottom: 4px; }
+  .watch-table td[data-ab="종목"]::before { content: none; }
+  .watch-table td[data-ab="상태"] { margin-top: 4px; }
+  .watch-table td[data-ab="상태"]::before { content: "상태"; }
+  .watch-table .watch-sub { margin-top: 0; }
+  .watch-ma-row { white-space: normal; }
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3759,8 +3848,102 @@ body.auth-locked #adminPageSection { display: none !important; }
     return h + '</div>';
   }
 
+  /* =====================================================================
+     눌림목 → 관심종목 (기준봉 추적) — 2026-12-30
+     · watch_summary : 상단 요약 + 상태 필터(📈 추가상승 · 📉 눌림접근 · 📦 박스횡보 · ✅ 매수완료 · ❌ 이탈)
+     · watch_group   : 기준봉 날짜별 그룹 박스 + 종목 표(종목 · 기준봉 · 현재가 · 3·5일선 · 테마·수급 · 상태)
+     · 필터 클릭 시 모든 그룹의 .watch-row[data-watch-status]를 숨김/표시한다 (숨긴 그룹도 함께 접기)
+     ===================================================================== */
+  var WATCH_STATUS = {
+    up: "📈 추가상승", near: "📉 눌림접근", box: "📦 박스횡보", bought: "✅ 매수완료", out: "❌ 이탈"
+  };
+
+  function watchSummaryHtml(b) {
+    var counts = b.counts || {};
+    var keys = ["all", "up", "near", "box", "bought", "out"];
+    var labels = { all: "전체", up: WATCH_STATUS.up, near: WATCH_STATUS.near, box: WATCH_STATUS.box, bought: WATCH_STATUS.bought, out: WATCH_STATUS.out };
+    var h = '<div class="watch-controls">';
+    h += '<div class="watch-ctl-top"><span class="watch-ctl-title">' + (b.title || "관심종목 (기준봉 추적)") + '</span>' +
+         '<span class="watch-ctl-updated">' + esc(b.updated || "") + '</span></div>';
+    if (b.sub) h += '<p class="watch-ctl-sub">' + b.sub + '</p>';
+    h += '<div class="watch-filter" role="group" aria-label="관심종목 상태 필터">';
+    keys.forEach(function (k) {
+      var n = (k === "all") ? (b.total || 0) : (counts[k] || 0);
+      var on = (k === "all");
+      h += '<button type="button" class="watch-filter-btn' + (on ? " active" : "") + '" data-watch-filter="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+           esc(labels[k]) + ' (' + n + ')</button>';
+    });
+    h += '</div>';
+    h += '<div class="watch-filter-note" data-watch-note>전체 ' + (b.total || 0) + '종목 표시 중</div>';
+    if (b.legend && b.legend.length) {
+      h += '<ul class="watch-legend">' + b.legend.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul>';
+    }
+    return h + '</div>';
+  }
+
+  function watchGroupHtml(b) {
+    var h = '<div class="card watch-group" data-watch-group="' + attr(b.date || "") + '">';
+    h += '<div class="card-head"><h2 class="card-title">' + b.title + '</h2>' + (b.tag ? '<span class="count-tag">' + b.tag + '</span>' : '') + '</div>';
+    if (b.sub) h += '<p class="card-sub">' + b.sub + '</p>';
+    h += '<div class="watch-table-wrap"><table class="watch-table" aria-label="' + attr(b.title + " 종목 목록") + '"><thead><tr>' +
+         (b.cols || []).map(function (c) { return '<th scope="col">' + c + '</th>'; }).join("") + '</tr></thead><tbody>';
+    (b.rows || []).forEach(function (r) {
+      var st = (r.status && WATCH_STATUS[r.status]) ? r.status : "box";
+      h += '<tr class="watch-row" data-watch-status="' + attr(st) + '">' +
+        '<td data-ab="종목"><div class="wc-v"><div class="watch-name">' + esc(r.name) + ' <span class="watch-code">' + esc(r.code) + '</span></div>' +
+          (r.mrkt ? '<span class="watch-mkt">' + esc(r.mrkt) + '</span>' : '') + '</div></td>' +
+        '<td data-ab="기준봉"><div class="wc-v"><div class="watch-strong">' + (r.base || "—") + '</div>' +
+          (r.baseNote ? '<div class="watch-sub">' + r.baseNote + '</div>' : '') + '</div></td>' +
+        '<td data-ab="현재가"><div class="wc-v"><div><span class="watch-strong">' + (r.price || "—") + '</span>' +
+          (r.chg ? ' <span class="watch-chg">' + r.chg + '</span>' : '') + '</div>' +
+          (r.pxNote ? '<div class="watch-sub">' + r.pxNote + '</div>' : '') + '</div></td>' +
+        '<td data-ab="3·5일선"><div class="wc-v">' +
+          '<div class="watch-ma-row"><span class="watch-ma-lbl">3일선</span>' + (r.ma3 || "—") + ' <span class="watch-d">' + (r.ma3d || "") + '</span></div>' +
+          '<div class="watch-ma-row"><span class="watch-ma-lbl">5일선</span>' + (r.ma5 || "—") + ' <span class="watch-d">' + (r.ma5d || "") + '</span></div>' +
+          (r.maNote ? '<div class="watch-sub">' + r.maNote + '</div>' : '') + '</div></td>' +
+        '<td data-ab="테마·수급"><div class="wc-v"><div>' + (r.theme || "—") + '</div>' +
+          (r.flow ? '<div class="watch-sub">' + r.flow + '</div>' : '') + '</div></td>' +
+        '<td data-ab="상태"><div class="wc-v"><span class="watch-badge ' + st + '">' + (r.statusText || WATCH_STATUS[st]) + '</span>' +
+          (r.statusNote ? '<div class="watch-sub">' + r.statusNote + '</div>' : '') + '</div></td>' +
+        '</tr>';
+    });
+    h += '</tbody></table></div>';
+    if (b.foot) h += '<p class="card-sub watch-foot">' + b.foot + '</p>';
+    return h + '</div>';
+  }
+
+  function watchSetFilter(key) {
+    if (key !== "all" && !WATCH_STATUS[key]) key = "all";
+    var root = document.querySelector('.panel[data-panel="swing"] .subview[data-sub="watchlist"]');
+    if (!root) return;
+    var shown = 0;
+    Array.prototype.forEach.call(root.querySelectorAll(".watch-row"), function (tr) {
+      var ok = (key === "all" || tr.getAttribute("data-watch-status") === key);
+      if (ok) tr.removeAttribute("hidden"); else tr.setAttribute("hidden", "");
+      if (ok) shown++;
+    });
+    Array.prototype.forEach.call(root.querySelectorAll(".watch-group"), function (g) {
+      if (g.querySelector(".watch-row:not([hidden])")) g.removeAttribute("hidden"); else g.setAttribute("hidden", "");
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-watch-filter]"), function (btn) {
+      var on = (btn.getAttribute("data-watch-filter") === key);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var note = root.querySelector("[data-watch-note]");
+    if (note) note.textContent = (key === "all") ? ("전체 " + shown + "종목 표시 중") : (WATCH_STATUS[key] + " " + shown + "종목 표시 중");
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var wb = t.closest("[data-watch-filter]");
+    if (wb) watchSetFilter(wb.getAttribute("data-watch-filter"));
+  });
+
   function blockHtml(b, tab) {
     var t = b.t;
+    if (t === "watch_summary") return watchSummaryHtml(b);
+    if (t === "watch_group") return watchGroupHtml(b);
     if (t === "cand_datebar") return candDatebarHtml(b);
     if (t === "routine_flow") {
       var steps = b.items || [];
