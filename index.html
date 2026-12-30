@@ -4310,12 +4310,12 @@ body.auth-locked #adminPageSection { display: none !important; }
     var r = D.stock;
     var allowedTabs = window.__STOCK_ALLOWED_TABS || [];
 
-    // 상단(Header) — 티커는 권한 있는 항목만 표시 (Track A·B = swing / 야선·미선 = market)
+    // 상단(Header) — 티커는 권한 있는 항목만 표시 (실전매매·실험매매 = swing / 야선·미선 = market)
     $("#appTitle").textContent = "📈 Stock Board";
     (function () {
       var parts = String((r.header && r.header.info) || "").split(" · ");
       var keep = parts.filter(function (p) {
-        if (/^\s*Track\s*[AB]\b/i.test(p)) return allowedTabs.indexOf("swing") !== -1;
+        if (/^\s*(Track\s*[AB]|실전매매|실험매매)(\s|$)/i.test(p)) return allowedTabs.indexOf("swing") !== -1;
         if (/야선|미선/.test(p)) return allowedTabs.indexOf("market") !== -1;
         return true;
       });
@@ -6026,8 +6026,8 @@ body.auth-locked #adminPageSection { display: none !important; }
   }
   window.__applySwingTrades = function (embObj, trades, quotesMap) {
     if (!embObj || !embObj.tab_swing || !embObj.tab_swing.views || !Array.isArray(trades) || !trades.length) return;
+    // 실전매매(구 Track A)만 Supabase swing_trades 로 동적 채움 — 구 Track B 뷰는 2026-12-30 종료·삭제(실험매매 B1~B8로 교체)
     fillTrackTable(embObj.tab_swing.views.track_a, trades, "A", quotesMap);
-    fillTrackTable(embObj.tab_swing.views.track_b, trades, "B", quotesMap);
   };
 
   /* =====================================================================
