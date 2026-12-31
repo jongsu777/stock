@@ -3119,8 +3119,7 @@ body.auth-locked #navScrim,
 body.auth-locked #navDropdown,
 body.auth-locked .sub-strip,
 body.auth-locked #phSticky,
-body.auth-locked #mainPanels,
-body.auth-locked #adminPageSection { display: none !important; }
+body.auth-locked #mainPanels { display: none !important; }
 #authGateSection {
   max-width: 500px; width: 100%; margin: 26px auto 0; padding: 36px 26px 30px;
   background: var(--card, #fff); border: 1px solid rgb(15 23 42 / .1); border-radius: 22px;
@@ -3147,14 +3146,6 @@ body.auth-locked #adminPageSection { display: none !important; }
   .gate-desc { color: #94a3b8; }
   .gate-note { background: rgb(245 158 11 / .16); color: #fcd34d; }
 }
-/* 어드민 회원등급·메뉴 공개 설정 셀 */
-.admin-tier-select { padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 700; background: #fff; color: #0f172a; }
-.admin-tab-checks { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
-.admin-tab-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; white-space: nowrap; }
-.admin-save-btn { padding: 5px 10px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-.admin-save-btn:hover { background: #1d4ed8; }
-.admin-save-btn:disabled { opacity: .6; cursor: wait; }
-.admin-new-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 10.5px; font-weight: 800; vertical-align: middle; }
 /* 권한 안내 토스트 */
 #permToast {
   position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 400;
@@ -3497,11 +3488,12 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   <section id="authGateSection" hidden aria-label="회원 전용 안내">
     <div class="gate-lock-ico" aria-hidden="true">🔒</div>
-    <h2 class="gate-title">회원 전용 Stock Board</h2>
-    <p class="gate-desc">이 페이지는 회원만 이용할 수 있습니다.<br />로그인 후 회원 등급에 맞는 메뉴를 이용해 주세요.</p>
+    <h2 class="gate-title" id="gateTitle">회원 전용 Stock Board</h2>
+    <p class="gate-desc" id="gateDesc">이 페이지는 회원만 이용할 수 있습니다.<br />로그인 후 회원 등급에 맞는 메뉴를 이용해 주세요.</p>
     <button type="button" class="gate-btn" id="gateLoginBtn">로그인 / 회원가입</button>
+    <button type="button" class="gate-btn" id="gateLogoutBtn" hidden>로그아웃</button>
     <div class="gate-note" id="gateNote" hidden></div>
-    <div class="gate-foot">정회원 · 경제지표 메뉴 &nbsp;|&nbsp; 특별회원 · 전체 메뉴 (관리자 승인)</div>
+    <div class="gate-foot" id="gateFoot">정회원 · 경제지표 메뉴 &nbsp;|&nbsp; 특별회원 · 전체 메뉴 (관리자 승인)</div>
   </section>
 
   <div class="ph-sticky" id="phSticky">
@@ -3520,41 +3512,6 @@ body.auth-locked #adminPageSection { display: none !important; }
   </div>
 
   <main id="mainPanels"></main>
-  <section id="adminPageSection" hidden style="max-width:1120px;margin:0 auto;padding:24px 20px 60px;">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
-      <div>
-        <div style="font-size:12px;color:#64748b;font-weight:700;">ADMINISTRATION</div>
-        <h2 style="margin:4px 0 0;font-size:22px;font-weight:800;color:#0f172a;">🛡️ 회원 현황 관리</h2>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" id="adminRefreshBtn" style="padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">🔄 새로고침</button>
-        <button type="button" id="adminBackBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">← Stock Board로 돌아가기</button>
-      </div>
-    </div>
-    <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px;"></div>
-    <div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:16px;padding:18px;box-shadow:0 4px 16px rgb(15 23 42 / .04);">
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <input id="adminSearchInput" type="search" placeholder="이메일로 회원 검색..." style="flex:1;min-width:220px;max-width:360px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
-        <div id="adminPageMsg" style="font-size:13px;font-weight:600;color:#475569;"></div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px;">
-          <thead>
-            <tr style="border-bottom:2px solid #e2e8f0;color:#475569;">
-              <th style="padding:10px 12px;">#</th>
-              <th style="padding:10px 12px;">이메일</th>
-              <th style="padding:10px 12px;">가입일시</th>
-              <th style="padding:10px 12px;">최근 접속일시</th>
-              <th style="padding:10px 12px;">인증 상태</th>
-              <th style="padding:10px 12px;">회원등급</th>
-              <th style="padding:10px 12px;">메뉴 공개 설정</th>
-            </tr>
-          </thead>
-          <tbody id="adminMembersTbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
 </div>
 
@@ -5189,10 +5146,8 @@ body.auth-locked #adminPageSection { display: none !important; }
     // 상태를 화면에 그대로 반영한다 (히스토리 기록은 호출부에서).
     function applyState(tab, sub, s3Key, save) {
       var prevLoc = (curTab || "") + "|" + (curSub || "");
-      var admSec = document.getElementById("adminPageSection");
       var phSt = document.getElementById("phSticky");
       var mpEl = document.getElementById("mainPanels");
-      if (admSec) admSec.hidden = true;
       if (phSt) phSt.hidden = false;
       if (mpEl) mpEl.hidden = false;
       if (!panels[tab]) tab = window.__STOCK_FIRST_TAB || Object.keys(panels)[0];
@@ -5272,7 +5227,6 @@ body.auth-locked #adminPageSection { display: none !important; }
       return { tab: ft, sub: ft === "home" ? "main" : defaultSub[ft], s3: null };
     }
     function routeFromLocation() {
-      if (location.hash === "#tab=admin" || location.hash.indexOf("#tab=admin&") === 0) return;
       var st = parseHash(location.hash);
       if (st && st.tab && KNOWN_TAB_IDS[st.tab] && !panels[st.tab]) {
         // 권한 없는 메뉴로 직접 접근 (예: 정회원이 #tab=swing 입력) → 안내 후 허용된 첫 메뉴로
@@ -6999,18 +6953,10 @@ body.auth-locked #adminPageSection { display: none !important; }
     });
     return out;
   }
-  // 일정(schedule)은 특별회원·관리자 전용 메뉴다. 기존 특별회원 권한 배열에 'schedule' 키가 없어도
-  // tier === 'special' 이면 부여하고, 정회원에게는 어떤 경우에도 내주지 않는다.
+  // 권한은 서버가 준 allowed_tabs만 사용한다(등급별 자동 부여 없음). 관리자만 4개 전체.
   function effectiveAllowedTabs(perm) {
-    var allowed = normalizeAllowedTabs(perm && perm.allowed_tabs);
-    var tier = String((perm && perm.tier) || "").toLowerCase();
-    var isSpecial = !!(perm && (perm.is_admin === true || tier === "special"));
-    if (isSpecial) {
-      if (allowed.indexOf("schedule") === -1) allowed.push("schedule");
-    } else if (allowed.indexOf("schedule") !== -1) {
-      allowed = allowed.filter(function (k) { return k !== "schedule"; });
-    }
-    return allowed;
+    if (perm && perm.is_admin === true) return ["market", "swing", "scalp", "schedule"];
+    return normalizeAllowedTabs(perm && perm.allowed_tabs);
   }
   function tabPermitted(tabId, allowed) {
     var key = ALL_TAB_KEY[tabId];
@@ -7028,18 +6974,17 @@ body.auth-locked #adminPageSection { display: none !important; }
 
   var appState = { started: false, perm: null, token: null };
 
-  // 권한 있는 탭의 데이터만 Supabase에서 불러온다. (정적 tab_*.json 폴백 없음)
+  // 권한 있는 탭의 데이터만 Supabase에서 불러온다. (정적 data/*.json 폴백 없음 — RLS 로만)
   function loadPermittedData(perm, token) {
     var allowed = effectiveAllowedTabs(perm);
-    var ids = [];
+    var ids = ["stock"];
     ["market", "swing", "scalp", "schedule"].forEach(function (k) {
       if (allowed.indexOf(k) === -1) return;
       ids.push(k === "scalp" ? "tab_scalping" : ("tab_" + k));
     });
     var headers = sbAuthHeaders(token);
     var jobs = [
-      sbGetJson("./data/stock.json?v=20261226priv", {}),
-      ids.length ? sbGetJson(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload&id=in.(" + ids.join(",") + ")", headers) : Promise.resolve([])
+      sbGetJson(SUPABASE_URL + "/rest/v1/board_sections?select=id,payload&id=in.(" + ids.join(",") + ")", headers)
     ];
     if (allowed.indexOf("swing") !== -1) {
       jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/swing_trades?order=track.asc,trade_no.asc", headers).catch(function () { return []; }));
@@ -7050,33 +6995,25 @@ body.auth-locked #adminPageSection { display: none !important; }
       jobs.push(Promise.resolve([]));
       jobs.push(Promise.resolve([]));
     }
-    // 일정 탭: DB(board_sections.tab_schedule) 우선, 없으면(RLS 미반영 등) 정적 data/tab_schedule.json 폴백.
-    // 일정 권한(특별회원 전용)이 있을 때만 요청한다.
-    if (allowed.indexOf("schedule") !== -1) {
-      jobs.push(sbGetJson("./data/tab_schedule.json?v=20261229sched2", {}).catch(function () { return null; }));
-    } else {
-      jobs.push(Promise.resolve(null));
-    }
-    // 경제지표 → 시장요약 날짜별 아카이브(market_summaries): market 권한이 있을 때만 요청. 실패하면 빈 배열(폴백).
+    // 경제지표 → 시장요약 날짜별 아카이브(market_summaries): market 권한이 있을 때만 요청. 실패하면 빈 배열.
     if (allowed.indexOf("market") !== -1) {
       jobs.push(sbGetJson(SUPABASE_URL + "/rest/v1/market_summaries?select=summary_date,payload,updated_at&order=summary_date.desc", headers).catch(function () { return []; }));
     } else {
       jobs.push(Promise.resolve([]));
     }
     return Promise.all(jobs).then(function (results) {
-      var stock = results[0] || {};
-      var rows = results[1];
-      var trades = results[2], cands = results[3], scores = results[4], schedFallback = results[5], msRows = results[6];
-      var D = { stock: stock };
+      var rows = results[0];
+      var trades = results[1], cands = results[2], scores = results[3], msRows = results[4];
+      var D = { stock: {} };
       D.market_summaries = Array.isArray(msRows) ? msRows : [];
       if (Array.isArray(rows)) {
         rows.forEach(function (row) {
           if (!row || !row.id || !row.payload) return;
+          if (row.id === "stock") { D.stock = row.payload; return; }
           var f = SECTION_TO_FILE[row.id];
           if (f) D[f] = row.payload;
         });
       }
-      if (!D.tab_schedule && schedFallback && schedFallback.views && allowed.indexOf("schedule") !== -1) D.tab_schedule = schedFallback;
       // 권한 없는 탭의 데이터는 어떤 경로로도 담지 않는다
       Object.keys(FILE_TO_TAB).forEach(function (f) {
         if (!tabPermitted(FILE_TO_TAB[f], allowed)) delete D[f];
@@ -7172,24 +7109,10 @@ body.auth-locked #adminPageSection { display: none !important; }
         <button class="auth-submit" type="submit" id="authPwBtn">비밀번호 변경</button>
       </form>
       <hr style="border:none;border-top:1px solid rgb(15 23 42 / .1);margin:16px 0;" />
-      <button class="auth-submit" type="button" id="authAdminBtn" style="background:#0f172a;margin-bottom:8px;">🛡️ 어드민 페이지 열기</button>
+      <a id="authAdminLink" href="https://dev.jskim.kr/#members" target="_blank" rel="noopener" style="display:none;margin-bottom:10px;font-size:12.5px;font-weight:800;color:#1d4ed8;text-decoration:none;">회원관리 ↗ dev.jskim.kr</a>
       <button class="auth-submit" type="button" id="authDeleteBtn" style="background:#dc2626;">회원 탈퇴</button>
       <div class="auth-msg" id="authAccountMsg"></div>
     </div>
-  </div>
-</div>
-
-<div class="auth-modal-backdrop" id="newMemberModal" hidden>
-  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="newMemberTitle" style="max-width:540px;">
-    <button class="auth-modal-close" type="button" id="newMemberCloseBtn" aria-label="닫기">✕</button>
-    <h2 id="newMemberTitle" style="margin:0 0 6px;font-size:18px;font-weight:800;">🔔 신규 회원가입 안내</h2>
-    <p id="newMemberSub" style="margin:0 0 12px;font-size:12.5px;color:#64748b;font-weight:600;line-height:1.55;"></p>
-    <div id="newMemberList" style="max-height:290px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;"></div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
-      <button type="button" id="newMemberAckBtn" class="auth-submit" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;">확인(닫기)</button>
-      <button type="button" id="newMemberGoAdminBtn" class="auth-submit">어드민에서 승인하기</button>
-    </div>
-    <div class="auth-msg" id="newMemberMsg"></div>
   </div>
 </div>
 
@@ -7203,8 +7126,6 @@ body.auth-locked #adminPageSection { display: none !important; }
   var ADMIN_REFRESH_INTERVAL_MS = 25 * 60 * 1000; // 어드민 자동 세션 갱신 주기 (25분)
   var ADMIN_STALE_MS = 15 * 60 * 1000;            // 마지막 갱신 후 15분 이상 지났으면 즉시 갱신
   var ADMIN_EXP_MARGIN_MS = 10 * 60 * 1000;       // access_token 만료까지 10분 이내면 즉시 갱신
-  var TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑", schedule: "일정" };
-  var TAB_ORDER = ["market", "swing", "scalp", "schedule"];
 
   var authArea = document.getElementById("authArea");
   var modal = document.getElementById("authModal");
@@ -7221,29 +7142,16 @@ body.auth-locked #adminPageSection { display: none !important; }
   var pwForm = document.getElementById("authPwForm");
   var newPassInput = document.getElementById("authNewPass");
   var pwBtn = document.getElementById("authPwBtn");
-  var adminBtn = document.getElementById("authAdminBtn");
+  var adminLink = document.getElementById("authAdminLink");
   var deleteBtn = document.getElementById("authDeleteBtn");
-  var adminSection = document.getElementById("adminPageSection");
-  var adminStatsGrid = document.getElementById("adminStatsGrid");
-  var adminSearchInput = document.getElementById("adminSearchInput");
-  var adminPageMsg = document.getElementById("adminPageMsg");
-  var adminMembersTbody = document.getElementById("adminMembersTbody");
-  var adminRefreshBtn = document.getElementById("adminRefreshBtn");
-  var adminBackBtn = document.getElementById("adminBackBtn");
-  var mainPanelsEl = document.getElementById("mainPanels");
-  var phStickyEl = document.getElementById("phSticky");
   var gateSection = document.getElementById("authGateSection");
+  var gateTitle = document.getElementById("gateTitle");
+  var gateDesc = document.getElementById("gateDesc");
+  var gateFoot = document.getElementById("gateFoot");
   var gateLoginBtn = document.getElementById("gateLoginBtn");
+  var gateLogoutBtn = document.getElementById("gateLogoutBtn");
   var gateNote = document.getElementById("gateNote");
   var toastEl = document.getElementById("permToast");
-  var newMemberModal = document.getElementById("newMemberModal");
-  var newMemberCloseBtn = document.getElementById("newMemberCloseBtn");
-  var newMemberSub = document.getElementById("newMemberSub");
-  var newMemberList = document.getElementById("newMemberList");
-  var newMemberAckBtn = document.getElementById("newMemberAckBtn");
-  var newMemberGoAdminBtn = document.getElementById("newMemberGoAdminBtn");
-  var newMemberMsg = document.getElementById("newMemberMsg");
-  var adminRowsCache = [];
   var accountMsgEl = document.getElementById("authAccountMsg");
   var tabs = document.querySelectorAll("[data-auth-mode]");
   var mode = "login";
@@ -7367,24 +7275,6 @@ body.auth-locked #adminPageSection { display: none !important; }
   });
   window.addEventListener("focus", function () { maybeRefreshAdminSession(); });
 
-  /* 어드민 RPC 공통 호출 — 401이면 토큰을 1회 갱신해 새 토큰으로 재시도 */
-  function adminApiJson(path, body, tokenOverride) {
-    var s = currentSession();
-    var firstToken = tokenOverride || (s && s.access_token) || "";
-    function call(token) {
-      return apiJson(SB_URL + path, { method: "POST", headers: authHeaders(token), body: body });
-    }
-    return call(firstToken).then(function (r) {
-      if (r.status === 401 && isAdmin()) {
-        return refreshSession().then(function (refreshed) {
-          if (!refreshed || !refreshed.access_token) return r;
-          return call(refreshed.access_token);
-        });
-      }
-      return r;
-    });
-  }
-
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -7411,25 +7301,36 @@ body.auth-locked #adminPageSection { display: none !important; }
       });
     });
   }
-  function normTabs(arr) {
-    if (window.__STOCK_APP && window.__STOCK_APP.normalizeAllowedTabs) return window.__STOCK_APP.normalizeAllowedTabs(arr);
-    var out = [];
-    (arr || []).forEach(function (x) { var k = x === "scalping" ? "scalp" : x; if (TAB_ORDER.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k); });
-    return out;
-  }
-  function fmtTabs(arr) {
-    var n = normTabs(arr);
-    return TAB_ORDER.filter(function (k) { return n.indexOf(k) !== -1; }).map(function (k) { return TAB_LABELS[k]; }).join("·") || "없음";
-  }
-
   /* ---------------- 🔒 잠금 게이트 ---------------- */
   function showGate(note) {
     document.body.classList.add("auth-locked");
     if (gateSection) gateSection.hidden = false;
+    if (gateTitle) gateTitle.textContent = "회원 전용 Stock Board";
+    if (gateDesc) gateDesc.innerHTML = "이 페이지는 회원만 이용할 수 있습니다.<br />로그인 후 회원 등급에 맞는 메뉴를 이용해 주세요.";
+    if (gateFoot) gateFoot.innerHTML = "정회원 · 경제지표 메뉴 &nbsp;|&nbsp; 특별회원 · 전체 메뉴 (관리자 승인)";
+    if (gateLoginBtn) gateLoginBtn.hidden = false;
+    if (gateLogoutBtn) gateLogoutBtn.hidden = true;
     if (gateNote) {
       if (note) { gateNote.hidden = false; gateNote.textContent = note; }
       else { gateNote.hidden = true; gateNote.textContent = ""; }
     }
+  }
+  function showBlockedGate(perm, session) {
+    document.body.classList.add("auth-locked");
+    if (gateSection) gateSection.hidden = false;
+    var st = String((perm && perm.status) || "pending").toLowerCase();
+    var boards = (perm && Array.isArray(perm.allowed_boards)) ? perm.allowed_boards : [];
+    var email = (session && session.user && session.user.email) || "";
+    var statusKo = st === "approved" ? "승인 완료" : (st === "suspended" ? "차단" : "승인 대기");
+    if (gateTitle) gateTitle.textContent = (st !== "approved" && st !== "suspended") ? "승인 대기 중입니다" : "주식보드 접근 권한이 없습니다";
+    if (gateDesc) {
+      gateDesc.innerHTML = (email ? "<b>" + escapeHtml(email) + "</b> 계정은 현재 <b>" + escapeHtml(statusKo) + "</b> 상태입니다.<br />" : "") +
+        "관리자가 <b>주식보드(stock)</b> 권한을 승인하면 이용할 수 있습니다.<br />승인은 <b>dev.jskim.kr › 회원·권한 관리</b>에서 진행합니다.";
+    }
+    if (gateFoot) gateFoot.innerHTML = "상태: " + escapeHtml(st) + " · 보드: " + escapeHtml(boards.length ? boards.join(", ") : "없음");
+    if (gateLoginBtn) gateLoginBtn.hidden = true;
+    if (gateLogoutBtn) gateLogoutBtn.hidden = false;
+    if (gateNote) { gateNote.hidden = true; gateNote.textContent = ""; }
   }
   function hideGate() {
     if (gateSection) gateSection.hidden = true;
@@ -7498,7 +7399,7 @@ body.auth-locked #adminPageSection { display: none !important; }
     guestView.hidden = true;
     accountView.hidden = false;
     accountEmail.textContent = s.user.email || "";
-    adminBtn.hidden = !(STATE.perm && STATE.perm.is_admin);
+    if (adminLink) adminLink.style.display = (STATE.perm && STATE.perm.is_admin) ? "inline-block" : "none";
     newPassInput.value = "";
     accountMsgEl.textContent = "";
     accountMsgEl.className = "auth-msg";
@@ -7512,6 +7413,7 @@ body.auth-locked #adminPageSection { display: none !important; }
   closeBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
   if (gateLoginBtn) gateLoginBtn.addEventListener("click", openModal);
+  if (gateLogoutBtn) gateLogoutBtn.addEventListener("click", doLogout);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -7521,11 +7423,15 @@ body.auth-locked #adminPageSection { display: none !important; }
     msgEl.className = "auth-msg";
     msgEl.textContent = "처리 중...";
 
-    var redirectTo = "https://jongsu777.github.io/stock/";
+    var redirectTo = "https://stock.jskim.kr/";
     var endpoint = mode === "signup"
       ? SB_URL + "/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo)
       : (mode === "recover" ? SB_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo) : SB_URL + "/auth/v1/token?grant_type=password");
-    var body = mode === "recover" ? { email: email } : { email: email, password: password };
+    var body = mode === "recover"
+      ? { email: email }
+      : (mode === "signup"
+        ? { email: email, password: password, data: { signup_board: "stock" } }
+        : { email: email, password: password });
 
     fetch(endpoint, {
       method: "POST",
@@ -7554,12 +7460,12 @@ body.auth-locked #adminPageSection { display: none !important; }
         saveSession(sess);
         renderAuthArea(sess);
         msgEl.className = "auth-msg ok";
-        msgEl.textContent = mode === "signup" ? "회원가입 및 로그인 완료!" : "로그인 완료!";
+        msgEl.textContent = mode === "signup" ? "회원가입 완료! 관리자 승인 후 이용할 수 있습니다." : "로그인 완료!";
         setTimeout(closeModal, 350);
         bootForSession(sess);
       } else {
         msgEl.className = "auth-msg ok";
-        msgEl.textContent = "가입 신청 완료! 이메일 인증 메일을 확인한 뒤 로그인해 주세요.";
+        msgEl.textContent = "가입 신청 완료! 이메일 인증 후 관리자 승인을 기다려 주세요.";
       }
     }).catch(function () {
       submitBtn.disabled = false;
@@ -7647,23 +7553,6 @@ body.auth-locked #adminPageSection { display: none !important; }
     });
   }
 
-  function isAdminHash() {
-    return location.hash === "#tab=admin" || location.hash.indexOf("#tab=admin&") === 0;
-  }
-
-  function routeAfterBoot(perm) {
-    if (!isAdminHash()) return;
-    if (perm && perm.is_admin) {
-      toggleAdminPage(true);
-      return;
-    }
-    // 비관리자가 #tab=admin 직접 진입 → 안내 후 허용된 첫 메뉴로
-    var ft = window.__STOCK_FIRST_TAB || "market";
-    toast("관리자 전용 페이지입니다 · 접근 권한이 없습니다.");
-    try { history.replaceState(null, "", "#tab=" + ft); } catch (e) { location.hash = "#tab=" + ft; }
-    try { window.dispatchEvent(new Event("hashchange")); } catch (e) {}
-  }
-
   function bootForSession(session) {
     STATE.session = session;
     showGate("");
@@ -7685,18 +7574,25 @@ body.auth-locked #adminPageSection { display: none !important; }
       }
       var perm = r.data;
       STATE.perm = perm;
-      if (perm.is_admin) {
+      var isAdminUser = perm.is_admin === true;
+      var boards = Array.isArray(perm.allowed_boards) ? perm.allowed_boards : [];
+      var boardAllowed = isAdminUser || (perm.status === "approved" && boards.indexOf("stock") !== -1);
+      if (isAdminUser) {
         STATE.lastRefreshAt = Date.now();
         startAdminKeepAlive();
       } else {
         stopAdminKeepAlive();
       }
       renderAuthArea(session);
+      if (!boardAllowed) {
+        // 승인 대기 / 주식보드 권한 없음 → 계정·상태 표시 + 로그아웃 버튼 게이트
+        stopAdminKeepAlive();
+        showBlockedGate(perm, session);
+        return;
+      }
       if (typeof window.__STOCK_APP === "undefined") return;
       return window.__STOCK_APP.start(perm, session.access_token).then(function () {
         hideGate();
-        routeAfterBoot(perm);
-        if (perm.is_admin) checkNewMembers();
       }).catch(function (err) {
         if (err && err.message === "NO_TABS") {
           showGate("열람할 수 있는 메뉴가 아직 없습니다. 관리자에게 문의해 주세요.");
@@ -7708,248 +7604,6 @@ body.auth-locked #adminPageSection { display: none !important; }
       showGate("⚠️ 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
     });
   }
-
-  /* ---------------- 어드민: 회원 목록 · 등급/메뉴 설정 ---------------- */
-  function loadAdminMembers() {
-    var s = STATE.session || loadSession();
-    if (!s || !s.access_token) {
-      adminRowsCache = [];
-      adminStatsGrid.innerHTML = "";
-      adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 계정으로 먼저 로그인해 주세요.</td></tr>';
-      adminPageMsg.textContent = "로그인 필요";
-      return Promise.resolve();
-    }
-    adminRefreshBtn.disabled = true;
-    adminPageMsg.style.color = "#475569";
-    adminPageMsg.textContent = "회원 현황 불러오는 중...";
-    return adminApiJson("/rest/v1/rpc/admin_list_members", "{}").then(function (r) {
-      adminRefreshBtn.disabled = false;
-      if (!r.ok || !Array.isArray(r.data)) {
-        adminRowsCache = [];
-        adminStatsGrid.innerHTML = "";
-        adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#dc2626;font-weight:700;">관리자 권한이 없는 계정입니다.</td></tr>';
-        adminPageMsg.style.color = "#dc2626";
-        adminPageMsg.textContent = (r.data && (r.data.message || r.data.hint)) || "접근 권한 없음";
-        return;
-      }
-      adminRowsCache = r.data;
-      adminPageMsg.style.color = "#16a34a";
-      adminPageMsg.textContent = "조회 완료 · 총 " + r.data.length + "명";
-      renderAdminTable();
-    }).catch(function () {
-      adminRefreshBtn.disabled = false;
-      adminPageMsg.style.color = "#dc2626";
-      adminPageMsg.textContent = "네트워크 오류가 발생했습니다.";
-    });
-  }
-
-  function statCard(label, value, color) {
-    return '<div style="background:#fff;border:1px solid rgb(15 23 42 / .1);border-radius:14px;padding:14px 16px;"><div style="font-size:12px;color:#64748b;font-weight:700;">' + label + '</div><div style="font-size:24px;font-weight:800;color:' + (color || "#0f172a") + ';margin-top:4px;">' + value + '</div></div>';
-  }
-
-  function renderAdminTable() {
-    var q = (adminSearchInput.value || "").trim().toLowerCase();
-    var filtered = q ? adminRowsCache.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : adminRowsCache;
-    var confirmed = adminRowsCache.filter(function (m) { return !!m.email_confirmed_at; }).length;
-    var pending = adminRowsCache.length - confirmed;
-    var special = adminRowsCache.filter(function (m) { return m.tier === "special"; }).length;
-    var regular = adminRowsCache.length - special;
-    var unseen = adminRowsCache.filter(function (m) { return m.admin_seen === false; }).length;
-    adminStatsGrid.innerHTML =
-      statCard("전체 회원", adminRowsCache.length + "명") +
-      statCard("이메일 인증 완료", confirmed + "명", "#16a34a") +
-      statCard("인증 대기", pending + "명", "#d97706") +
-      statCard("특별회원 수", special + "명", "#1d4ed8") +
-      statCard("정회원 수", regular + "명", "#475569") +
-      statCard("미확인 신규 회원 수", unseen + "명", unseen ? "#dc2626" : "#16a34a");
-
-    if (!filtered.length) {
-      adminMembersTbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:#64748b;">표시할 회원이 없습니다.</td></tr>';
-      return;
-    }
-    adminMembersTbody.innerHTML = filtered.map(function (m, idx) {
-      var isSpecial = m.tier === "special";
-      var tabsN = normTabs(m.allowed_tabs);
-      var badge = m.email_confirmed_at
-        ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;">인증 완료</span>'
-        : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;">대기</span>';
-      var checks = TAB_ORDER.map(function (k) {
-        // 일정은 특별회원 전용 — 정회원은 미체크·잠금, 특별회원은 체크·잠금(등급으로 자동 부여)
-        var isSched = k === "schedule";
-        var checked = isSched ? isSpecial : (tabsN.indexOf(k) !== -1);
-        var dis = isSched ? ' disabled title="특별회원 전용 메뉴"' : '';
-        return '<label' + (isSched ? ' title="특별회원 전용 메뉴"' : '') + '><input type="checkbox" data-tab-cb="' + k + '"' + (checked ? ' checked' : '') + dis + ' />' + TAB_LABELS[k] + '</label>';
-      }).join("");
-      var newBadge = m.admin_seen === false ? '<span class="admin-new-badge">NEW</span>' : '';
-      return '<tr data-uid="' + escapeHtml(m.id) + '" style="border-bottom:1px solid #f1f5f9;">' +
-        '<td style="padding:11px 12px;color:#64748b;font-weight:700;">' + (idx + 1) + '</td>' +
-        '<td style="padding:11px 12px;font-weight:700;color:#0f172a;word-break:break-all;">' + escapeHtml(m.email) + newBadge + '</td>' +
-        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + fmtDateTime(m.created_at) + '</td>' +
-        '<td style="padding:11px 12px;color:#475569;white-space:nowrap;">' + (m.last_sign_in_at ? fmtDateTime(m.last_sign_in_at) : '<span style="color:#94a3b8;">미접속</span>') + '</td>' +
-        '<td style="padding:11px 12px;white-space:nowrap;">' + badge + '</td>' +
-        '<td style="padding:11px 12px;white-space:nowrap;"><select class="admin-tier-select" data-tier-select aria-label="회원등급">' +
-          '<option value="regular"' + (!isSpecial ? ' selected' : '') + '>정회원</option>' +
-          '<option value="special"' + (isSpecial ? ' selected' : '') + '>특별회원</option>' +
-        '</select></td>' +
-        '<td style="padding:11px 12px;"><div class="admin-tab-checks">' + checks +
-          '<button type="button" class="admin-save-btn" data-admin-save="1">저장</button>' +
-        '</div></td>' +
-      '</tr>';
-    }).join("");
-  }
-
-  // 회원등급 변경 → 체크박스 기본값 (정회원: 경제지표만 / 특별회원: 전체)
-  adminMembersTbody.addEventListener("change", function (e) {
-    var sel = e.target && e.target.closest ? e.target.closest("[data-tier-select]") : null;
-    if (!sel) return;
-    var tr = sel.closest("tr");
-    var tier = sel.value;
-    var cbs = tr.querySelectorAll("[data-tab-cb]");
-    for (var i = 0; i < cbs.length; i++) {
-      if (tier === "special") cbs[i].checked = true;
-      else cbs[i].checked = (cbs[i].getAttribute("data-tab-cb") === "market");
-    }
-  });
-
-  // 저장 → admin_update_member(p_user_id, p_tier, p_allowed_tabs, p_mark_seen)
-  adminMembersTbody.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("[data-admin-save]") : null;
-    if (!btn) return;
-    var tr = btn.closest("tr");
-    var uid = tr.getAttribute("data-uid");
-    var tier = tr.querySelector("[data-tier-select]").value;
-    var picked = [];
-    var cbs = tr.querySelectorAll("[data-tab-cb]");
-    for (var i = 0; i < cbs.length; i++) { if (cbs[i].checked) picked.push(cbs[i].getAttribute("data-tab-cb")); }
-    var s = STATE.session || loadSession();
-    if (!s || !s.access_token) return;
-    btn.disabled = true;
-    btn.textContent = "저장 중...";
-    adminApiJson("/rest/v1/rpc/admin_update_member", JSON.stringify({ p_user_id: uid, p_tier: tier, p_allowed_tabs: picked, p_mark_seen: true })).then(function (r) {
-      btn.disabled = false;
-      btn.textContent = "저장";
-      if (!r.ok) {
-        adminPageMsg.style.color = "#dc2626";
-        adminPageMsg.textContent = "저장 실패: " + ((r.data && (r.data.message || r.data.hint)) || ("HTTP " + r.status));
-        return;
-      }
-      adminRowsCache = adminRowsCache.map(function (m) {
-        if (m.id !== uid) return m;
-        return { id: m.id, email: m.email, created_at: m.created_at, last_sign_in_at: m.last_sign_in_at, email_confirmed_at: m.email_confirmed_at, tier: tier, allowed_tabs: picked, admin_seen: true };
-      });
-      var row = adminRowsCache.filter(function (m) { return m.id === uid; })[0];
-      adminPageMsg.style.color = "#16a34a";
-      adminPageMsg.textContent = "✅ 저장 완료 · " + (row ? row.email : "") + " → " + (tier === "special" ? "특별회원" : "정회원") + " (" + fmtTabs(picked) + ")";
-      renderAdminTable();
-    }).catch(function () {
-      btn.disabled = false;
-      btn.textContent = "저장";
-      adminPageMsg.style.color = "#dc2626";
-      adminPageMsg.textContent = "네트워크 오류가 발생했습니다.";
-    });
-  });
-
-  function toggleAdminPage(show) {
-    if (show) {
-      if (!(STATE.perm && STATE.perm.is_admin)) return;
-      if (phStickyEl) phStickyEl.hidden = true;
-      if (mainPanelsEl) mainPanelsEl.hidden = true;
-      adminSection.hidden = false;
-      loadAdminMembers();
-      if (window.scrollTo) window.scrollTo(0, 0);
-    } else {
-      adminSection.hidden = true;
-      if (!document.body.classList.contains("auth-locked")) {
-        if (phStickyEl) phStickyEl.hidden = false;
-        if (mainPanelsEl) mainPanelsEl.hidden = false;
-      }
-    }
-  }
-
-  adminBtn.addEventListener("click", function () {
-    closeModal();
-    if (location.hash !== "#tab=admin") location.hash = "#tab=admin";
-    else toggleAdminPage(true);
-  });
-  adminRefreshBtn.addEventListener("click", loadAdminMembers);
-  adminSearchInput.addEventListener("input", renderAdminTable);
-  adminBackBtn.addEventListener("click", function () {
-    var ft = window.__STOCK_FIRST_TAB || "market";
-    location.hash = "#tab=" + ft;
-  });
-
-  window.addEventListener("hashchange", function () {
-    if (isAdminHash()) {
-      if (STATE.perm && STATE.perm.is_admin) {
-        toggleAdminPage(true);
-      } else if (STATE.perm) {
-        var ft = window.__STOCK_FIRST_TAB || "market";
-        toast("관리자 전용 페이지입니다 · 접근 권한이 없습니다.");
-        try { history.replaceState(null, "", "#tab=" + ft); } catch (e) { location.hash = "#tab=" + ft; }
-        try { window.dispatchEvent(new Event("hashchange")); } catch (e) {}
-      }
-    } else {
-      toggleAdminPage(false);
-    }
-  });
-
-  /* ---------------- 🔔 관리자 신규 회원가입 팝업 ---------------- */
-  function checkNewMembers(token) {
-    adminApiJson("/rest/v1/rpc/admin_list_members", "{}", token).then(function (r) {
-      if (!r.ok || !Array.isArray(r.data)) return;
-      adminRowsCache = r.data;
-      var unseen = r.data.filter(function (m) { return m.admin_seen === false; });
-      if (!unseen.length) return;
-      newMemberSub.textContent = "새로 가입한 회원이 " + unseen.length + "명 있습니다. 어드민 페이지에서 회원등급을 특별회원으로 바꿔 승인해 주세요.";
-      newMemberList.innerHTML = unseen.map(function (m) {
-        var badge = m.email_confirmed_at
-          ? '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700;font-size:12px;white-space:nowrap;">인증 완료</span>'
-          : '<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700;font-size:12px;white-space:nowrap;">인증 대기</span>';
-        return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #f1f5f9;">' +
-          '<div style="min-width:0;"><div style="font-weight:700;color:#0f172a;word-break:break-all;font-size:13px;">' + escapeHtml(m.email) + '</div>' +
-          '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">가입 ' + fmtDateTime(m.created_at) + '</div></div>' + badge + '</div>';
-      }).join("");
-      newMemberMsg.textContent = "";
-      newMemberMsg.className = "auth-msg";
-      newMemberModal.hidden = false;
-    }).catch(function () {});
-  }
-
-  function closeNewMemberPopup() { newMemberModal.hidden = true; }
-
-  function ackNewMembers() {
-    var s = STATE.session || loadSession();
-    if (!s || !s.access_token) { closeNewMemberPopup(); return; }
-    newMemberAckBtn.disabled = true;
-    newMemberCloseBtn.disabled = true;
-    newMemberMsg.className = "auth-msg";
-    newMemberMsg.textContent = "확인 처리 중...";
-    adminApiJson("/rest/v1/rpc/admin_mark_all_seen", "{}").then(function (r) {
-      newMemberAckBtn.disabled = false;
-      newMemberCloseBtn.disabled = false;
-      if (!r.ok) {
-        newMemberMsg.textContent = "확인 처리에 실패했습니다. (" + ((r.data && (r.data.message || r.data.hint)) || ("HTTP " + r.status)) + ")";
-        return;
-      }
-      adminRowsCache = adminRowsCache.map(function (m) {
-        return { id: m.id, email: m.email, created_at: m.created_at, last_sign_in_at: m.last_sign_in_at, email_confirmed_at: m.email_confirmed_at, tier: m.tier, allowed_tabs: m.allowed_tabs, admin_seen: true };
-      });
-      closeNewMemberPopup();
-      if (!adminSection.hidden) renderAdminTable();
-      toast("신규 회원 알림을 확인 처리했습니다.");
-    }).catch(function () {
-      newMemberAckBtn.disabled = false;
-      newMemberCloseBtn.disabled = false;
-      newMemberMsg.textContent = "네트워크 오류가 발생했습니다.";
-    });
-  }
-  newMemberAckBtn.addEventListener("click", ackNewMembers);
-  newMemberCloseBtn.addEventListener("click", ackNewMembers);
-  newMemberGoAdminBtn.addEventListener("click", function () {
-    closeNewMemberPopup();
-    if (location.hash !== "#tab=admin") location.hash = "#tab=admin";
-    else toggleAdminPage(true);
-  });
 
   /* ---------------- 초기 진입 ---------------- */
   // 이메일 인증 링크 등으로 돌아온 경우: 에러 또는 해시의 access_token/refresh_token 처리
