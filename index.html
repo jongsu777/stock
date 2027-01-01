@@ -13,6 +13,16 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Stock Board">
 <meta name="twitter:description" content="UNIST Life Sciences Career · PhD · Postdoc · Vet Transfer Guide">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<!-- PWA (홈 화면 앱 설치 · 2027-01-02) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stock">
 <!-- Bio Roadmap — 구조(템플릿) + 렌더러. 내용은 data/*.json 에서 온다. -->
 <style>
 :root {
@@ -3457,6 +3467,70 @@ body.auth-locked #mainPanels { display: none !important; }
   .watch-table .watch-sub { margin-top: 0; }
   .watch-ma-row { white-space: normal; }
 }
+
+/* ===== PWA 설치 버튼 (📲 앱 설치 · 2027-01-02) ===== */
+.install-area { display: flex; align-items: center; min-width: 0; flex: 0 0 auto; }
+.install-area[hidden] { display: none; }
+.install-chip { display: inline-flex; align-items: center; gap: 1px; min-width: 0; }
+.install-btn {
+  appearance: none; border: 1px solid rgb(37 99 235 / .35); background: rgb(255 255 255 / .78); color: #1d4ed8;
+  font-family: inherit; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px;
+  cursor: pointer; white-space: nowrap; line-height: 1.25; transition: background 120ms ease;
+}
+.install-btn:hover { background: #fff; }
+.install-btn:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.install-x {
+  appearance: none; border: none; background: transparent; color: #64748b;
+  font-size: 11px; width: 22px; height: 22px; border-radius: 999px; cursor: pointer; line-height: 1; padding: 0;
+}
+.install-x:hover { background: rgb(255 255 255 / .7); color: #0f172a; }
+@media (prefers-color-scheme: dark) {
+  .install-btn { background: rgb(255 255 255 / .08); border-color: rgb(96 165 250 / .4); color: #bfdbfe; }
+  .install-btn:hover { background: rgb(255 255 255 / .14); }
+  .install-x { color: #cbd5e1; }
+  .install-x:hover { background: rgb(255 255 255 / .12); color: #fff; }
+}
+.install-chip .pwa-txt-short { display: none; }
+@media (max-width: 899px) {
+  .install-header .pwa-txt-full { display: none; }
+  .install-header .pwa-txt-short { display: inline; }
+  .install-header .install-btn { font-size: 11px; padding: 5px 8px; }
+  .install-header .install-x { width: 18px; height: 18px; font-size: 10px; }
+  body.has-install-chip .brand { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+}
+.gate-install { display: flex; justify-content: center; width: 100%; min-width: 0; margin-top: 12px; }
+.gate-install[hidden] { display: none; }
+.install-gate .install-btn {
+  border: 1px solid rgb(37 99 235 / .35); background: #eff6ff; color: #1d4ed8;
+  font-size: 13.5px; padding: 9px 18px; border-radius: 12px;
+}
+.install-gate .install-btn:hover { background: #dbeafe; }
+.install-gate .install-x { color: #64748b; }
+@media (prefers-color-scheme: dark) {
+  .install-gate .install-btn { border-color: rgb(96 165 250 / .4); background: rgb(255 255 255 / .08); color: #bfdbfe; }
+  .install-gate .install-btn:hover { background: rgb(255 255 255 / .14); }
+  .install-gate .install-x { color: #cbd5e1; }
+}
+/* ===== iOS 홈 화면 추가 안내 모달 ===== */
+.ios-modal { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ios-modal h3 { margin: 0 32px 6px 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+.ios-sub { margin: 0 0 14px; font-size: 12.5px; line-height: 1.6; color: #64748b; font-weight: 500; }
+.ios-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.ios-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgb(15 23 42 / .1); border-radius: 14px; background: var(--fill, #f8fafc); min-width: 0; }
+.ios-step-num { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ios-step-ico { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; background: var(--card, #fff); border: 1px solid rgb(15 23 42 / .1); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+.ios-step-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 0; }
+.ios-step-body b { font-size: 13px; font-weight: 800; color: var(--text, #0f172a); }
+.ios-step-body span { font-size: 11.5px; font-weight: 500; color: #64748b; line-height: 1.5; }
+.ios-step-body span b { font-size: inherit; color: var(--text, #0f172a); }
+.ios-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.ios-ok { appearance: none; border: none; background: #2563eb; color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; padding: 9px 20px; border-radius: 11px; cursor: pointer; }
+.ios-ok:hover { background: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  .ios-step { border-color: rgb(255 255 255 / .12); background: rgb(255 255 255 / .06); }
+  .ios-step-ico { border-color: rgb(255 255 255 / .12); }
+  .ios-sub, .ios-step-body span { color: #94a3b8; }
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3468,6 +3542,7 @@ body.auth-locked #mainPanels { display: none !important; }
     <h1 class="brand" id="appTitle" role="link" tabindex="0" title="홈 · Bio Roadmap으로 이동" aria-label="Stock Board 홈으로 이동">📈 Stock Board</h1>
     <nav class="topnav" id="tabNav" role="navigation" aria-label="Stock Board 메뉴"></nav>
     <div class="nav-actions">
+      <div class="install-area" id="installArea" hidden></div>
       <div class="auth-area" id="authArea">
         <button class="auth-btn" type="button" id="authOpenBtn">로그인 / 회원가입</button>
       </div>
@@ -3491,6 +3566,7 @@ body.auth-locked #mainPanels { display: none !important; }
     <h2 class="gate-title" id="gateTitle">회원 전용 Stock Board</h2>
     <p class="gate-desc" id="gateDesc">이 페이지는 회원만 이용할 수 있습니다.<br />로그인 후 회원 등급에 맞는 메뉴를 이용해 주세요.</p>
     <button type="button" class="gate-btn" id="gateLoginBtn">로그인 / 회원가입</button>
+    <div class="gate-install" id="gateInstallSlot" hidden></div>
     <button type="button" class="gate-btn" id="gateLogoutBtn" hidden>로그아웃</button>
     <div class="gate-note" id="gateNote" hidden></div>
     <div class="gate-foot" id="gateFoot">정회원 · 경제지표 메뉴 &nbsp;|&nbsp; 특별회원 · 전체 메뉴 (관리자 승인)</div>
@@ -7089,7 +7165,7 @@ body.auth-locked #mainPanels { display: none !important; }
       <form id="authForm">
         <div class="auth-field">
           <label for="authEmail">이메일</label>
-          <input id="authEmail" type="email" required placeholder="name@example.com" autocomplete="email" />
+          <input id="authEmail" type="email" required placeholder="name@example.com" autocomplete="username" />
         </div>
         <div class="auth-field" id="authPassWrap">
           <label for="authPass">비밀번호 (6자 이상)</label>
@@ -7113,6 +7189,28 @@ body.auth-locked #mainPanels { display: none !important; }
       <button class="auth-submit" type="button" id="authDeleteBtn" style="background:#dc2626;">회원 탈퇴</button>
       <div class="auth-msg" id="authAccountMsg"></div>
     </div>
+  </div>
+</div>
+
+<!-- iOS 홈 화면 추가 안내 모달 (PWA · 2027-01-02) -->
+<div class="auth-modal-backdrop" id="iosInstallModal" hidden role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+  <div class="auth-modal ios-modal">
+    <button class="auth-modal-close" type="button" data-pwa-ios-close aria-label="닫기">✕</button>
+    <h3 id="iosInstallTitle">📲 아이폰에서 앱으로 설치하기</h3>
+    <p class="ios-sub">Safari 하단의 공유 버튼으로 <b>홈 화면에 추가</b>를 누르면, 다른 앱처럼 홈 화면 아이콘을 눌러 바로 열 수 있습니다.</p>
+    <ol class="ios-steps">
+      <li class="ios-step" id="iosStep1">
+        <span class="ios-step-num">1</span>
+        <span class="ios-step-ico" aria-hidden="true">⬆️</span>
+        <div class="ios-step-body"><b>하단 공유 버튼 누르기</b><span>Safari 화면 맨 아래 가운데의 <b>공유(⬆️)</b> 버튼을 누릅니다. (iPad는 오른쪽 위)</span></div>
+      </li>
+      <li class="ios-step" id="iosStep2">
+        <span class="ios-step-num">2</span>
+        <span class="ios-step-ico" aria-hidden="true">➕</span>
+        <div class="ios-step-body"><b>“홈 화면에 추가” 선택</b><span>메뉴를 내려 <b>홈 화면에 추가</b>를 누른 뒤 오른쪽 위 <b>추가</b>를 누르면 끝입니다.</span></div>
+      </li>
+    </ol>
+    <div class="ios-foot"><button type="button" class="ios-ok" data-pwa-ios-close>확인</button></div>
   </div>
 </div>
 
@@ -7794,6 +7892,134 @@ body.auth-locked #mainPanels { display: none !important; }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !pop.hidden) hidePop();
   });
+})();
+</script>
+<script>
+/* ===== PWA 설치 (홈 화면 앱 설치 · 2027-01-02) — manifest + Network-First SW + [📲 앱 설치] / iOS 2단계 안내 ===== */
+(function () {
+  "use strict";
+  var PWA_DISMISS_KEY = "stock_pwa_install_dismiss_v1";
+  var PWA_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+  var installPrompt = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function toast(msg) {
+    try { if (typeof window.__stockToast === "function") window.__stockToast(msg); } catch (e) {}
+  }
+  function pwaIsStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    } catch (e) {}
+    try { return window.navigator.standalone === true; } catch (e) { return false; }
+  }
+  function pwaIsIOS() {
+    try {
+      var ua = navigator.userAgent || "";
+      if (/iPad|iPhone|iPod/.test(ua)) return true;
+      return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    } catch (e) { return false; }
+  }
+  function pwaDismissed() {
+    try {
+      var until = parseInt(localStorage.getItem(PWA_DISMISS_KEY) || "0", 10);
+      return until > Date.now();
+    } catch (e) { return false; }
+  }
+  function pwaMode() {
+    if (pwaIsStandalone()) return "standalone";   // 이미 홈 화면 앱으로 실행 중이면 설치 안내 숨김
+    if (pwaDismissed()) return "hidden";
+    if (installPrompt) return "android";           // beforeinstallprompt 를 받은 Chromium(Android·데스크톱)
+    if (pwaIsIOS()) return "ios";                  // iOS Safari — 네이티브 설치 프롬프트가 없어 2단계 안내
+    return "none";
+  }
+  function pwaInstallHTML(mode, slot) {
+    var label = (mode === "ios") ? "앱 설치 방법" : "앱 설치";
+    return '<span class="install-chip install-' + slot + '">' +
+      '<button type="button" class="install-btn" data-pwa-install aria-label="📲 ' + esc(label) + '">📲 ' +
+        '<span class="pwa-txt pwa-txt-full">' + label + '</span><span class="pwa-txt pwa-txt-short">설치</span>' +
+      '</button>' +
+      '<button type="button" class="install-x" data-pwa-dismiss aria-label="앱 설치 안내 닫기" title="7일 동안 보지 않기">✕</button>' +
+    '</span>';
+  }
+  function renderInstallUI() {
+    var mode = pwaMode();
+    var active = (mode === "android" || mode === "ios");
+    var locked = document.body.classList.contains("auth-locked");
+    var headerArea = $("installArea");
+    var showHeader = active && !locked;   // 로그인 후 앱 내부(헤더)에만 — 로그인 화면은 게이트 안 버튼
+    if (headerArea) {
+      headerArea.hidden = !showHeader;
+      headerArea.innerHTML = showHeader ? pwaInstallHTML(mode, "header") : "";
+    }
+    var gateSlot = $("gateInstallSlot");
+    if (gateSlot) {
+      var showGate = active && locked;
+      gateSlot.innerHTML = showGate ? pwaInstallHTML(mode, "gate") : "";
+      gateSlot.hidden = !showGate;
+    }
+    try { document.body.classList.toggle("has-install-chip", showHeader); } catch (e) {}
+  }
+  function pwaDismissInstall() {
+    try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now() + PWA_DISMISS_MS)); } catch (e) {}
+    renderInstallUI();
+    toast("앱 설치 안내를 7일 동안 숨깁니다.");
+  }
+  function openIosModal() { var m = $("iosInstallModal"); if (m) m.hidden = false; }
+  function closeIosModal() { var m = $("iosInstallModal"); if (m) m.hidden = true; }
+  function pwaOpenInstall() {
+    var mode = pwaMode();
+    if (mode === "ios") { openIosModal(); return; }
+    var ev = installPrompt;
+    if (!ev || typeof ev.prompt !== "function") { renderInstallUI(); return; }
+    installPrompt = null;   // beforeinstallprompt 는 1회만 prompt() 가능
+    try {
+      var p = ev.prompt();
+      Promise.resolve(ev.userChoice).catch(function () { return null; }).then(function (choice) {
+        if (choice && choice.outcome === "accepted") toast("📲 홈 화면에 앱을 설치했습니다.");
+        renderInstallUI();
+      });
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) { renderInstallUI(); }
+  }
+  function initPWA() {
+    // 서비스워커 등록 — Network-First 라 항상 최신 index.html, Supabase 등 외부 요청은 bypass (sw.js)
+    if ("serviceWorker" in navigator) {
+      var reg = function () {
+        try { navigator.serviceWorker.register("./sw.js").catch(function () {}); } catch (e) {}
+      };
+      if (document.readyState === "complete") reg();
+      else window.addEventListener("load", reg);
+    }
+    window.addEventListener("beforeinstallprompt", function (e) {
+      try { e.preventDefault(); } catch (err) {}
+      installPrompt = e;
+      renderInstallUI();
+    });
+    window.addEventListener("appinstalled", function () {
+      installPrompt = null;
+      renderInstallUI();
+    });
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-pwa-install]")) { e.preventDefault(); pwaOpenInstall(); return; }
+      if (e.target.closest("[data-pwa-dismiss]")) { e.preventDefault(); pwaDismissInstall(); return; }
+      if (e.target.closest("[data-pwa-ios-close]")) { e.preventDefault(); closeIosModal(); return; }
+      if (e.target && e.target.id === "iosInstallModal") closeIosModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeIosModal();
+    });
+    // 로그인 게이트 ↔ 앱 내부 전환(body.auth-locked) 시 설치 칩 위치를 맞춘다
+    try {
+      new MutationObserver(function () { renderInstallUI(); })
+        .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
+    renderInstallUI();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPWA);
+  else initPWA();
 })();
 </script>
 <script>
